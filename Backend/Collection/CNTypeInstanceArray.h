@@ -11,9 +11,9 @@ namespace Collection {
             struct TypeInstanceArrayInfo {
                 struct Meta {
                     std::array <CNTypeInstanceBase*, g_maxTypeInstances> array;
-                    std::unordered_map <std::string, size_t> instanceIdToIdxMap;
-                    std::unordered_map <size_t, std::string> idxToInstanceIdMap;
-                    size_t nextAvailableIdx;
+                    std::unordered_map <std::string, uint32_t> instanceIdToIdxMap;
+                    std::unordered_map <uint32_t, std::string> idxToInstanceIdMap;
+                    uint32_t nextAvailableIdx;
                 } meta;
 
                 struct State {
@@ -64,7 +64,7 @@ namespace Collection {
                                                                         << std::endl;
                     throw std::runtime_error ("Collection type instance already exists");
                 }
-                size_t idx                          = meta.nextAvailableIdx;
+                uint32_t idx                        = meta.nextAvailableIdx;
                 meta.array[idx]                     = instanceBaseObj;
                 meta.instanceIdToIdxMap[instanceId] = idx;
                 meta.idxToInstanceIdMap[idx]        = instanceId;
@@ -81,8 +81,8 @@ namespace Collection {
                                                                         << std::endl;
                     throw std::runtime_error ("Collection type instance does not exist");
                 }
-                size_t removeIdx                        = meta.instanceIdToIdxMap[instanceId];
-                size_t lastIdx                          = meta.nextAvailableIdx - 1;
+                uint32_t removeIdx                      = meta.instanceIdToIdxMap[instanceId];
+                uint32_t lastIdx                        = meta.nextAvailableIdx - 1;
                 /* Save to return before overwrite */
                 auto instanceBaseObj                    = meta.array[removeIdx];
                 meta.array[removeIdx]                   = meta.array[lastIdx];

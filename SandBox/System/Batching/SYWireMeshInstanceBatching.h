@@ -18,7 +18,7 @@ namespace SandBox {
             struct WireMeshInstanceBatchingInfo {
                 struct Meta {
                     /* Used for report purpose only */
-                    std::unordered_map <Scene::Entity, size_t> entityToIdxMap;
+                    std::unordered_map <Scene::Entity, uint32_t> entityToIdxMap;
                     std::vector <MeshInstanceSBO> instances;
                 } meta;
 
@@ -60,9 +60,9 @@ namespace SandBox {
             }
 
             void update (void) {
-                auto& meta     = m_wireMeshInstanceBatchingInfo.meta;
-                auto& sceneObj = m_wireMeshInstanceBatchingInfo.resource.sceneObj;
-                size_t loopIdx = 0;
+                auto& meta       = m_wireMeshInstanceBatchingInfo.meta;
+                auto& sceneObj   = m_wireMeshInstanceBatchingInfo.resource.sceneObj;
+                uint32_t loopIdx = 0;
                 /* Clear previous batched data */
                 meta.entityToIdxMap.clear();
                 meta.instances.clear();
@@ -81,10 +81,10 @@ namespace SandBox {
             }
 
             void generateReport (void) {
-                auto& meta     = m_wireMeshInstanceBatchingInfo.meta;
-                auto& resource = m_wireMeshInstanceBatchingInfo.resource;
-                auto& logObj   = resource.logObj;
-                size_t rowIdx  = 0;
+                auto& meta      = m_wireMeshInstanceBatchingInfo.meta;
+                auto& resource  = m_wireMeshInstanceBatchingInfo.resource;
+                auto& logObj    = resource.logObj;
+                uint32_t rowIdx = 0;
 
                 for (auto const& [entity, idx]: meta.entityToIdxMap) {
                     auto metaComponent = resource.sceneObj->getComponent <MetaComponent> (entity);

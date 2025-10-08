@@ -23,7 +23,7 @@ namespace SandBox {
             struct StdMeshInstanceBatchingInfo {
                 struct Meta {
                     /* Used for report purpose only */
-                    std::unordered_map <Scene::Entity, size_t> entityToIdxMap;
+                    std::unordered_map <Scene::Entity, uint32_t> entityToIdxMap;
                     std::unordered_map <e_tagType, std::vector <Scene::Entity>> tagTypeToEntitiesMap;
 
                     std::unordered_map <e_tagType, std::vector <MeshInstanceLiteSBO>> tagTypeToInstancesLiteMap;
@@ -82,7 +82,7 @@ namespace SandBox {
                 meta.tagTypeToInstancesLiteMap.clear();
                 meta.tagTypeToInstancesMap.clear();
 
-                std::unordered_map <e_tagType, size_t> tagTypeToLoopIdxMap;
+                std::unordered_map <e_tagType, uint32_t> tagTypeToLoopIdxMap;
                 for (auto const& entity: m_entities) {
                     auto metaComponent             = sceneObj->getComponent <MetaComponent>             (entity);
                     auto transformComponent        = sceneObj->getComponent <TransformComponent>        (entity);
@@ -106,10 +106,10 @@ namespace SandBox {
             }
 
             void generateReport (void) {
-                auto& meta     = m_stdMeshInstanceBatchingInfo.meta;
-                auto& resource = m_stdMeshInstanceBatchingInfo.resource;
-                auto& logObj   = resource.logObj;
-                size_t rowIdx  = 0;
+                auto& meta      = m_stdMeshInstanceBatchingInfo.meta;
+                auto& resource  = m_stdMeshInstanceBatchingInfo.resource;
+                auto& logObj    = resource.logObj;
+                uint32_t rowIdx = 0;
 
                 for (auto const& [tagType, entities]: meta.tagTypeToEntitiesMap) {
                     auto instances = meta.tagTypeToInstancesMap[tagType];
@@ -119,7 +119,7 @@ namespace SandBox {
 
                     for (auto const& entity: entities) {
                         auto metaComponent      = resource.sceneObj->getComponent <MetaComponent> (entity);
-                        size_t idx              = meta.entityToIdxMap[entity];
+                        uint32_t idx            = meta.entityToIdxMap[entity];
                         auto& modelMatrix       = instances[idx].modelMatrix;
                         auto& normalMatrix      = instances[idx].normalMatrix;
                         auto& textureIdxOffsets = instances[idx].textureIdxOffsets;

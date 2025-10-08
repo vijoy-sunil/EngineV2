@@ -140,7 +140,7 @@ namespace SandBox {
                         uint32_t verticesCountPerPrimitive = info.verticesCountPerPrimitive;
                         uint32_t firstIndexIdx             = info.firstIndexIdx;
                         uint32_t lastIndexIdx              = firstIndexIdx + info.indicesCount;
-                        size_t loopIdx                     = 0;
+                        uint32_t loopIdx                   = 0;
 
                         LOG_LITE_INFO (logObj)     << "\t"   << metaComponent->m_id  << std::endl;
                         LOG_LITE_INFO (logObj)     << "\t"   << "["                  << std::endl;

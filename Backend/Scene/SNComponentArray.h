@@ -20,9 +20,9 @@ namespace Scene {
                      * is also a map from the array index to an entity id so that, when moving the last array element,
                      * you know which entity was using that index and can update its map
                     */
-                    std::unordered_map <Entity, size_t> entityToIdxMap;
-                    std::unordered_map <size_t, Entity> idxToEntityMap;
-                    size_t nextAvailableIdx;
+                    std::unordered_map <Entity, uint32_t> entityToIdxMap;
+                    std::unordered_map <uint32_t, Entity> idxToEntityMap;
+                    uint32_t nextAvailableIdx;
                 } meta;
 
                 struct State {
@@ -69,7 +69,7 @@ namespace Scene {
                                                                      << std::endl;
                     throw std::runtime_error ("Component already exists");
                 }
-                size_t idx                  = meta.nextAvailableIdx;
+                uint32_t idx                = meta.nextAvailableIdx;
                 meta.array[idx]             = component;
                 meta.entityToIdxMap[entity] = idx;
                 meta.idxToEntityMap[idx]    = entity;
@@ -86,8 +86,8 @@ namespace Scene {
                                                                      << std::endl;
                     throw std::runtime_error ("Component does not exist");
                 }
-                size_t removeIdx                = meta.entityToIdxMap[entity];
-                size_t lastIdx                  = meta.nextAvailableIdx - 1;
+                uint32_t removeIdx              = meta.entityToIdxMap[entity];
+                uint32_t lastIdx                = meta.nextAvailableIdx - 1;
                 meta.array[removeIdx]           = meta.array[lastIdx];
 
                 auto lastEntity                 = meta.idxToEntityMap[lastIdx];

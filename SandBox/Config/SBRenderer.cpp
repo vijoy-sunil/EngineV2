@@ -203,7 +203,7 @@ namespace SandBox {
             auto logDeviceObj = collectionObj->getCollectionTypeInstance <Renderer::VKLogDevice> ("CORE");
             auto swapChainObj = collectionObj->getCollectionTypeInstance <Renderer::VKSwapChain> ("CORE");
             auto images       = swapChainObj->getSwapChainImages();
-            size_t loopIdx    = 0;
+            uint32_t loopIdx  = 0;
 
             for (auto const& image: images) {
                 auto imageObj = new Renderer::VKImage (logObj, phyDeviceObj, logDeviceObj);
@@ -517,7 +517,7 @@ namespace SandBox {
             auto lightTypeOffsets     = batchingObj->getLightTypeOffsets();
             uint32_t otherLightsCount = lightTypeOffsets->pointLightsOffset;
             uint32_t pointLightsCount = lightTypeOffsets->lightsCount - lightTypeOffsets->pointLightsOffset;
-            size_t activeLightIdx     = 0;
+            uint32_t activeLightIdx   = 0;
 
             auto renderPassObj        = collectionObj->getCollectionTypeInstance <Renderer::VKRenderPass> ("S");
 
@@ -4839,7 +4839,7 @@ namespace SandBox {
             auto lightTypeOffsets     = batchingObj->getLightTypeOffsets();
             uint32_t otherLightsCount = lightTypeOffsets->pointLightsOffset;
             uint32_t pointLightsCount = lightTypeOffsets->lightsCount - lightTypeOffsets->pointLightsOffset;
-            size_t activeLightIdx     = 0;
+            uint32_t activeLightIdx   = 0;
 
             collectionObj->removeCollectionTypeInstance <Renderer::VKDescriptorSet>   ("S_CUBE_PER_FRAME");
             collectionObj->removeCollectionTypeInstance <Renderer::VKDescriptorPool>  ("S_CUBE");

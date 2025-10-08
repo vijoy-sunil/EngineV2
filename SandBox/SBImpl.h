@@ -254,11 +254,11 @@ namespace SandBox {
                     /* Frame update */
                     if (rendererObj->beginFrame()) {
                         {   /* S pass */
-                            size_t activeLightIdx = 0;
+                            uint32_t activeLightIdx = 0;
 
                             for (uint32_t i = 0; i < otherLightsCount; i++) {
                                 shadowRenderingObj->update (
-                                    static_cast <uint32_t> (activeLightIdx),
+                                    activeLightIdx,
                                     stdMeshInstanceBatchingObj->getBatchedMeshInstancesLite (TAG_TYPE_STD_NO_ALPHA).data(),
                                     &lightInstanceBatchingObj->getBatchedActiveLights()[activeLightIdx]
                                 );
@@ -268,7 +268,7 @@ namespace SandBox {
                             for (uint32_t i = 0; i < pointLightsCount; i++) {
                             for (uint32_t cubeFaceIdx = 0; cubeFaceIdx < 6; cubeFaceIdx++) {
                                 shadowCubeRenderingObj->update (
-                                    static_cast <uint32_t> (activeLightIdx),
+                                    activeLightIdx,
                                     stdMeshInstanceBatchingObj->getBatchedMeshInstancesLite (TAG_TYPE_STD_NO_ALPHA).data(),
                                     &lightInstanceBatchingObj->getBatchedActiveLights()[activeLightIdx]
                                 );

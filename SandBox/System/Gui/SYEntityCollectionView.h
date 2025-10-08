@@ -72,7 +72,7 @@ namespace SandBox {
                 auto& meta           = m_entityCollectionViewInfo.meta;
                 auto& style          = m_entityCollectionViewInfo.style;
                 auto entitySignature = m_entityCollectionViewInfo.resource.sceneObj->getEntitySignature (entity);
-                size_t loopIdx       = 0;
+                uint32_t loopIdx     = 0;
 
                 for (auto const& [type, info]: g_componentTypeToLabelInfoMap) {
                     bool buttonClicked  = false;

@@ -33,7 +33,7 @@ namespace SandBox {
             struct LightInstanceBatchingInfo {
                 struct Meta {
                     /* Used for report purpose only */
-                    std::unordered_map <Scene::Entity, size_t> entityToIdxMap;
+                    std::unordered_map <Scene::Entity, uint32_t> entityToIdxMap;
 
                     std::vector <ActiveLightPC> activeLights;
                     std::vector <LightInstanceSBO> instances;
@@ -158,10 +158,10 @@ namespace SandBox {
             void update (const float aspectRatio) {
                 auto& meta                = m_lightInstanceBatchingInfo.meta;
                 auto& sceneObj            = m_lightInstanceBatchingInfo.resource.sceneObj;
-                size_t loopIdx            = 0;
                 uint32_t sunLightsCount   = 0;
                 uint32_t spotLightsCount  = 0;
                 uint32_t pointLightsCount = 0;
+                uint32_t loopIdx          = 0;
                 /* Clear previous batched data */
                 meta.entityToIdxMap.clear();
                 meta.activeLights.clear();
@@ -283,13 +283,13 @@ namespace SandBox {
                     LOG_LITE_INFO (logObj)     << "\t"     << instance.outerRadius << std::endl;
                     LOG_LITE_INFO (logObj)     << "\t"     << instance.farPlane    << std::endl;
 
-                    size_t activeLightStartIdx = idx;
-                    size_t activeLightEndIdx   = lightComponent->m_lightType != LIGHT_TYPE_POINT ? idx + 1: idx + 6;
+                    uint32_t activeLightStartIdx = idx;
+                    uint32_t activeLightEndIdx   = lightComponent->m_lightType != LIGHT_TYPE_POINT ? idx + 1: idx + 6;
 
-                    for (size_t i = activeLightStartIdx; i < activeLightEndIdx; i++) {
+                    for (uint32_t i = activeLightStartIdx; i < activeLightEndIdx; i++) {
                         auto& viewMatrix       = meta.activeLights[i].viewMatrix;
                         auto& projectionMatrix = meta.activeLights[i].projectionMatrix;
-                        size_t rowIdx          = 0;
+                        uint32_t rowIdx        = 0;
 
                         LOG_LITE_INFO (logObj) << "\t"     << "{"                  << std::endl;
                         LOG_LITE_INFO (logObj) << "\t\t"   << "["                  << std::endl;

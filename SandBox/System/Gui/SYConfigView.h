@@ -19,8 +19,8 @@ namespace SandBox {
                     float dragSpeed;
                     /* Note that, we are using `int` for texture idx for ImGui::InputInt compatibility */
                     int selectedTextureIdx;
-                    size_t selectedConfigIdx;
-                    std::unordered_map <size_t, LabelInfo> configIdxToLabelInfoMap;
+                    uint32_t selectedConfigIdx;
+                    std::unordered_map <uint32_t, LabelInfo> configIdxToLabelInfoMap;
                     std::vector <ImTextureID> textureIds;
                 } meta;
 
