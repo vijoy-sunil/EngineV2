@@ -45,7 +45,7 @@ namespace SandBox {
             sceneObj->registerComponent <LightComponent>();
             sceneObj->registerComponent <CameraComponent>();
             sceneObj->registerComponent <TransformComponent>();
-            sceneObj->registerComponent <TextureIdxOffsetComponent>();
+            sceneObj->registerComponent <TextureIdxOffsetsComponent>();
             sceneObj->registerComponent <ColorComponent>();
             sceneObj->registerComponent <RenderComponent>();
             sceneObj->registerComponent <StdNoAlphaTagComponent>();
@@ -94,6 +94,7 @@ namespace SandBox {
              *                          |   |   |   |   |   | S |   |   | G |   |   |   |
              *                          |   |   |   |   |   | E |   |   |   |   |   |   |
              *                          |   |   |   |   |   | T |   |   |   |   |   |   |
+             *                          |   |   |   |   |   | S |   |   |   |   |   |   |
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
              *  |                       Pre-renderer-config systems                     |
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
@@ -181,7 +182,7 @@ namespace SandBox {
                 Scene::Signature systemSignature;
                 systemSignature.set (sceneObj->getComponentType <MetaComponent>());
                 systemSignature.set (sceneObj->getComponentType <TransformComponent>());
-                systemSignature.set (sceneObj->getComponentType <TextureIdxOffsetComponent>());
+                systemSignature.set (sceneObj->getComponentType <TextureIdxOffsetsComponent>());
 
                 sceneObj->setSystemSignature <SYStdMeshInstanceBatching> (systemSignature);
             }
@@ -398,12 +399,12 @@ namespace SandBox {
                         }
                     ));
             }
-            {   /* Texture idx offset component */
-                if (!entityData["textureIdxOffset"].is_null())
-                    sceneObj->addComponent (entity, TextureIdxOffsetComponent (
-                        entityData["textureIdxOffset"]["diffuseTextureIdxOffset"],
-                        entityData["textureIdxOffset"]["specularTextureIdxOffset"],
-                        entityData["textureIdxOffset"]["emissionTextureIdxOffset"]
+            {   /* Texture idx offsets component */
+                if (!entityData["textureIdxOffsets"].is_null())
+                    sceneObj->addComponent (entity, TextureIdxOffsetsComponent (
+                        entityData["textureIdxOffsets"]["diffuseTextureIdxOffset"],
+                        entityData["textureIdxOffsets"]["specularTextureIdxOffset"],
+                        entityData["textureIdxOffsets"]["emissionTextureIdxOffset"]
                     ));
             }
             {   /* Color component */

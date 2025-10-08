@@ -341,12 +341,12 @@ namespace SandBox {
                                 break;
                             }
                             case 5:
-                            {   /* Texture idx offset component type */
-                                auto textureIdxOffsetComponent
-                                              = sceneObj->getComponent <TextureIdxOffsetComponent> (selectedEntity);
-                                auto& offset0 = textureIdxOffsetComponent->m_offsets[0];
-                                auto& offset1 = textureIdxOffsetComponent->m_offsets[1];
-                                auto& offset2 = textureIdxOffsetComponent->m_offsets[2];
+                            {   /* Texture idx offsets component type */
+                                auto textureIdxOffsetsComponent
+                                              = sceneObj->getComponent <TextureIdxOffsetsComponent> (selectedEntity);
+                                auto& offset0 = textureIdxOffsetsComponent->m_offsets[0];
+                                auto& offset1 = textureIdxOffsetsComponent->m_offsets[1];
+                                auto& offset2 = textureIdxOffsetsComponent->m_offsets[2];
 
                                 ImGui::InputInt ("Offset 0", &offset0, 1, 2, ImGuiInputTextFlags_None);
                                 ImGui::InputInt ("Offset 1", &offset1, 1, 2, ImGuiInputTextFlags_None);

@@ -84,11 +84,11 @@ namespace SandBox {
 
                 std::unordered_map <e_tagType, uint32_t> tagTypeToLoopIdxMap;
                 for (auto const& entity: m_entities) {
-                    auto metaComponent             = sceneObj->getComponent <MetaComponent>             (entity);
-                    auto transformComponent        = sceneObj->getComponent <TransformComponent>        (entity);
-                    auto textureIdxOffsetComponent = sceneObj->getComponent <TextureIdxOffsetComponent> (entity);
-                    auto& tagType                  = metaComponent->m_tagType;
-                    glm::mat4 modelMatrix          = transformComponent->createModelMatrix();
+                    auto metaComponent              = sceneObj->getComponent <MetaComponent>              (entity);
+                    auto transformComponent         = sceneObj->getComponent <TransformComponent>         (entity);
+                    auto textureIdxOffsetsComponent = sceneObj->getComponent <TextureIdxOffsetsComponent> (entity);
+                    auto& tagType                   = metaComponent->m_tagType;
+                    glm::mat4 modelMatrix           = transformComponent->createModelMatrix();
 
                     meta.entityToIdxMap[entity] = tagTypeToLoopIdxMap[tagType]++;
                     meta.tagTypeToEntitiesMap[tagType].push_back (entity);
@@ -100,7 +100,7 @@ namespace SandBox {
                     MeshInstanceSBO instance;
                     instance.modelMatrix        = modelMatrix;
                     instance.normalMatrix       = glm::mat4 (glm::transpose (glm::inverse (glm::mat3 (modelMatrix))));
-                    textureIdxOffsetComponent->copyTo (instance.textureIdxOffsets);
+                    textureIdxOffsetsComponent->copyTo (instance.textureIdxOffsets);
                     meta.tagTypeToInstancesMap[tagType].push_back (instance);
                 }
             }

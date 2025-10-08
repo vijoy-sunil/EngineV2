@@ -411,15 +411,15 @@ namespace SandBox {
             }
     };
 
-    struct TextureIdxOffsetComponent {
+    struct TextureIdxOffsetsComponent {
         public:
             /* Note that, the offsets are intended for meshes with only one material */
             int32_t m_offsets[3] = {0, 0, 0};
 
-            TextureIdxOffsetComponent (void) = default;
-            TextureIdxOffsetComponent (const int32_t diffuseTextureIdxOffset,
-                                       const int32_t specularTextureIdxOffset,
-                                       const int32_t emissionTextureIdxOffset) {
+            TextureIdxOffsetsComponent (void) = default;
+            TextureIdxOffsetsComponent (const int32_t diffuseTextureIdxOffset,
+                                        const int32_t specularTextureIdxOffset,
+                                        const int32_t emissionTextureIdxOffset) {
 
                 m_offsets[0] = diffuseTextureIdxOffset;
                 m_offsets[1] = specularTextureIdxOffset;
