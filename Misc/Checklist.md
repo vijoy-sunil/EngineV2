@@ -63,7 +63,7 @@
 - [x] vector names end with `s`
 - [x] count variables name should be suffixed with `sCount`
 - [x] Index naming should be `idx`
-- [ ] Indices like `loopIdx` etc. should be `uint32_t`
+- [x] Indices like `loopIdx` etc. should be `uint32_t`
 - [x] `Offset` shouldn't be suffixed with `idx`
 - [x] Check if `uint32_t`, `int32_t` etc. can be replaced with `using ?Type` (search `int`)
 - [x] `using` alias begins with upper case
