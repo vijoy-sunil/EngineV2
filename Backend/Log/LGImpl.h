@@ -81,11 +81,11 @@ namespace Log {
                               std::string saveFileName,
                               const char* saveFileExtension = ".log") {
 
-                auto& meta        = m_logInfo.meta;
+                auto& meta           = m_logInfo.meta;
                 /* If we are using __FILE__ as save file name, strip path and extension to get just its name */
-                size_t stripStart = saveFileName.find_last_of ("\\/") + 1;
-                size_t stripEnd   = saveFileName.find_last_of ('.');
-                saveFileName      = saveFileName.substr (stripStart, stripEnd - stripStart);
+                size_t stripStartIdx = saveFileName.find_last_of ("\\/") + 1;
+                size_t stripEndIdx   = saveFileName.find_last_of ('.');
+                saveFileName         = saveFileName.substr (stripStartIdx, stripEndIdx - stripStartIdx);
 
                 /* Default log configs */
                 meta.levelTypeToSinkTypeMap[LEVEL_TYPE_INFO]    = SINK_TYPE_CONSOLE;
