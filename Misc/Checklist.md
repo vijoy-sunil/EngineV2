@@ -73,7 +73,7 @@
 {
     In constructor, only `logObj` may be shorhanded
     only shorthand an object if we are using it more than once
-    only least common object in hierarchy should be shorthanded
+    only lowest common object in hierarchy should be shorthanded
     must match naming, if not, use of reference must be justified
 }
 ```
@@ -232,6 +232,7 @@
 - [x] `\) [a-z]`                                no use of C-style casting
 - [x] `\) &`                                    no use of C-style casting
 - [x] `\b\d+\.\d+(?!f)\b`                       float values end with `f`
+- [ ] `^(\s*)auto&(?!.*= m_).*`                 check all `auto&` exceptions
 - [x] `static`                                  is it necessary?
 - [x] `const char*`                             use `const char*` for string literals
 - [x] `std::string`                             use only if you require `std::string` features like concat, size etc.
