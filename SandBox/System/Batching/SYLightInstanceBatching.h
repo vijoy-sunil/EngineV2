@@ -240,7 +240,7 @@ namespace SandBox {
                 for (auto const& [entity, idx]: meta.entityToIdxMap) {
                     auto metaComponent  = resource.sceneObj->getComponent <MetaComponent>  (entity);
                     auto lightComponent = resource.sceneObj->getComponent <LightComponent> (entity);
-                    auto instance       = meta.instances[idx];
+                    auto& instance      = meta.instances[idx];
 
                     LOG_LITE_INFO (logObj)     << metaComponent->m_id              << std::endl;
                     LOG_LITE_INFO (logObj)     << "{"                              << std::endl;
@@ -287,8 +287,9 @@ namespace SandBox {
                     uint32_t activeLightEndIdx   = lightComponent->m_lightType != LIGHT_TYPE_POINT ? idx + 1: idx + 6;
 
                     for (uint32_t i = activeLightStartIdx; i < activeLightEndIdx; i++) {
-                        auto& viewMatrix       = meta.activeLights[i].viewMatrix;
-                        auto& projectionMatrix = meta.activeLights[i].projectionMatrix;
+                        auto& activeLight      = meta.activeLights[i];
+                        auto& viewMatrix       = activeLight.viewMatrix;
+                        auto& projectionMatrix = activeLight.projectionMatrix;
                         uint32_t rowIdx        = 0;
 
                         LOG_LITE_INFO (logObj) << "\t"     << "{"                  << std::endl;

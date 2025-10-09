@@ -88,8 +88,9 @@ namespace SandBox {
 
                 for (auto const& [entity, idx]: meta.entityToIdxMap) {
                     auto metaComponent = resource.sceneObj->getComponent <MetaComponent> (entity);
-                    auto& color        = meta.instances[idx].color;
-                    auto& modelMatrix  = meta.instances[idx].modelMatrix;
+                    auto& instance     = meta.instances[idx];
+                    auto& color        = instance.color;
+                    auto& modelMatrix  = instance.modelMatrix;
 
                     LOG_LITE_INFO (logObj) << metaComponent->m_id            << std::endl;
                     LOG_LITE_INFO (logObj) << "{"                            << std::endl;

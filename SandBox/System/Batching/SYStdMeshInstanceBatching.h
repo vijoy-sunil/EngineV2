@@ -112,17 +112,16 @@ namespace SandBox {
                 uint32_t rowIdx = 0;
 
                 for (auto const& [tagType, entities]: meta.tagTypeToEntitiesMap) {
-                    auto instances = meta.tagTypeToInstancesMap[tagType];
-
                     LOG_LITE_INFO (logObj)     << getTagTypeString (tagType)       << std::endl;
                     LOG_LITE_INFO (logObj)     << "["                              << std::endl;
 
                     for (auto const& entity: entities) {
                         auto metaComponent      = resource.sceneObj->getComponent <MetaComponent> (entity);
                         uint32_t idx            = meta.entityToIdxMap[entity];
-                        auto& modelMatrix       = instances[idx].modelMatrix;
-                        auto& normalMatrix      = instances[idx].normalMatrix;
-                        auto& textureIdxOffsets = instances[idx].textureIdxOffsets;
+                        auto& instance          = meta.tagTypeToInstancesMap[tagType][idx];
+                        auto& modelMatrix       = instance.modelMatrix;
+                        auto& normalMatrix      = instance.normalMatrix;
+                        auto& textureIdxOffsets = instance.textureIdxOffsets;
 
                         LOG_LITE_INFO (logObj) << "\t"     << metaComponent->m_id  << std::endl;
                         LOG_LITE_INFO (logObj) << "\t"     << "{"                  << std::endl;
