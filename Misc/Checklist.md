@@ -232,7 +232,7 @@
 - [x] `\) [a-z]`                                no use of C-style casting
 - [x] `\) &`                                    no use of C-style casting
 - [x] `\b\d+\.\d+(?!f)\b`                       float values end with `f`
-- [ ] `^(\s*)auto&(?!.*= m_).*`                 check all `auto&` exceptions
+- [x] `^(\s*)auto&(?!.*= m_).*`                 check all `auto&` exceptions
 - [x] `static`                                  is it necessary?
 - [x] `const char*`                             use `const char*` for string literals
 - [x] `std::string`                             use only if you require `std::string` features like concat, size etc.
