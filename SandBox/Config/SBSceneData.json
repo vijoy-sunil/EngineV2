@@ -3021,7 +3021,7 @@
                 "scale":                    [      1.0,     1.0,   1.0]
             },
             "textureIdxOffsets":            null,
-            "color":                        [1.0, 0.0, 0.0, 1.0],
+            "color":                        [1.0, 1.0, 1.0, 1.0],
             "render":
             {
                 "instancesCount":           1
@@ -3130,7 +3130,7 @@
                 "scale":                    [    1.0, 1.0,  1.0]
             },
             "textureIdxOffsets":            null,
-            "color":                        [1.0, 0.0, 0.0, 1.0],
+            "color":                        [1.0, 1.0, 1.0, 1.0],
             "render":
             {
                 "instancesCount":           3
@@ -3176,7 +3176,7 @@
                 "scale":                    [    1.0, 1.0,  1.0]
             },
             "textureIdxOffsets":            null,
-            "color":                        [1.0, 0.0, 0.0, 1.0],
+            "color":                        [1.0, 1.0, 1.0, 1.0],
             "render":                       null,
             "stdNoAlphaTag":                null,
             "stdAlphaTag":                  null,
@@ -3219,7 +3219,7 @@
                 "scale":                    [    1.0, 1.0,  1.0]
             },
             "textureIdxOffsets":            null,
-            "color":                        [1.0, 0.0, 0.0, 1.0],
+            "color":                        [1.0, 1.0, 1.0, 1.0],
             "render":                       null,
             "stdNoAlphaTag":                null,
             "stdAlphaTag":                  null,
@@ -3359,7 +3359,7 @@
                 "scale":                    [1.0, 1.0, 1.0]
             },
             "textureIdxOffsets":            null,
-            "color":                        [1.0, 0.0, 0.0, 1.0],
+            "color":                        [1.0, 1.0, 1.0, 1.0],
             "render":
             {
                 "instancesCount":           1
@@ -3453,9 +3453,9 @@
             "camera":
             {
                 "projectionType":           "PROJECTION_TYPE_PERSPECTIVE",
-                "fov":                      1.0472,
+                "fov":                      1.309,
                 "nearPlane":                0.01,
-                "farPlane":                 100.0
+                "farPlane":                 200.0
             },
             "transform":
             {
