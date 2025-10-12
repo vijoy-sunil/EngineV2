@@ -229,7 +229,7 @@ namespace SandBox {
                     resource.collectionObj
                 );
 
-                while (!windowObj->isWindowClosed()) {
+                while (!glfwWindowShouldClose (windowObj->getWindow())) {
                     glfwPollEvents();
                     auto startOfFrameTime = PROFILE_CAPTURE;
 

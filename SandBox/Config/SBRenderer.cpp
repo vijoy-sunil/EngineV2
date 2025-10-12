@@ -128,7 +128,7 @@ namespace SandBox {
             /* Set key event bindings */
             windowObj->setKeyEventBinding (GLFW_KEY_ESCAPE,
                 [windowObj](void) {
-                    windowObj->toggleWindowClosed (true);
+                    glfwSetWindowShouldClose (windowObj->getWindow(), true);
                 }
             );
         }
