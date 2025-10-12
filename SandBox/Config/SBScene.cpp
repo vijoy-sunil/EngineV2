@@ -491,7 +491,8 @@ namespace SandBox {
                 wireMeshInstanceBatchingObj->generateReport();
             }
             {   /* Light instance batching system */
-                lightInstanceBatchingObj->update (meta.shadowImageWidth / static_cast <float> (meta.shadowImageHeight));
+                lightInstanceBatchingObj->update (meta.shadowImageExtent.width /
+                                                  static_cast <float> (meta.shadowImageExtent.height));
                 lightInstanceBatchingObj->generateReport();
             }
         }

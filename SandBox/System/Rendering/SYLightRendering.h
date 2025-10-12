@@ -3,7 +3,6 @@
 #include "../../../Backend/Scene/SNSystemBase.h"
 #include "../../../Backend/Collection/CNImpl.h"
 #include "../../../Backend/Log/LGImpl.h"
-#include "../../../Backend/Renderer/VKSwapChain.h"
 #include "../../../Backend/Renderer/VKBuffer.h"
 #include "../../../Backend/Renderer/VKRenderPass.h"
 #include "../../../Backend/Renderer/VKFrameBuffer.h"
@@ -20,7 +19,6 @@ namespace SandBox {
             struct LightRenderingInfo {
                 struct Resource {
                     Log::LGImpl* logObj;
-                    Renderer::VKSwapChain* swapChainObj;
                     std::vector <Renderer::VKBuffer*> lightInstanceBufferObjs;
                     std::vector <Renderer::VKBuffer*> shadowConfigBufferObjs;
                     Renderer::VKRenderPass* renderPassObj;
@@ -52,9 +50,6 @@ namespace SandBox {
                                                 << std::endl;
                     throw std::runtime_error (NULL_DEPOBJ_MSG);
                 }
-                resource.swapChainObj       = collectionObj->getCollectionTypeInstance <Renderer::VKSwapChain>     (
-                    "CORE"
-                );
                 for (uint32_t i = 0; i < g_maxFramesInFlight; i++) {
                     auto bufferObj          = collectionObj->getCollectionTypeInstance <Renderer::VKBuffer>        (
                         "F_LIGHT_LIGHT_INSTANCE_" + std::to_string (i)
@@ -90,7 +85,8 @@ namespace SandBox {
                 );
             }
 
-            void update (const void* lightInstances,
+            void update (const VkExtent2D extent,
+                         const void* lightInstances,
                          const void* shadowConfig,
                          const void* lightTypeOffsets,
                          const void* activeCamera) {
@@ -128,7 +124,7 @@ namespace SandBox {
                     *resource.renderPassObj->getRenderPass(),
                     *resource.frameBufferObj->getFrameBuffer(),
                     {0, 0},
-                    *resource.swapChainObj->getSwapChainExtent(),
+                    extent,
                     clearValues
                 );
                 /* Pipeline */
@@ -160,8 +156,7 @@ namespace SandBox {
                     cmdBuffer,
                     0.0f,
                     0.0f,
-                    resource.swapChainObj->getSwapChainExtent()->width,
-                    resource.swapChainObj->getSwapChainExtent()->height,
+                    extent,
                     0.0f,
                     1.0f,
                     0,
@@ -172,7 +167,7 @@ namespace SandBox {
                 Renderer::setScissors (
                     cmdBuffer,
                     {0, 0},
-                    *resource.swapChainObj->getSwapChainExtent(),
+                    extent,
                     0,
                     scissors
                 );

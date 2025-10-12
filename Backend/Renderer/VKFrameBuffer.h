@@ -10,8 +10,7 @@ namespace Renderer {
         private:
             struct FrameBufferInfo {
                 struct Meta {
-                    uint32_t width;
-                    uint32_t height;
+                    VkExtent2D extent;
                     uint32_t layersCount;
                     std::vector <VkImageView> attachments;
                 } meta;
@@ -40,8 +39,8 @@ namespace Renderer {
                 createInfo.sType           = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
                 createInfo.pNext           = nullptr;
                 createInfo.flags           = 0;
-                createInfo.width           = meta.width;
-                createInfo.height          = meta.height;
+                createInfo.width           = meta.extent.width;
+                createInfo.height          = meta.extent.height;
                 createInfo.layers          = meta.layersCount;
                 createInfo.attachmentCount = static_cast <uint32_t> (meta.attachments.size());
                 createInfo.pAttachments    = meta.attachments.data();
@@ -103,14 +102,12 @@ namespace Renderer {
                 m_frameBufferInfo.resource.renderPassObj  = renderPassObj;
             }
 
-            void initFrameBufferInfo (const uint32_t width,
-                                      const uint32_t height,
+            void initFrameBufferInfo (const VkExtent2D extent,
                                       const uint32_t layersCount,
                                       const std::vector <VkImageView> attachments) {
 
                 auto& meta                        = m_frameBufferInfo.meta;
-                meta.width                        = width;
-                meta.height                       = height;
+                meta.extent                       = extent;
                 meta.layersCount                  = layersCount;
                 meta.attachments                  = attachments;
                 m_frameBufferInfo.resource.buffer = nullptr;

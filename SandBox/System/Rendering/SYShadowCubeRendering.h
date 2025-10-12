@@ -5,7 +5,6 @@
 #include "../../../Backend/Collection/CNImpl.h"
 #include "../../../Backend/Log/LGImpl.h"
 #include "../../../Backend/Renderer/VKBuffer.h"
-#include "../../../Backend/Renderer/VKImage.h"
 #include "../../../Backend/Renderer/VKRenderPass.h"
 #include "../../../Backend/Renderer/VKFrameBuffer.h"
 #include "../../../Backend/Renderer/VKPipeline.h"
@@ -26,7 +25,6 @@ namespace SandBox {
                     Renderer::VKBuffer* vertexBufferObj;
                     Renderer::VKBuffer* indexBufferObj;
                     std::vector <Renderer::VKBuffer*> meshInstanceBufferObjs;
-                    Renderer::VKImage* depthImageObj;
                     Renderer::VKRenderPass* renderPassObj;
                     std::vector <Renderer::VKFrameBuffer*> frameBufferObjs;
                     Renderer::VKPipeline* pipelineObj;
@@ -71,9 +69,6 @@ namespace SandBox {
                     );
                     resource.meshInstanceBufferObjs.push_back (bufferObj);
                 }
-                resource.depthImageObj      = collectionObj->getCollectionTypeInstance <Renderer::VKImage>         (
-                    "F_LIGHT_DEPTH_CUBE_0"  /* Use the first depth (cube) image */
-                );
                 resource.renderPassObj      = collectionObj->getCollectionTypeInstance <Renderer::VKRenderPass>    (
                     "S"
                 );
@@ -100,7 +95,8 @@ namespace SandBox {
                 );
             }
 
-            void update (const uint32_t activeLightIdx,
+            void update (const VkExtent2D extent,
+                         const uint32_t activeLightIdx,
                          const void* meshInstances,
                          const void* activeLight) {
 
@@ -131,7 +127,7 @@ namespace SandBox {
                     *resource.renderPassObj->getRenderPass(),
                     *frameBufferObj->getFrameBuffer(),
                     {0, 0},
-                    resource.depthImageObj->getImageExtent(),
+                    extent,
                     clearValues
                 );
                 /* Pipeline */
@@ -155,8 +151,7 @@ namespace SandBox {
                     cmdBuffer,
                     0.0f,
                     0.0f,
-                    resource.depthImageObj->getImageExtent().width,
-                    resource.depthImageObj->getImageExtent().height,
+                    extent,
                     0.0f,
                     1.0f,
                     0,
@@ -167,7 +162,7 @@ namespace SandBox {
                 Renderer::setScissors (
                     cmdBuffer,
                     {0, 0},
-                    resource.depthImageObj->getImageExtent(),
+                    extent,
                     0,
                     scissors
                 );

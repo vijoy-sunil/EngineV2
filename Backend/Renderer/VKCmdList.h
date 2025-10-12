@@ -5,8 +5,7 @@ namespace Renderer {
     void setViewPorts (const VkCommandBuffer cmdBuffer,
                        const float x,
                        const float y,
-                       const float width,
-                       const float height,
+                       const VkExtent2D extent,
                        const float minDepth,
                        const float maxDepth,
                        const uint32_t firstViewPortIdx,
@@ -15,8 +14,8 @@ namespace Renderer {
         VkViewport viewPort;
         viewPort.x        = x;
         viewPort.y        = y;
-        viewPort.width    = width;
-        viewPort.height   = height;
+        viewPort.width    = static_cast <float> (extent.width);
+        viewPort.height   = static_cast <float> (extent.height);
         viewPort.minDepth = minDepth;
         viewPort.maxDepth = maxDepth;
 
@@ -240,8 +239,7 @@ namespace Renderer {
     */
     void blitImageToMipMaps (const VkCommandBuffer cmdBuffer,
                              const VkImage image,
-                             const uint32_t width,
-                             const uint32_t height,
+                             const VkExtent2D extent,
                              const uint32_t mipLevels,
                              const uint32_t baseArrayLayer,
                              const VkImageAspectFlags aspectFlags) {
@@ -286,8 +284,8 @@ namespace Renderer {
          * > mipLevels - 1
          *      Transition layout [VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL]->[VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL]
         */
-        int32_t mipWidth  = static_cast <int32_t> (width);
-        int32_t mipHeight = static_cast <int32_t> (height);
+        int32_t mipWidth  = static_cast <int32_t> (extent.width);
+        int32_t mipHeight = static_cast <int32_t> (extent.height);
 
         for (uint32_t i = 1; i < mipLevels; i++) {
             uint32_t srcMipLevel = i - 1;

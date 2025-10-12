@@ -4,7 +4,6 @@
 #include "../../../Backend/Scene/SNImpl.h"
 #include "../../../Backend/Collection/CNImpl.h"
 #include "../../../Backend/Log/LGImpl.h"
-#include "../../../Backend/Renderer/VKSwapChain.h"
 #include "../../../Backend/Renderer/VKBuffer.h"
 #include "../../../Backend/Renderer/VKRenderPass.h"
 #include "../../../Backend/Renderer/VKFrameBuffer.h"
@@ -23,7 +22,6 @@ namespace SandBox {
                 struct Resource {
                     Scene::SNImpl* sceneObj;
                     Log::LGImpl* logObj;
-                    Renderer::VKSwapChain* swapChainObj;
                     Renderer::VKBuffer* vertexBufferObj;
                     Renderer::VKBuffer* indexBufferObj;
                     std::vector <Renderer::VKBuffer*> meshInstanceBufferObjs;
@@ -59,9 +57,6 @@ namespace SandBox {
                     throw std::runtime_error (NULL_DEPOBJ_MSG);
                 }
                 resource.sceneObj           = sceneObj;
-                resource.swapChainObj       = collectionObj->getCollectionTypeInstance <Renderer::VKSwapChain>     (
-                    "CORE"
-                );
                 resource.vertexBufferObj    = collectionObj->getCollectionTypeInstance <Renderer::VKBuffer>        (
                     "S_DEFAULT_VERTEX"
                 );
@@ -97,7 +92,8 @@ namespace SandBox {
                 );
             }
 
-            void update (const void* meshInstances,
+            void update (const VkExtent2D extent,
+                         const void* meshInstances,
                          const void* activeCamera) {
 
                 auto& resource            = m_gDefaultRenderingInfo.resource;
@@ -148,7 +144,7 @@ namespace SandBox {
                     *resource.renderPassObj->getRenderPass(),
                     *resource.frameBufferObj->getFrameBuffer(),
                     {0, 0},
-                    *resource.swapChainObj->getSwapChainExtent(),
+                    extent,
                     clearValues
                 );
                 /* Pipeline */
@@ -172,8 +168,7 @@ namespace SandBox {
                     cmdBuffer,
                     0.0f,
                     0.0f,
-                    resource.swapChainObj->getSwapChainExtent()->width,
-                    resource.swapChainObj->getSwapChainExtent()->height,
+                    extent,
                     0.0f,
                     1.0f,
                     0,
@@ -184,7 +179,7 @@ namespace SandBox {
                 Renderer::setScissors (
                     cmdBuffer,
                     {0, 0},
-                    *resource.swapChainObj->getSwapChainExtent(),
+                    extent,
                     0,
                     scissors
                 );

@@ -5,7 +5,6 @@
 #include "../../../Backend/Collection/CNImpl.h"
 #include "../../../Backend/Log/LGImpl.h"
 #include "../../../Backend/Renderer/VKWindow.h"
-#include "../../../Backend/Renderer/VKSwapChain.h"
 #include "../../../Backend/Renderer/VKGui.h"
 #include "../../../Backend/Scene/SNType.h"
 #include "SYControllerHelper.h"
@@ -60,7 +59,6 @@ namespace SandBox {
                     Scene::SNImpl* sceneObj;
                     Log::LGImpl* logObj;
                     Renderer::VKWindow* windowObj;
-                    Renderer::VKSwapChain* swapChainObj;
                     Renderer::VKGui* guiObj;
                 } resource;
             } m_cameraControllerInfo;
@@ -273,13 +271,10 @@ namespace SandBox {
                     throw std::runtime_error (NULL_DEPOBJ_MSG);
                 }
                 resource.sceneObj              = sceneObj;
-                resource.windowObj             = collectionObj->getCollectionTypeInstance <Renderer::VKWindow>    (
+                resource.windowObj             = collectionObj->getCollectionTypeInstance <Renderer::VKWindow> (
                     "CORE"
                 );
-                resource.swapChainObj          = collectionObj->getCollectionTypeInstance <Renderer::VKSwapChain> (
-                    "CORE"
-                );
-                resource.guiObj                = collectionObj->getCollectionTypeInstance <Renderer::VKGui>       (
+                resource.guiObj                = collectionObj->getCollectionTypeInstance <Renderer::VKGui>    (
                     "DRAW_OPS"
                 );
                 updateCameraControllerSensitivity (SENSITIVITY_TYPE_COARSE);
@@ -291,17 +286,18 @@ namespace SandBox {
             }
 
             void update (const float frameDelta,
+                         const float aspectRatio,
                          const Scene::Entity activeCameraEntity) {
 
                 auto& meta     = m_cameraControllerInfo.meta;
-                auto& resource = m_cameraControllerInfo.resource;
+                auto& sceneObj = m_cameraControllerInfo.resource.sceneObj;
 
                 for (auto const& entity: m_entities) {
                     if (entity != activeCameraEntity)
                         continue;
 
-                    auto cameraComponent    = resource.sceneObj->getComponent <CameraComponent>    (entity);
-                    auto transformComponent = resource.sceneObj->getComponent <TransformComponent> (entity);
+                    auto cameraComponent    = sceneObj->getComponent <CameraComponent>    (entity);
+                    auto transformComponent = sceneObj->getComponent <TransformComponent> (entity);
                     /* Graphics applications and games usually keep track of a delta time variable that stores the time
                      * it took to render the last frame. We multiply the movement speed with this delta time value. The
                      * result is that when we have a large delta time in a frame, meaning that the last frame took longer
@@ -355,9 +351,6 @@ namespace SandBox {
                         meta.fovDelta *= meta.deltaDamp;
                     }
 
-                    /* Compute aspect ratio */
-                    auto imageExtent                   = resource.swapChainObj->getSwapChainExtent();
-                    float aspectRatio                  = imageExtent->width / static_cast <float> (imageExtent->height);
                     meta.activeCamera.position         = transformComponent->m_position;
                     meta.activeCamera.viewMatrix       = glm::inverse (transformComponent->createModelMatrix (true));
                     meta.activeCamera.projectionMatrix = cameraComponent->createProjectionMatrix (aspectRatio);

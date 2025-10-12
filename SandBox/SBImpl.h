@@ -38,8 +38,8 @@ namespace SandBox {
         private:
             struct SandBoxInfo {
                 struct Meta {
-                    uint32_t shadowImageWidth;
-                    uint32_t shadowImageHeight;
+                    VkExtent2D shadowImageExtent;
+                    VkExtent2D geometryImageExtent;
 
                     Scene::Entity skyBoxEntity;
                     Scene::Entity activeCameraEntity;
@@ -105,14 +105,15 @@ namespace SandBox {
             }
 
             void initSandBoxInfo (void) {
-                auto& meta             = m_sandBoxInfo.meta;
-                auto& resource         = m_sandBoxInfo.resource;
+                auto& meta               = m_sandBoxInfo.meta;
+                auto& resource           = m_sandBoxInfo.resource;
                 /* Note that, larger the resolution of the shadow image, the higher the quality of shadows. But of course
                  * this comes with an additional computing cost, so you need to balance quality and performance for your
                  * particular target
                 */
-                meta.shadowImageWidth  = 1024;
-                meta.shadowImageHeight = 1024;
+                meta.shadowImageExtent   = {1024, 1024};
+                /* Note that, geometry image extent will be overwritten based on the container window size */
+                meta.geometryImageExtent = {1024, 1024};
                 /* Configs */
                 configScene();
                 configRendererCore();
@@ -237,13 +238,18 @@ namespace SandBox {
                         resource.collectionObj->updateCollectionType <Renderer::VKWindow>();
 
                         /* Controller updates */
-                        cameraControllerObj->update (frameDelta, meta.activeCameraEntity);
+                        cameraControllerObj->update (
+                            frameDelta,
+                            meta.geometryImageExtent.width / static_cast <float> (meta.geometryImageExtent.height),
+                            meta.activeCameraEntity
+                        );
 
                         /* Batched updates */
                         stdMeshInstanceBatchingObj->update();
                         wireMeshInstanceBatchingObj->update();
-                        lightInstanceBatchingObj->update (meta.shadowImageWidth /
-                                                          static_cast <float> (meta.shadowImageHeight));
+                        lightInstanceBatchingObj->update (
+                            meta.shadowImageExtent.width / static_cast <float> (meta.shadowImageExtent.height)
+                        );
 
                         /* Un-batched updates */
                         skyBoxMeshInstance.modelMatrix = skyBoxTransformComponent->createModelMatrix();
@@ -258,6 +264,7 @@ namespace SandBox {
 
                             for (uint32_t i = 0; i < otherLightsCount; i++) {
                                 shadowRenderingObj->update (
+                                    meta.shadowImageExtent,
                                     activeLightIdx,
                                     stdMeshInstanceBatchingObj->getBatchedMeshInstancesLite (TAG_TYPE_STD_NO_ALPHA).data(),
                                     &lightInstanceBatchingObj->getBatchedActiveLights()[activeLightIdx]
@@ -268,6 +275,7 @@ namespace SandBox {
                             for (uint32_t i = 0; i < pointLightsCount; i++) {
                             for (uint32_t cubeFaceIdx = 0; cubeFaceIdx < 6; cubeFaceIdx++) {
                                 shadowCubeRenderingObj->update (
+                                    meta.shadowImageExtent,
                                     activeLightIdx,
                                     stdMeshInstanceBatchingObj->getBatchedMeshInstancesLite (TAG_TYPE_STD_NO_ALPHA).data(),
                                     &lightInstanceBatchingObj->getBatchedActiveLights()[activeLightIdx]
@@ -278,12 +286,14 @@ namespace SandBox {
                         }
                         {   /* G pass */
                             gDefaultRenderingObj->update (
+                                meta.geometryImageExtent,
                                 stdMeshInstanceBatchingObj->getBatchedMeshInstances (TAG_TYPE_STD_NO_ALPHA).data(),
                                 cameraControllerObj->getActiveCamera()
                             );
                         }
                         {   /* F pass */
                             lightRenderingObj->update    (
+                                meta.geometryImageExtent,
                                 lightInstanceBatchingObj->getBatchedLightInstances().data(),
                                 &shadowConfig,
                                 lightTypeOffsets,

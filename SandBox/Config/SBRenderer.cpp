@@ -226,13 +226,13 @@ namespace SandBox {
     }
 
     void SBImpl::configRendererSPass (void) {
-        auto& meta          = m_sandBoxInfo.meta;
-        auto& resource      = m_sandBoxInfo.resource;
-        auto& collectionObj = resource.collectionObj;
+        auto& shadowImageExtent = m_sandBoxInfo.meta.shadowImageExtent;
+        auto& resource          = m_sandBoxInfo.resource;
+        auto& collectionObj     = resource.collectionObj;
 
-        auto logObj         = collectionObj->getCollectionTypeInstance <Log::LGImpl>           ("CORE");
-        auto phyDeviceObj   = collectionObj->getCollectionTypeInstance <Renderer::VKPhyDevice> ("CORE");
-        auto logDeviceObj   = collectionObj->getCollectionTypeInstance <Renderer::VKLogDevice> ("CORE");
+        auto logObj             = collectionObj->getCollectionTypeInstance <Log::LGImpl>           ("CORE");
+        auto phyDeviceObj       = collectionObj->getCollectionTypeInstance <Renderer::VKPhyDevice> ("CORE");
+        auto logDeviceObj       = collectionObj->getCollectionTypeInstance <Renderer::VKLogDevice> ("CORE");
 
         {   /* Buffer           [S_DEFAULT_VERTEX_STAGING] */
             auto batchingObj = resource.sceneObj->getSystem <SYMeshBatching>();
@@ -360,8 +360,7 @@ namespace SandBox {
                     VK_IMAGE_TILING_OPTIMAL
                 );
                 imageObj->initImageInfo (
-                    meta.shadowImageWidth,
-                    meta.shadowImageHeight,
+                    shadowImageExtent,
                     1,
                     0,
                     1,
@@ -403,8 +402,7 @@ namespace SandBox {
                     VK_IMAGE_TILING_OPTIMAL
                 );
                 imageObj->initImageInfo (
-                    meta.shadowImageWidth,
-                    meta.shadowImageHeight,
+                    shadowImageExtent,
                     1,
                     0,
                     6,
@@ -527,8 +525,7 @@ namespace SandBox {
                 );
                 auto bufferObj = new Renderer::VKFrameBuffer (logObj, logDeviceObj, renderPassObj);
                 bufferObj->initFrameBufferInfo (
-                    imageObj->getImageExtent().width,
-                    imageObj->getImageExtent().height,
+                    *imageObj->getImageExtent(),
                     imageObj->getImageLayersCount(),
                     {
                         *imageObj->getImageView()               /* Attachment idx 0 */
@@ -550,8 +547,7 @@ namespace SandBox {
                         /* Note that, we cannot use the helper method to get the image extent here, because the image
                          * object was created using the `image view only` constructor
                         */
-                        meta.shadowImageWidth,
-                        meta.shadowImageHeight,
+                        shadowImageExtent,
                         imageObj->getImageLayersCount(),
                         {
                             *imageObj->getImageView()           /* Attachment idx 0 */
@@ -1057,14 +1053,14 @@ namespace SandBox {
     }
 
     void SBImpl::configRendererGPass (void) {
-        auto& resource      = m_sandBoxInfo.resource;
-        auto& collectionObj = resource.collectionObj;
+        auto& geometryImageExtent = m_sandBoxInfo.meta.geometryImageExtent;
+        auto& resource            = m_sandBoxInfo.resource;
+        auto& collectionObj       = resource.collectionObj;
 
-        auto logObj         = collectionObj->getCollectionTypeInstance <Log::LGImpl>           ("CORE");
-        auto phyDeviceObj   = collectionObj->getCollectionTypeInstance <Renderer::VKPhyDevice> ("CORE");
-        auto logDeviceObj   = collectionObj->getCollectionTypeInstance <Renderer::VKLogDevice> ("CORE");
-        auto swapChainObj   = collectionObj->getCollectionTypeInstance <Renderer::VKSwapChain> ("CORE");
-        auto stdTexturePool = resource.stdTexturePoolObj->getTexturePool();
+        auto logObj               = collectionObj->getCollectionTypeInstance <Log::LGImpl>           ("CORE");
+        auto phyDeviceObj         = collectionObj->getCollectionTypeInstance <Renderer::VKPhyDevice> ("CORE");
+        auto logDeviceObj         = collectionObj->getCollectionTypeInstance <Renderer::VKLogDevice> ("CORE");
+        auto stdTexturePool       = resource.stdTexturePoolObj->getTexturePool();
 
         {   /* Buffer           [G_DEFAULT_MESH_INSTANCE_?] */
             auto batchingObj = resource.sceneObj->getSystem <SYStdMeshInstanceBatching>();
@@ -1117,8 +1113,7 @@ namespace SandBox {
         {   /* Image            [G_DEFAULT_NORMAL] */
             auto imageObj = new Renderer::VKImage (logObj, phyDeviceObj, logDeviceObj);
             imageObj->initImageInfo (
-                swapChainObj->getSwapChainExtent()->width,
-                swapChainObj->getSwapChainExtent()->height,
+                geometryImageExtent,
                 1,
                 0,
                 1,
@@ -1141,8 +1136,7 @@ namespace SandBox {
         {   /* Image            [G_DEFAULT_POSITION] */
             auto imageObj = new Renderer::VKImage (logObj, phyDeviceObj, logDeviceObj);
             imageObj->initImageInfo (
-                swapChainObj->getSwapChainExtent()->width,
-                swapChainObj->getSwapChainExtent()->height,
+                geometryImageExtent,
                 1,
                 0,
                 1,
@@ -1165,8 +1159,7 @@ namespace SandBox {
         {   /* Image            [G_DEFAULT_COLOR_0] */
             auto imageObj = new Renderer::VKImage (logObj, phyDeviceObj, logDeviceObj);
             imageObj->initImageInfo (
-                swapChainObj->getSwapChainExtent()->width,
-                swapChainObj->getSwapChainExtent()->height,
+                geometryImageExtent,
                 1,
                 0,
                 1,
@@ -1189,8 +1182,7 @@ namespace SandBox {
         {   /* Image            [G_DEFAULT_COLOR_1] */
             auto imageObj = new Renderer::VKImage (logObj, phyDeviceObj, logDeviceObj);
             imageObj->initImageInfo (
-                swapChainObj->getSwapChainExtent()->width,
-                swapChainObj->getSwapChainExtent()->height,
+                geometryImageExtent,
                 1,
                 0,
                 1,
@@ -1213,8 +1205,7 @@ namespace SandBox {
         {   /* Image            [G_DEFAULT_COLOR_2] */
             auto imageObj = new Renderer::VKImage (logObj, phyDeviceObj, logDeviceObj);
             imageObj->initImageInfo (
-                swapChainObj->getSwapChainExtent()->width,
-                swapChainObj->getSwapChainExtent()->height,
+                geometryImageExtent,
                 1,
                 0,
                 1,
@@ -1247,8 +1238,7 @@ namespace SandBox {
                 VK_IMAGE_TILING_OPTIMAL
             );
             imageObj->initImageInfo (
-                swapChainObj->getSwapChainExtent()->width,
-                swapChainObj->getSwapChainExtent()->height,
+                geometryImageExtent,
                 1,
                 0,
                 1,
@@ -1283,8 +1273,10 @@ namespace SandBox {
                     )))
                 ) + 1;
                 imageObj->initImageInfo (
-                    static_cast <uint32_t> (info.width),
-                    static_cast <uint32_t> (info.height),
+                    {
+                        static_cast <uint32_t> (info.width),
+                        static_cast <uint32_t> (info.height)
+                    },
                     mipLevels,
                     0,
                     1,
@@ -1471,9 +1463,8 @@ namespace SandBox {
             auto renderPassObj = collectionObj->getCollectionTypeInstance <Renderer::VKRenderPass> ("G");
             auto bufferObj     = new Renderer::VKFrameBuffer (logObj, logDeviceObj, renderPassObj);
             bufferObj->initFrameBufferInfo (
-                swapChainObj->getSwapChainExtent()->width,
-                swapChainObj->getSwapChainExtent()->height,
-                1,
+                *normalImageObj->getImageExtent(),
+                normalImageObj->getImageLayersCount(),
                 {
                     *normalImageObj->getImageView(),            /* Attachment idx 0 */
                     *positionImageObj->getImageView(),          /* Attachment idx 1 */
@@ -1893,7 +1884,6 @@ namespace SandBox {
         auto logObj            = collectionObj->getCollectionTypeInstance <Log::LGImpl>           ("CORE");
         auto phyDeviceObj      = collectionObj->getCollectionTypeInstance <Renderer::VKPhyDevice> ("CORE");
         auto logDeviceObj      = collectionObj->getCollectionTypeInstance <Renderer::VKLogDevice> ("CORE");
-        auto swapChainObj      = collectionObj->getCollectionTypeInstance <Renderer::VKSwapChain> ("CORE");
         auto stdTexturePool    = resource.stdTexturePoolObj->getTexturePool();
         auto skyBoxTexturePool = resource.skyBoxTexturePoolObj->getTexturePool();
 
@@ -2274,8 +2264,7 @@ namespace SandBox {
         {   /* Image            [F_LIGHT_COLOR] */
             auto imageObj = new Renderer::VKImage (logObj, phyDeviceObj, logDeviceObj);
             imageObj->initImageInfo (
-                swapChainObj->getSwapChainExtent()->width,
-                swapChainObj->getSwapChainExtent()->height,
+                m_sandBoxInfo.meta.geometryImageExtent,
                 1,
                 0,
                 1,
@@ -2298,8 +2287,10 @@ namespace SandBox {
         {   /* Image            [F_SKY_BOX_TEXTURE] */
             auto imageObj = new Renderer::VKImage (logObj, phyDeviceObj, logDeviceObj);
             imageObj->initImageInfo (
-                static_cast <uint32_t> (skyBoxTexturePool[0].width),
-                static_cast <uint32_t> (skyBoxTexturePool[0].height),
+                {
+                    static_cast <uint32_t> (skyBoxTexturePool[0].width),
+                    static_cast <uint32_t> (skyBoxTexturePool[0].height)
+                },
                 1,
                 0,
                 6,
@@ -2455,9 +2446,8 @@ namespace SandBox {
             auto renderPassObj = collectionObj->getCollectionTypeInstance <Renderer::VKRenderPass> ("F");
             auto bufferObj     = new Renderer::VKFrameBuffer (logObj, logDeviceObj, renderPassObj);
             bufferObj->initFrameBufferInfo (
-                swapChainObj->getSwapChainExtent()->width,
-                swapChainObj->getSwapChainExtent()->height,
-                1,
+                *colorImageObj->getImageExtent(),
+                colorImageObj->getImageLayersCount(),
                 {
                     *colorImageObj->getImageView(),             /* Attachment idx 0 */
                     *depthImageObj->getImageView()              /* Attachment idx 1 */
@@ -4142,8 +4132,7 @@ namespace SandBox {
                 );
                 auto bufferObj = new Renderer::VKFrameBuffer (logObj, logDeviceObj, renderPassObj);
                 bufferObj->initFrameBufferInfo (
-                    swapChainObj->getSwapChainExtent()->width,
-                    swapChainObj->getSwapChainExtent()->height,
+                    *swapChainObj->getSwapChainExtent(),
                     1,
                     {
                         *imageObj->getImageView()               /* Attachment idx 0 */
@@ -4291,8 +4280,8 @@ namespace SandBox {
                         0,
                         {0, 0, 0},
                         {
-                            dstImageObj->getImageExtent().width,
-                            dstImageObj->getImageExtent().height,
+                            dstImageObj->getImageExtent()->width,
+                            dstImageObj->getImageExtent()->height,
                             1
                         },
                         dstImageObj->getImageMipLevels(),
@@ -4397,8 +4386,8 @@ namespace SandBox {
                         0,
                         {0, 0, 0},
                         {
-                            dstImageObj->getImageExtent().width,
-                            dstImageObj->getImageExtent().height,
+                            dstImageObj->getImageExtent()->width,
+                            dstImageObj->getImageExtent()->height,
                             1
                         },
                         dstImageObj->getImageMipLevels(),
@@ -4543,8 +4532,7 @@ namespace SandBox {
                     Renderer::blitImageToMipMaps (
                         bufferObj->getCmdBuffers()[0],
                         *imageObj->getImage(),
-                        imageObj->getImageExtent().width,
-                        imageObj->getImageExtent().height,
+                        *imageObj->getImageExtent(),
                         imageObj->getImageMipLevels(),
                         0,
                         imageObj->getImageAspectFlags()

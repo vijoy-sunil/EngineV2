@@ -11,8 +11,7 @@ namespace Renderer {
         private:
             struct ImageInfo {
                 struct Meta {
-                    uint32_t width;
-                    uint32_t height;
+                    VkExtent2D extent;
                     uint32_t mipLevels;
                     uint32_t baseArrayLayer;
                     uint32_t layersCount;
@@ -52,8 +51,8 @@ namespace Renderer {
                 createInfo.pNext                     = nullptr;
                 createInfo.flags                     = meta.createFlags;
                 createInfo.imageType                 = VK_IMAGE_TYPE_2D;
-                createInfo.extent.width              = meta.width;
-                createInfo.extent.height             = meta.height;
+                createInfo.extent.width              = meta.extent.width;
+                createInfo.extent.height             = meta.extent.height;
                 createInfo.extent.depth              = 1;
                 createInfo.mipLevels                 = meta.mipLevels;
                 createInfo.arrayLayers               = meta.layersCount;
@@ -212,8 +211,7 @@ namespace Renderer {
                 m_imageInfo.resource.logDeviceObj   = logDeviceObj;
             }
 
-            void initImageInfo (const uint32_t width,
-                                const uint32_t height,
+            void initImageInfo (const VkExtent2D extent,
                                 const uint32_t mipLevels,
                                 const uint32_t baseArrayLayer,
                                 const uint32_t layersCount,
@@ -231,8 +229,7 @@ namespace Renderer {
                 auto& meta                        = m_imageInfo.meta;
                 auto& resource                    = m_imageInfo.resource;
 
-                meta.width                        = width;
-                meta.height                       = height;
+                meta.extent                       = extent;
                 meta.mipLevels                    = mipLevels;
                 meta.baseArrayLayer               = baseArrayLayer;
                 meta.layersCount                  = layersCount;
@@ -276,9 +273,8 @@ namespace Renderer {
                 resource.view                     = nullptr;
             }
 
-            VkExtent2D getImageExtent (void) {
-                auto& meta = m_imageInfo.meta;
-                return {meta.width, meta.height};
+            VkExtent2D* getImageExtent (void) {
+                return &m_imageInfo.meta.extent;
             }
 
             uint32_t getImageMipLevels (void) {

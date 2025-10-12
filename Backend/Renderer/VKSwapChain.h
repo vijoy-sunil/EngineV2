@@ -13,9 +13,9 @@ namespace Renderer {
         private:
             struct SwapChainInfo {
                 struct Meta {
+                    VkExtent2D extent;
                     uint32_t minImages;
                     uint32_t imagesCount;
-                    VkExtent2D extent;
                     VkImageUsageFlags usages;
                     VkSurfaceFormatKHR surfaceFormat;
                     VkPresentModeKHR presentMode;
@@ -45,23 +45,6 @@ namespace Renderer {
                 return capabilities;
             }
 
-            uint32_t getSwapChainMinImagesEXT (void) {
-                auto capabilities = getSurfaceCapabilities();
-                /* The implementation specifies the minimum number of images that the swap chain requires to function. But
-                 * simply sticking to this minimum means that the application may sometimes have to wait on the driver to
-                 * complete internal operations before we can acquire another image to render to. Therefore it is
-                 * recommended to request at least one more image than the minimum
-                 *
-                 * Note that, we only specified the minimum number of images in the swap chain, so the implementation is
-                 * allowed to create a swap chain with more
-                */
-                uint32_t minImages = capabilities.minImageCount + 1;
-                if (capabilities.maxImageCount > 0 && minImages > capabilities.maxImageCount)
-                    minImages = capabilities.maxImageCount;
-
-                return minImages;
-            }
-
             /* The extent is the resolution of the swap chain images and it's almost always exactly equal to the
              * resolution of the window that we're drawing to in pixels. Vulkan tells us to match the resolution of the
              * window by setting the width and height in the currentExtent member
@@ -88,19 +71,35 @@ namespace Renderer {
                     */
                     glfwGetFramebufferSize (m_swapChainInfo.resource.windowObj->getWindow(), &width, &height);
 
-                    auto actualExtent = VkExtent2D {
+                    auto extent   = VkExtent2D {
                         static_cast <uint32_t> (width),
                         static_cast <uint32_t> (height)
                     };
-
-                    actualExtent.width  = std::clamp (actualExtent.width,
-                                                      capabilities.minImageExtent.width,
-                                                      capabilities.maxImageExtent.width);
-                    actualExtent.height = std::clamp (actualExtent.height,
-                                                      capabilities.minImageExtent.height,
-                                                      capabilities.maxImageExtent.height);
-                    return actualExtent;
+                    extent.width  = std::clamp (extent.width,
+                                                capabilities.minImageExtent.width,
+                                                capabilities.maxImageExtent.width);
+                    extent.height = std::clamp (extent.height,
+                                                capabilities.minImageExtent.height,
+                                                capabilities.maxImageExtent.height);
+                    return extent;
                 }
+            }
+
+            uint32_t getSwapChainMinImagesEXT (void) {
+                auto capabilities = getSurfaceCapabilities();
+                /* The implementation specifies the minimum number of images that the swap chain requires to function. But
+                 * simply sticking to this minimum means that the application may sometimes have to wait on the driver to
+                 * complete internal operations before we can acquire another image to render to. Therefore it is
+                 * recommended to request at least one more image than the minimum
+                 *
+                 * Note that, we only specified the minimum number of images in the swap chain, so the implementation is
+                 * allowed to create a swap chain with more
+                */
+                uint32_t minImages = capabilities.minImageCount + 1;
+                if (capabilities.maxImageCount > 0 && minImages > capabilities.maxImageCount)
+                    minImages = capabilities.maxImageCount;
+
+                return minImages;
             }
 
             bool isSurfaceFormatSupported (const VkSurfaceFormatKHR surfaceFormat) {
@@ -193,9 +192,9 @@ namespace Renderer {
                 createInfo.sType                     = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
                 createInfo.pNext                     = nullptr;
                 createInfo.flags                     = 0;
+                createInfo.imageExtent               = meta.extent;
                 createInfo.minImageCount             = meta.minImages;
                 createInfo.imageArrayLayers          = 1;
-                createInfo.imageExtent               = meta.extent;
                 createInfo.imageUsage                = meta.usages;
                 createInfo.imageFormat               = meta.surfaceFormat.format;
                 createInfo.imageColorSpace           = meta.surfaceFormat.colorSpace;
@@ -291,9 +290,9 @@ namespace Renderer {
                 auto& meta                        = m_swapChainInfo.meta;
                 auto& resource                    = m_swapChainInfo.resource;
 
+                meta.extent                       = getSwapChainExtentEXT();
                 meta.minImages                    = getSwapChainMinImagesEXT();
                 meta.imagesCount                  = 0;
-                meta.extent                       = getSwapChainExtentEXT();
                 meta.usages                       = imageUsages;
 
                 if (!isSurfaceFormatSupported (surfaceFormat)) {
@@ -319,16 +318,16 @@ namespace Renderer {
                 resource.swapChain                = nullptr;
             }
 
+            VkExtent2D* getSwapChainExtent (void) {
+                return &m_swapChainInfo.meta.extent;
+            }
+
             uint32_t getSwapChainMinImages (void) {
                 return m_swapChainInfo.meta.minImages;
             }
 
             uint32_t getSwapChainImagesCount (void) {
                 return m_swapChainInfo.meta.imagesCount;
-            }
-
-            VkExtent2D* getSwapChainExtent (void) {
-                return &m_swapChainInfo.meta.extent;
             }
 
             VkFormat getSwapChainFormat (void) {
