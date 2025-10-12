@@ -68,7 +68,7 @@
 - [x] Check if `uint32_t`, `int32_t` etc. can be replaced with `using ?Type` (search `int`)
 - [x] `using` alias begins with upper case
 - [x] Paths as arguments should be named `?FilePath` or `?DirPath` (imageFilePath, modelFilePath etc.)
-- [ ] Use `VkExtent2D` to store width and height (only for vulkan dependent files)
+- [x] Use `VkExtent2D` to store width and height (only for vulkan dependent files)
 - [x] When to use short hand `auto&`
 ```
 {
