@@ -112,8 +112,7 @@ namespace SandBox {
                  * particular target
                 */
                 meta.shadowImageExtent   = {1024, 1024};
-                /* Note that, geometry image extent will be overwritten based on the container window size */
-                meta.geometryImageExtent = {1024, 1024};
+                meta.geometryImageExtent = {2400, 1760};
                 /* Configs */
                 configScene();
                 configRendererCore();
@@ -317,7 +316,9 @@ namespace SandBox {
                             guiObj->beginFrame();
                             {
                                 sceneViewObj->update (
-                                    frameDelta
+                                    meta.geometryImageExtent,
+                                    frameDelta,
+                                    2.0f
                                 );
                                 entityCollectionViewObj->update();
                                 componentEditorViewObj->update (

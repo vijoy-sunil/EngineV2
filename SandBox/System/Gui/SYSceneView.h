@@ -137,7 +137,10 @@ namespace SandBox {
                 );
             }
 
-            void update (const float frameDelta) {
+            void update (const VkExtent2D extent,
+                         const float frameDelta,
+                         const float devicePixelRatio) {
+
                 auto& meta        = m_sceneViewInfo.meta;
                 auto& style       = m_sceneViewInfo.style;
                 auto& flag        = m_sceneViewInfo.flag;
@@ -159,8 +162,8 @@ namespace SandBox {
                 ImGui::PushStyleVar (ImGuiStyleVar_WindowPadding, style.sceneWindowPadding);
                 if (ImGui::Begin    (ICON_FA_EYE " Scene", nullptr, flag.sceneWindowFlags)) {
                     /* Compute image size */
-                    ImVec2 contentRegionSize = ImGui::GetContentRegionAvail();
-                    ImGui::Image                    (meta.textureId, contentRegionSize);
+                    ImVec2 imageSize      = ImVec2  (extent.width / devicePixelRatio, extent.height / devicePixelRatio);
+                    ImGui::Image                    (meta.textureId, imageSize);
 
                     ImGui::SetNextWindowPos         (plotWindowPosition);
                     ImGui::SetNextWindowBgAlpha     (style.plotWindowAlpha);
