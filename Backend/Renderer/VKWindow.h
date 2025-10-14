@@ -35,8 +35,8 @@ namespace Renderer {
                     Log::LGImpl* logObj;
                     GLFWwindow* window;
                     /* Bindings */
-                    std::function <void (double, double)> cursorPositionBinding;
-                    std::function <void (double, double)> scrollOffsetBinding;
+                    std::function <void (const double, const double)> cursorPositionBinding;
+                    std::function <void (const double, const double)> scrollOffsetBinding;
                     std::unordered_map <int, KeyEventInfo> keyToKeyEventInfoMap;
                 } resource;
             } m_windowInfo;
@@ -244,11 +244,11 @@ namespace Renderer {
                     glfwSetKeyCallback (window, nullptr);
             }
 
-            void setCursorPositionBinding (const std::function <void (double, double)> binding) {
+            void setCursorPositionBinding (const std::function <void (const double, const double)> binding) {
                 m_windowInfo.resource.cursorPositionBinding = binding;
             }
 
-            void setScrollOffsetBinding (const std::function <void (double, double)> binding) {
+            void setScrollOffsetBinding (const std::function <void (const double, const double)> binding) {
                 m_windowInfo.resource.scrollOffsetBinding = binding;
             }
 

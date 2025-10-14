@@ -34,8 +34,8 @@ namespace Renderer {
                     std::vector <VKSemaphore*> imageAvailableSemObjs;
                     std::vector <VKSemaphore*> renderDoneSemObjs;
                     VKCmdBuffer* cmdBufferObj;
-                    /* Bindings */
-                    std::vector <std::function <void (void)>> viewPortResizeBindings;
+                    /* Binding */
+                    std::function <void (void)> resizeBinding;
                 } resource;
             } m_rendererInfo;
 
@@ -63,10 +63,8 @@ namespace Renderer {
                                                   << "[" << string_VkResult (result) << "]"
                                                   << std::endl;
 
-                    for (auto const& binding: resource.viewPortResizeBindings) {
-                        if (binding != nullptr)
-                            binding();
-                    }
+                    if (resource.resizeBinding != nullptr)
+                        resource.resizeBinding();
                     return false;
                 }
                 /* You could also decide to recreate and return if the swap chain is suboptimal, but we've chosen to
@@ -126,10 +124,8 @@ namespace Renderer {
                                                   << std::endl;
 
                     resource.windowObj->toggleWindowResized (false);
-                    for (auto const& binding: resource.viewPortResizeBindings) {
-                        if (binding != nullptr)
-                            binding();
-                    }
+                    if (resource.resizeBinding != nullptr)
+                        resource.resizeBinding();
                 }
                 else if (result != VK_SUCCESS) {
                     LOG_ERROR (resource.logObj)   << "Failed to present swap chain image"
@@ -164,19 +160,19 @@ namespace Renderer {
                 m_rendererInfo = {};
 
                 if (logObj == nullptr) {
-                    m_rendererInfo.resource.logObj             = new Log::LGImpl();
-                    m_rendererInfo.state.logObjCreated         = true;
+                    m_rendererInfo.resource.logObj            = new Log::LGImpl();
+                    m_rendererInfo.state.logObjCreated        = true;
 
                     m_rendererInfo.resource.logObj->initLogInfo ("Build/Log/Renderer", __FILE__);
                     LOG_WARNING (m_rendererInfo.resource.logObj) << NULL_LOGOBJ_MSG
                                                                  << std::endl;
                 }
                 else {
-                    m_rendererInfo.resource.logObj             = logObj;
-                    m_rendererInfo.state.logObjCreated         = false;
+                    m_rendererInfo.resource.logObj            = logObj;
+                    m_rendererInfo.state.logObjCreated        = false;
                 }
 
-                if (windowObj == nullptr    || logDeviceObj == nullptr       ||
+                if (windowObj    == nullptr || logDeviceObj == nullptr       ||
                     swapChainObj == nullptr || cmdBufferObj == nullptr       ||
                     inFlightFenObjs.empty() || imageAvailableSemObjs.empty() || renderDoneSemObjs.empty()) {
 
@@ -184,14 +180,14 @@ namespace Renderer {
                                                                << std::endl;
                     throw std::runtime_error (NULL_DEPOBJ_MSG);
                 }
-                m_rendererInfo.resource.windowObj              = windowObj;
-                m_rendererInfo.resource.logDeviceObj           = logDeviceObj;
-                m_rendererInfo.resource.swapChainObj           = swapChainObj;
-                m_rendererInfo.resource.inFlightFenObjs        = inFlightFenObjs;
-                m_rendererInfo.resource.imageAvailableSemObjs  = imageAvailableSemObjs;
-                m_rendererInfo.resource.renderDoneSemObjs      = renderDoneSemObjs;
-                m_rendererInfo.resource.cmdBufferObj           = cmdBufferObj;
-                m_rendererInfo.resource.viewPortResizeBindings = {};
+                m_rendererInfo.resource.windowObj             = windowObj;
+                m_rendererInfo.resource.logDeviceObj          = logDeviceObj;
+                m_rendererInfo.resource.swapChainObj          = swapChainObj;
+                m_rendererInfo.resource.inFlightFenObjs       = inFlightFenObjs;
+                m_rendererInfo.resource.imageAvailableSemObjs = imageAvailableSemObjs;
+                m_rendererInfo.resource.renderDoneSemObjs     = renderDoneSemObjs;
+                m_rendererInfo.resource.cmdBufferObj          = cmdBufferObj;
+                m_rendererInfo.resource.resizeBinding         = nullptr;
             }
 
             void initRendererInfo (const uint32_t maxFramesInFlight) {
@@ -221,8 +217,8 @@ namespace Renderer {
                 return m_rendererInfo.meta.frameInFlightIdx;
             }
 
-            void addViewPortResizeBinding (const std::function <void (void)> binding) {
-                m_rendererInfo.resource.viewPortResizeBindings.push_back (binding);
+            void setResizeBinding (const std::function <void (void)> binding) {
+                m_rendererInfo.resource.resizeBinding = binding;
             }
 
             bool beginFrame (void) {
