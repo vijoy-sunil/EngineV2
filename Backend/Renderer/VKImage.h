@@ -321,6 +321,11 @@ namespace Renderer {
                 /* Do nothing */
             }
 
+            void reAttach (const VkImage image) {
+                m_imageInfo.resource.image = image;
+                onAttach();
+            }
+
             ~VKImage (void) {
                 if (m_imageInfo.state.logObjCreated)
                     delete m_imageInfo.resource.logObj;

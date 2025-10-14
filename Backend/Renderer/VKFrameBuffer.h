@@ -129,6 +129,15 @@ namespace Renderer {
                 /* Do nothing */
             }
 
+            void reAttach (const VkExtent2D extent,
+                           const std::vector <VkImageView> attachments) {
+
+                auto& meta       = m_frameBufferInfo.meta;
+                meta.extent      = extent;
+                meta.attachments = attachments;
+                onAttach();
+            }
+
             ~VKFrameBuffer (void) {
                 if (m_frameBufferInfo.state.logObjCreated)
                     delete m_frameBufferInfo.resource.logObj;

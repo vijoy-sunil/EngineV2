@@ -362,6 +362,13 @@ namespace Renderer {
                 /* Do nothing */
             }
 
+            void reAttach (void) {
+                auto& meta     = m_swapChainInfo.meta;
+                meta.extent    = getSwapChainExtentEXT();
+                meta.minImages = getSwapChainMinImagesEXT();
+                onAttach();
+            }
+
             ~VKSwapChain (void) {
                 if (m_swapChainInfo.state.logObjCreated)
                     delete m_swapChainInfo.resource.logObj;
