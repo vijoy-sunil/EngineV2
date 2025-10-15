@@ -4671,9 +4671,80 @@ namespace SandBox {
             );
 
             collectionObj->addCollectionTypeInstance <Renderer::VKRenderer> ("DRAW_OPS", rendererObj);
-            /* Add view port resize bindings */
-            rendererObj->addViewPortResizeBinding (
-                [](void) {}
+            /* Set resize binding */
+            rendererObj->setResizeBinding (
+                [collectionObj](void) {
+                    auto logDeviceObj = collectionObj->getCollectionTypeInstance <Renderer::VKLogDevice> ("CORE");
+                    auto swapChainObj = collectionObj->getCollectionTypeInstance <Renderer::VKSwapChain> ("CORE");
+
+                    vkDeviceWaitIdle (*logDeviceObj->getLogDevice());
+                    /* Detach */
+                    {   /* Frame buffer     [GUI_?] */
+                        for (uint32_t i = 0; i < swapChainObj->getSwapChainImagesCount(); i++) {
+                            auto bufferObj = collectionObj->getCollectionTypeInstance <Renderer::VKFrameBuffer> (
+                                "GUI_" + std::to_string (i)
+                            );
+                            bufferObj->onDetach();
+                        }
+                    }
+                    {   /* Render pass      [GUI] */
+                        /* Note that we don't recreate the render pass here for simplicity. In theory it can be possible
+                         * for the swap chain format to change during an applications' lifetime, for example, when we
+                         * move a window from a standard range to a high dynamic range monitor. This would require the
+                         * application to recreate the render pass to make sure the change between dynamic ranges is
+                         * properly reflected
+                        */
+                    }
+                    {   /* Image            [SWAP_CHAIN_?] */
+                        for (uint32_t i = 0; i < swapChainObj->getSwapChainImagesCount(); i++) {
+                            auto imageObj = collectionObj->getCollectionTypeInstance <Renderer::VKImage> (
+                                "SWAP_CHAIN_" + std::to_string (i)
+                            );
+                            imageObj->onDetach();
+                        }
+                    }
+                    {   /* Swap chain       [CORE] */
+                        swapChainObj->onDetach();
+                    }
+                    /* Re-attach */
+                    {   /* Swap chain       [CORE] */
+                        swapChainObj->reAttach();
+                    }
+                    {   /* Image            [SWAP_CHAIN_?] */
+                        auto images      = swapChainObj->getSwapChainImages();
+                        uint32_t loopIdx = 0;
+                        /* Note that, we are assuming that recreating the swap chain DOES NOT change the number of swap
+                         * chain images. If it does change, we would have to create a new image object and add it to the
+                         * collection
+                        */
+                        for (auto const& image: images) {
+                            auto imageObj = collectionObj->getCollectionTypeInstance <Renderer::VKImage> (
+                                "SWAP_CHAIN_" + std::to_string (loopIdx++)
+                            );
+                            imageObj->reAttach (image);
+                        }
+                    }
+                    {   /* Frame buffer     [GUI_?] */
+                        for (uint32_t i = 0; i < swapChainObj->getSwapChainImagesCount(); i++) {
+                            auto imageObj  = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                                "SWAP_CHAIN_" + std::to_string (i)
+                            );
+                            auto bufferObj = collectionObj->getCollectionTypeInstance <Renderer::VKFrameBuffer> (
+                                "GUI_"        + std::to_string (i)
+                            );
+                            bufferObj->reAttach (
+                                *swapChainObj->getSwapChainExtent(),
+                                {
+                                    *imageObj->getImageView()   /* Attachment idx 0 */
+                                }
+                            );
+                        }
+                    }
+
+                    {   /* Gui              [DRAW_OPS] */
+                        ImGui_ImplVulkan_SetMinImageCount (swapChainObj->getSwapChainMinImages());
+                    }
+                }
             );
         }
         {   /* Gui              [DRAW_OPS] */

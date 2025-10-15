@@ -49,6 +49,10 @@ namespace SandBox {
                 resource.renderPassObj = collectionObj->getCollectionTypeInstance <Renderer::VKRenderPass>  (
                     "GUI"
                 );
+                /* Note that, the number of swap chain images may change after recreating the swap chain, and since we are
+                 * populating the frame buffer objects into the vector in the init method, it would result in a mismatch
+                 * between the vector size and swap chain image idx
+                */
                 for (uint32_t i = 0; i < resource.swapChainObj->getSwapChainImagesCount(); i++) {
                     auto bufferObj     = collectionObj->getCollectionTypeInstance <Renderer::VKFrameBuffer> (
                         "GUI_" + std::to_string (i)
