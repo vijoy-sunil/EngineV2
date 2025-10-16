@@ -238,6 +238,7 @@
 - [x] `const char*`                             use `const char*` for string literals
 - [x] `std::string`                             use only if you require `std::string` features like concat, size etc.
 - [x] `.size()`                                 make sure it is casted from `size_t` to required types
+- [ ] `sizeof`                                  make sure it is casted from `size_t` to required types
 - [x] `size_t`                                  only used for size of an object and in fns that accept `size_t`
 - [x] `#endif  //`                              all `endif`s should have comment
 - [x] `Vector`, ` vector`                       shouldn't be suffixed unless its forward/up/right/reflection/unit/normal
