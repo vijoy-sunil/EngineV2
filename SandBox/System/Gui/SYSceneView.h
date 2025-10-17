@@ -189,7 +189,7 @@ namespace SandBox {
                                                      -INFINITY,
                                                      ImPlotShadedFlags_None,
                                                      static_cast <int> (meta.fpsBuffer.m_offset),
-                                                     2 * sizeof (float));
+                                                     static_cast <int> (2 * sizeof (float)));
                             ImPlot::EndPlot();
                         }
                     }

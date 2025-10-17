@@ -239,7 +239,7 @@ namespace SandBox {
             auto vertices    = batchingObj->getBatchedVertices (TAG_TYPE_STD_NO_ALPHA);
             auto bufferObj   = new Renderer::VKBuffer (logObj, phyDeviceObj, logDeviceObj);
             bufferObj->initBufferInfo (
-                vertices.size() * sizeof (Vertex),
+                static_cast <VkDeviceSize> (vertices.size() * sizeof (Vertex)),
                 VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
                 VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
                 {
@@ -259,7 +259,7 @@ namespace SandBox {
             auto indices     = batchingObj->getBatchedIndices (TAG_TYPE_STD_NO_ALPHA);
             auto bufferObj   = new Renderer::VKBuffer (logObj, phyDeviceObj, logDeviceObj);
             bufferObj->initBufferInfo (
-                indices.size() * sizeof (IndexType),
+                static_cast <VkDeviceSize> (indices.size() * sizeof (IndexType)),
                 VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
                 VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
                 {
@@ -279,7 +279,7 @@ namespace SandBox {
             auto vertices    = batchingObj->getBatchedVertices (TAG_TYPE_STD_NO_ALPHA);
             auto bufferObj   = new Renderer::VKBuffer (logObj, phyDeviceObj, logDeviceObj);
             bufferObj->initBufferInfo (
-                vertices.size() * sizeof (Vertex),
+                static_cast <VkDeviceSize> (vertices.size() * sizeof (Vertex)),
                 VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
                 VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
                 {
@@ -296,7 +296,7 @@ namespace SandBox {
             auto indices     = batchingObj->getBatchedIndices (TAG_TYPE_STD_NO_ALPHA);
             auto bufferObj   = new Renderer::VKBuffer (logObj, phyDeviceObj, logDeviceObj);
             bufferObj->initBufferInfo (
-                indices.size() * sizeof (IndexType),
+                static_cast <VkDeviceSize> (indices.size() * sizeof (IndexType)),
                 VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
                 VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
                 {
@@ -326,7 +326,7 @@ namespace SandBox {
             for (uint32_t i = 0; i < g_maxFramesInFlight; i++) {
                 auto bufferObj = new Renderer::VKBuffer (logObj, phyDeviceObj, logDeviceObj);
                 bufferObj->initBufferInfo (
-                    instances.size() * sizeof (instances[0]),
+                    static_cast <VkDeviceSize> (instances.size() * sizeof (instances[0])),
                     VK_BUFFER_USAGE_STORAGE_BUFFER_BIT,
                     VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
                     {
@@ -591,7 +591,7 @@ namespace SandBox {
                 vertexInputBindings   = {
                     pipelineObj->createVertexInputBinding (
                         0,
-                        sizeof (Vertex),
+                        static_cast <uint32_t> (sizeof (Vertex)),
                         VK_VERTEX_INPUT_RATE_VERTEX
                     )
                 };
@@ -755,7 +755,7 @@ namespace SandBox {
                 pipelineObj->addPushConstantRange (
                     VK_SHADER_STAGE_VERTEX_BIT,
                     0,
-                    sizeof (ActiveLightPC)
+                    static_cast <uint32_t> (sizeof (ActiveLightPC))
                 );
             }
 
@@ -849,7 +849,7 @@ namespace SandBox {
                 vertexInputBindings   = {
                     pipelineObj->createVertexInputBinding (
                         0,
-                        sizeof (Vertex),
+                        static_cast <uint32_t> (sizeof (Vertex)),
                         VK_VERTEX_INPUT_RATE_VERTEX
                     )
                 };
@@ -982,7 +982,7 @@ namespace SandBox {
                 pipelineObj->addPushConstantRange (
                     VK_SHADER_STAGE_VERTEX_BIT,
                     0,
-                    sizeof (ActiveLightPC)
+                    static_cast <uint32_t> (sizeof (ActiveLightPC))
                 );
             }
 
@@ -1069,7 +1069,7 @@ namespace SandBox {
             for (uint32_t i = 0; i < g_maxFramesInFlight; i++) {
                 auto bufferObj = new Renderer::VKBuffer (logObj, phyDeviceObj, logDeviceObj);
                 bufferObj->initBufferInfo (
-                    instances.size() * sizeof (instances[0]),
+                    static_cast <VkDeviceSize> (instances.size() * sizeof (instances[0])),
                     VK_BUFFER_USAGE_STORAGE_BUFFER_BIT,
                     VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
                     {
@@ -1504,7 +1504,7 @@ namespace SandBox {
                 vertexInputBindings   = {
                     pipelineObj->createVertexInputBinding (
                         0,
-                        sizeof (Vertex),
+                        static_cast <uint32_t> (sizeof (Vertex)),
                         VK_VERTEX_INPUT_RATE_VERTEX
                     )
                 };
@@ -1757,7 +1757,7 @@ namespace SandBox {
                 pipelineObj->addPushConstantRange (
                     VK_SHADER_STAGE_VERTEX_BIT,
                     0,
-                    sizeof (ActiveCameraPC)
+                    static_cast <uint32_t> (sizeof (ActiveCameraPC))
                 );
             }
 
@@ -1894,7 +1894,7 @@ namespace SandBox {
             for (uint32_t i = 0; i < g_maxFramesInFlight; i++) {
                 auto bufferObj = new Renderer::VKBuffer (logObj, phyDeviceObj, logDeviceObj);
                 bufferObj->initBufferInfo (
-                    instances.size() * sizeof (instances[0]),
+                    static_cast <VkDeviceSize> (instances.size() * sizeof (instances[0])),
                     VK_BUFFER_USAGE_STORAGE_BUFFER_BIT,
                     VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
                     {
@@ -1913,7 +1913,7 @@ namespace SandBox {
             for (uint32_t i = 0; i < g_maxFramesInFlight; i++) {
                 auto bufferObj = new Renderer::VKBuffer (logObj, phyDeviceObj, logDeviceObj);
                 bufferObj->initBufferInfo (
-                    sizeof (ShadowConfigUBO),
+                    static_cast <VkDeviceSize> (sizeof (ShadowConfigUBO)),
                     VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
                     VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
                     {
@@ -1939,7 +1939,7 @@ namespace SandBox {
                 positions.push_back (vertex.meta.position);
 
             bufferObj->initBufferInfo (
-                positions.size() * sizeof (positions[0]),
+                static_cast <VkDeviceSize> (positions.size() * sizeof (positions[0])),
                 VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
                 VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
                 {
@@ -1959,7 +1959,7 @@ namespace SandBox {
             auto indices     = batchingObj->getBatchedIndices (TAG_TYPE_WIRE);
             auto bufferObj   = new Renderer::VKBuffer (logObj, phyDeviceObj, logDeviceObj);
             bufferObj->initBufferInfo (
-                indices.size() * sizeof (IndexType),
+                static_cast <VkDeviceSize> (indices.size() * sizeof (IndexType)),
                 VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
                 VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
                 {
@@ -1984,7 +1984,7 @@ namespace SandBox {
                 positions.push_back (vertex.meta.position);
 
             bufferObj->initBufferInfo (
-                positions.size() * sizeof (positions[0]),
+                static_cast <VkDeviceSize> (positions.size() * sizeof (positions[0])),
                 VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
                 VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
                 {
@@ -2001,7 +2001,7 @@ namespace SandBox {
             auto indices     = batchingObj->getBatchedIndices (TAG_TYPE_WIRE);
             auto bufferObj   = new Renderer::VKBuffer (logObj, phyDeviceObj, logDeviceObj);
             bufferObj->initBufferInfo (
-                indices.size() * sizeof (IndexType),
+                static_cast <VkDeviceSize> (indices.size() * sizeof (IndexType)),
                 VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
                 VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
                 {
@@ -2020,7 +2020,7 @@ namespace SandBox {
             for (uint32_t i = 0; i < g_maxFramesInFlight; i++) {
                 auto bufferObj = new Renderer::VKBuffer (logObj, phyDeviceObj, logDeviceObj);
                 bufferObj->initBufferInfo (
-                    instances.size() * sizeof (instances[0]),
+                    static_cast <VkDeviceSize> (instances.size() * sizeof (instances[0])),
                     VK_BUFFER_USAGE_STORAGE_BUFFER_BIT,
                     VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
                     {
@@ -2046,7 +2046,7 @@ namespace SandBox {
                 positions.push_back (vertex.meta.position);
 
             bufferObj->initBufferInfo (
-                positions.size() * sizeof (positions[0]),
+                static_cast <VkDeviceSize> (positions.size() * sizeof (positions[0])),
                 VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
                 VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
                 {
@@ -2066,7 +2066,7 @@ namespace SandBox {
             auto indices     = batchingObj->getBatchedIndices (TAG_TYPE_SKY_BOX);
             auto bufferObj   = new Renderer::VKBuffer (logObj, phyDeviceObj, logDeviceObj);
             bufferObj->initBufferInfo (
-                indices.size() * sizeof (IndexType),
+                static_cast <VkDeviceSize> (indices.size() * sizeof (IndexType)),
                 VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
                 VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
                 {
@@ -2091,7 +2091,7 @@ namespace SandBox {
                 positions.push_back (vertex.meta.position);
 
             bufferObj->initBufferInfo (
-                positions.size() * sizeof (positions[0]),
+                static_cast <VkDeviceSize> (positions.size() * sizeof (positions[0])),
                 VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
                 VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
                 {
@@ -2108,7 +2108,7 @@ namespace SandBox {
             auto indices     = batchingObj->getBatchedIndices (TAG_TYPE_SKY_BOX);
             auto bufferObj   = new Renderer::VKBuffer (logObj, phyDeviceObj, logDeviceObj);
             bufferObj->initBufferInfo (
-                indices.size() * sizeof (IndexType),
+                static_cast <VkDeviceSize> (indices.size() * sizeof (IndexType)),
                 VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
                 VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
                 {
@@ -2124,7 +2124,7 @@ namespace SandBox {
             for (uint32_t i = 0; i < g_maxFramesInFlight; i++) {
                 auto bufferObj = new Renderer::VKBuffer (logObj, phyDeviceObj, logDeviceObj);
                 bufferObj->initBufferInfo (
-                    sizeof (MeshInstanceUBO),
+                    static_cast <VkDeviceSize> (sizeof (MeshInstanceUBO)),
                     VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
                     VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
                     {
@@ -2169,7 +2169,7 @@ namespace SandBox {
             auto vertices    = batchingObj->getBatchedVertices (TAG_TYPE_STD_ALPHA);
             auto bufferObj   = new Renderer::VKBuffer (logObj, phyDeviceObj, logDeviceObj);
             bufferObj->initBufferInfo (
-                vertices.size() * sizeof (Vertex),
+                static_cast <VkDeviceSize> (vertices.size() * sizeof (Vertex)),
                 VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
                 VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
                 {
@@ -2189,7 +2189,7 @@ namespace SandBox {
             auto indices     = batchingObj->getBatchedIndices (TAG_TYPE_STD_ALPHA);
             auto bufferObj   = new Renderer::VKBuffer (logObj, phyDeviceObj, logDeviceObj);
             bufferObj->initBufferInfo (
-                indices.size() * sizeof (IndexType),
+                static_cast <VkDeviceSize> (indices.size() * sizeof (IndexType)),
                 VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
                 VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
                 {
@@ -2209,7 +2209,7 @@ namespace SandBox {
             auto vertices    = batchingObj->getBatchedVertices (TAG_TYPE_STD_ALPHA);
             auto bufferObj   = new Renderer::VKBuffer (logObj, phyDeviceObj, logDeviceObj);
             bufferObj->initBufferInfo (
-                vertices.size() * sizeof (Vertex),
+                static_cast <VkDeviceSize> (vertices.size() * sizeof (Vertex)),
                 VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
                 VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
                 {
@@ -2226,7 +2226,7 @@ namespace SandBox {
             auto indices     = batchingObj->getBatchedIndices (TAG_TYPE_STD_ALPHA);
             auto bufferObj   = new Renderer::VKBuffer (logObj, phyDeviceObj, logDeviceObj);
             bufferObj->initBufferInfo (
-                indices.size() * sizeof (IndexType),
+                static_cast <VkDeviceSize> (indices.size() * sizeof (IndexType)),
                 VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
                 VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
                 {
@@ -2245,7 +2245,7 @@ namespace SandBox {
             for (uint32_t i = 0; i < g_maxFramesInFlight; i++) {
                 auto bufferObj = new Renderer::VKBuffer (logObj, phyDeviceObj, logDeviceObj);
                 bufferObj->initBufferInfo (
-                    instances.size() * sizeof (instances[0]),
+                    static_cast <VkDeviceSize> (instances.size() * sizeof (instances[0])),
                     VK_BUFFER_USAGE_STORAGE_BUFFER_BIT,
                     VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
                     {
@@ -2681,12 +2681,12 @@ namespace SandBox {
                 pipelineObj->addPushConstantRange (
                     VK_SHADER_STAGE_VERTEX_BIT,
                     0,
-                    sizeof (ActiveCameraPC)
+                    static_cast <uint32_t> (sizeof (ActiveCameraPC))
                 );
                 pipelineObj->addPushConstantRange (
                     VK_SHADER_STAGE_FRAGMENT_BIT,
-                    sizeof (ActiveCameraPC),
-                    sizeof (LightTypeOffsetsPC)
+                    static_cast <uint32_t> (sizeof (ActiveCameraPC)),
+                    static_cast <uint32_t> (sizeof (LightTypeOffsetsPC))
                 );
             }
 
@@ -3030,7 +3030,7 @@ namespace SandBox {
                 vertexInputBindings   = {
                     pipelineObj->createVertexInputBinding (
                         0,
-                        sizeof (glm::vec3),
+                        static_cast <uint32_t> (sizeof (glm::vec3)),
                         VK_VERTEX_INPUT_RATE_VERTEX
                     )
                 };
@@ -3171,7 +3171,7 @@ namespace SandBox {
                 pipelineObj->addPushConstantRange (
                     VK_SHADER_STAGE_VERTEX_BIT,
                     0,
-                    sizeof (ActiveCameraPC)
+                    static_cast <uint32_t> (sizeof (ActiveCameraPC))
                 );
             }
 
@@ -3267,7 +3267,7 @@ namespace SandBox {
                 vertexInputBindings   = {
                     pipelineObj->createVertexInputBinding (
                         0,
-                        sizeof (glm::vec3),
+                        static_cast <uint32_t> (sizeof (glm::vec3)),
                         VK_VERTEX_INPUT_RATE_VERTEX
                     )
                 };
@@ -3417,7 +3417,7 @@ namespace SandBox {
                 pipelineObj->addPushConstantRange (
                     VK_SHADER_STAGE_VERTEX_BIT,
                     0,
-                    sizeof (ActiveCameraPC)
+                    static_cast <uint32_t> (sizeof (ActiveCameraPC))
                 );
             }
 
@@ -3556,7 +3556,7 @@ namespace SandBox {
                 vertexInputBindings   = {
                     pipelineObj->createVertexInputBinding (
                         0,
-                        sizeof (Vertex),
+                        static_cast <uint32_t> (sizeof (Vertex)),
                         VK_VERTEX_INPUT_RATE_VERTEX
                     )
                 };
@@ -3726,7 +3726,7 @@ namespace SandBox {
                 pipelineObj->addPushConstantRange (
                     VK_SHADER_STAGE_VERTEX_BIT,
                     0,
-                    sizeof (ActiveCameraPC)
+                    static_cast <uint32_t> (sizeof (ActiveCameraPC))
                 );
             }
 

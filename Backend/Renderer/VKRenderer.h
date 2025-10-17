@@ -199,9 +199,9 @@ namespace Renderer {
                 meta.maxFramesInFlight = maxFramesInFlight;
 
                 /* Make sure we have sync objects for every frame in flight */
-                if (resource.inFlightFenObjs.size()       != maxFramesInFlight ||
-                    resource.imageAvailableSemObjs.size() != maxFramesInFlight ||
-                    resource.renderDoneSemObjs.size()     != maxFramesInFlight) {
+                if (static_cast <uint32_t> (resource.inFlightFenObjs.size())       != maxFramesInFlight ||
+                    static_cast <uint32_t> (resource.imageAvailableSemObjs.size()) != maxFramesInFlight ||
+                    static_cast <uint32_t> (resource.renderDoneSemObjs.size())     != maxFramesInFlight) {
 
                     LOG_ERROR (resource.logObj) << "Invalid sync objects count"
                                                 << std::endl;

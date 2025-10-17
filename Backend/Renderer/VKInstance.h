@@ -263,8 +263,7 @@ namespace Renderer {
                 else if (!isValidationLayersDisabled()) {
                     createInfo.enabledLayerCount   = static_cast <uint32_t> (validationLayers.size());
                     createInfo.ppEnabledLayerNames = validationLayers.data();
-                    createInfo.pNext               = static_cast <VkDebugUtilsMessengerCreateInfoEXT*>
-                                                     (&debugUtilsCreateInfo);
+                    createInfo.pNext               = &debugUtilsCreateInfo;
                 }
 #if __APPLE__
                 createInfo.flags                  |= VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR;

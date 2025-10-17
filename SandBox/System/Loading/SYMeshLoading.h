@@ -24,7 +24,7 @@ namespace SandBox {
                                        const std::pair <uint32_t, uint32_t> oldRange,
                                        const std::pair <uint32_t, uint32_t> newRange) {
                 return (
-                    ((oldValue - oldRange.first) / static_cast <float> (oldRange.second - oldRange.first)) *
+                    ((oldValue - oldRange.first) / (oldRange.second - oldRange.first)) *
                     (newRange.second - newRange.first)
                 ) +  newRange.first;
             }

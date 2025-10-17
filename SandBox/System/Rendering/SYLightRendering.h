@@ -139,15 +139,15 @@ namespace SandBox {
                     *resource.pipelineObj->getPipelineLayout(),
                     VK_SHADER_STAGE_VERTEX_BIT,
                     0,
-                    sizeof (ActiveCameraPC),
+                    static_cast <uint32_t> (sizeof (ActiveCameraPC)),
                     activeCamera
                 );
                 Renderer::updatePushConstants (
                     cmdBuffer,
                     *resource.pipelineObj->getPipelineLayout(),
                     VK_SHADER_STAGE_FRAGMENT_BIT,
-                    sizeof (ActiveCameraPC),
-                    sizeof (LightTypeOffsetsPC),
+                    static_cast <uint32_t> (sizeof (ActiveCameraPC)),
+                    static_cast <uint32_t> (sizeof (LightTypeOffsetsPC)),
                     lightTypeOffsets
                 );
                 /* View ports */

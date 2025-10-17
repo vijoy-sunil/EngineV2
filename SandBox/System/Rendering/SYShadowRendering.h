@@ -153,7 +153,7 @@ namespace SandBox {
                     *resource.pipelineObj->getPipelineLayout(),
                     VK_SHADER_STAGE_VERTEX_BIT,
                     0,
-                    sizeof (ActiveLightPC),
+                    static_cast <uint32_t> (sizeof (ActiveLightPC)),
                     activeLight
                 );
                 /* View ports */
