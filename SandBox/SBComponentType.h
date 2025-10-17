@@ -174,9 +174,9 @@ namespace SandBox {
              * to be in the shadow image. When objects or fragments are not included in the frustum they will not produce
              * shadows. In short, you want to match the projection frustum more closely with your attenuated light volume
             */
-            float m_nearPlane   =  0.01f;
-            float m_farPlane    = 100.0f;
-            float m_scale       =   5.0f;
+            float m_nearPlane =  0.01f;
+            float m_farPlane  = 100.0f;
+            float m_scale     =  40.0f;
 
             LightComponent (void) = default;
             LightComponent (const e_lightType lightType,
@@ -287,7 +287,7 @@ namespace SandBox {
             float m_fov                       = glm::radians (60.0f);
             float m_nearPlane                 =  0.01f;
             float m_farPlane                  = 100.0f;
-            float m_scale                     =   5.0f;
+            float m_scale                     =  40.0f;
 
             CameraComponent (void) = default;
             CameraComponent (const e_projectionType projectionType,
