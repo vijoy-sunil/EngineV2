@@ -34,9 +34,9 @@
                 "instancesCount":           3
             },
             "stdNoAlphaTag":                true,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -69,9 +69,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -104,9 +104,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -149,9 +149,9 @@
                 "instancesCount":           3
             },
             "stdNoAlphaTag":                true,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -184,9 +184,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -219,9 +219,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -264,9 +264,9 @@
                 "instancesCount":           1
             },
             "stdNoAlphaTag":                true,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -309,9 +309,9 @@
                 "instancesCount":           11
             },
             "stdNoAlphaTag":                true,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -344,9 +344,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -379,9 +379,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -414,9 +414,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -449,9 +449,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -484,9 +484,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -519,9 +519,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -554,9 +554,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -589,9 +589,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -624,9 +624,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -659,9 +659,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -704,9 +704,9 @@
                 "instancesCount":           24
             },
             "stdNoAlphaTag":                true,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -739,9 +739,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -774,9 +774,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -809,9 +809,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -844,9 +844,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -879,9 +879,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -914,9 +914,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -949,9 +949,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -984,9 +984,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1019,9 +1019,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1054,9 +1054,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1089,9 +1089,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1124,9 +1124,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1159,9 +1159,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1194,9 +1194,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1229,9 +1229,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1264,9 +1264,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1299,9 +1299,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1334,9 +1334,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1369,9 +1369,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1404,9 +1404,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1439,9 +1439,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1474,9 +1474,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1509,9 +1509,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1554,9 +1554,9 @@
                 "instancesCount":           1
             },
             "stdNoAlphaTag":                true,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1599,9 +1599,9 @@
                 "instancesCount":           26
             },
             "stdNoAlphaTag":                true,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1634,9 +1634,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1669,9 +1669,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1704,9 +1704,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1739,9 +1739,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1774,9 +1774,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1809,9 +1809,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1844,9 +1844,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1879,9 +1879,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1914,9 +1914,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1949,9 +1949,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -1984,9 +1984,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -2019,9 +2019,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -2054,9 +2054,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -2089,9 +2089,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -2124,9 +2124,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -2159,9 +2159,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -2194,9 +2194,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -2229,9 +2229,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -2264,9 +2264,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -2299,9 +2299,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -2334,9 +2334,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -2369,9 +2369,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -2404,9 +2404,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -2439,9 +2439,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -2474,9 +2474,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -2519,9 +2519,9 @@
                 "instancesCount":           1
             },
             "stdNoAlphaTag":                true,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -2564,9 +2564,9 @@
                 "instancesCount":           4
             },
             "stdNoAlphaTag":                true,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -2599,9 +2599,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -2634,9 +2634,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -2669,264 +2669,9 @@
             "color":                        null,
             "render":                       null,
             "stdNoAlphaTag":                null,
+            "wireTag":                      null,
+            "skyBoxTag":                    null,
             "stdAlphaTag":                  null,
-            "wireTag":                      null,
-            "skyBoxTag":                    null,
-
-            "parseHelper":
-            {
-                "skyBoxEntity":             false,
-                "activeCameraEntity":       false,
-                "parentEntity":             false
-            }
-        },
-
-        {   /* WORLD_BORDER_0 */
-            "meta":
-            {
-                "id":                       "WORLD_BORDER_0",
-                "tagType":                  "TAG_TYPE_STD_ALPHA"
-            },
-            "mesh":
-            {
-                "modelFilePath":            "Asset/Model/World_Border.obj",
-                "mtlFileDirPath":           "Asset/Model/",
-                "vertices":                 null,
-                "indices":                  null
-            },
-            "light":                        null,
-            "camera":                       null,
-            "transform":
-            {
-                "position":                 [ -30.0, 1.0, -40.0],
-                "rotation":                 [1.5708, 0.0,   0.0],
-                "scale":                    [   1.0, 1.0,   1.0]
-            },
-            "textureIdxOffsets":
-            {
-                "diffuseTextureIdxOffset":  0,
-                "specularTextureIdxOffset": 0,
-                "emissionTextureIdxOffset": 0
-            },
-            "color":                        null,
-            "render":
-            {
-                "instancesCount":           7
-            },
-            "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  true,
-            "wireTag":                      null,
-            "skyBoxTag":                    null,
-
-            "parseHelper":
-            {
-                "skyBoxEntity":             false,
-                "activeCameraEntity":       false,
-                "parentEntity":             true
-            }
-        },
-        {   /* WORLD_BORDER_1 */
-            "meta":
-            {
-                "id":                       "WORLD_BORDER_1",
-                "tagType":                  "TAG_TYPE_STD_ALPHA"
-            },
-            "mesh":                         null,
-            "light":                        null,
-            "camera":                       null,
-            "transform":
-            {
-                "position":                 [ -20.0, 1.0, -40.0],
-                "rotation":                 [1.5708, 0.0,   0.0],
-                "scale":                    [   1.0, 1.0,   1.0]
-            },
-            "textureIdxOffsets":
-            {
-                "diffuseTextureIdxOffset":  0,
-                "specularTextureIdxOffset": 0,
-                "emissionTextureIdxOffset": 0
-            },
-            "color":                        null,
-            "render":                       null,
-            "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
-            "wireTag":                      null,
-            "skyBoxTag":                    null,
-
-            "parseHelper":
-            {
-                "skyBoxEntity":             false,
-                "activeCameraEntity":       false,
-                "parentEntity":             false
-            }
-        },
-        {   /* WORLD_BORDER_2 */
-            "meta":
-            {
-                "id":                       "WORLD_BORDER_2",
-                "tagType":                  "TAG_TYPE_STD_ALPHA"
-            },
-            "mesh":                         null,
-            "light":                        null,
-            "camera":                       null,
-            "transform":
-            {
-                "position":                 [ -10.0, 1.0, -40.0],
-                "rotation":                 [1.5708, 0.0,   0.0],
-                "scale":                    [   1.0, 1.0,   1.0]
-            },
-            "textureIdxOffsets":
-            {
-                "diffuseTextureIdxOffset":  0,
-                "specularTextureIdxOffset": 0,
-                "emissionTextureIdxOffset": 0
-            },
-            "color":                        null,
-            "render":                       null,
-            "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
-            "wireTag":                      null,
-            "skyBoxTag":                    null,
-
-            "parseHelper":
-            {
-                "skyBoxEntity":             false,
-                "activeCameraEntity":       false,
-                "parentEntity":             false
-            }
-        },
-        {   /* WORLD_BORDER_3 */
-            "meta":
-            {
-                "id":                       "WORLD_BORDER_3",
-                "tagType":                  "TAG_TYPE_STD_ALPHA"
-            },
-            "mesh":                         null,
-            "light":                        null,
-            "camera":                       null,
-            "transform":
-            {
-                "position":                 [   0.0, 1.0, -40.0],
-                "rotation":                 [1.5708, 0.0,   0.0],
-                "scale":                    [   1.0, 1.0,   1.0]
-            },
-            "textureIdxOffsets":
-            {
-                "diffuseTextureIdxOffset":  0,
-                "specularTextureIdxOffset": 0,
-                "emissionTextureIdxOffset": 0
-            },
-            "color":                        null,
-            "render":                       null,
-            "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
-            "wireTag":                      null,
-            "skyBoxTag":                    null,
-
-            "parseHelper":
-            {
-                "skyBoxEntity":             false,
-                "activeCameraEntity":       false,
-                "parentEntity":             false
-            }
-        },
-        {   /* WORLD_BORDER_4 */
-            "meta":
-            {
-                "id":                       "WORLD_BORDER_4",
-                "tagType":                  "TAG_TYPE_STD_ALPHA"
-            },
-            "mesh":                         null,
-            "light":                        null,
-            "camera":                       null,
-            "transform":
-            {
-                "position":                 [  10.0, 1.0, -40.0],
-                "rotation":                 [1.5708, 0.0,   0.0],
-                "scale":                    [   1.0, 1.0,   1.0]
-            },
-            "textureIdxOffsets":
-            {
-                "diffuseTextureIdxOffset":  0,
-                "specularTextureIdxOffset": 0,
-                "emissionTextureIdxOffset": 0
-            },
-            "color":                        null,
-            "render":                       null,
-            "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
-            "wireTag":                      null,
-            "skyBoxTag":                    null,
-
-            "parseHelper":
-            {
-                "skyBoxEntity":             false,
-                "activeCameraEntity":       false,
-                "parentEntity":             false
-            }
-        },
-        {   /* WORLD_BORDER_5 */
-            "meta":
-            {
-                "id":                       "WORLD_BORDER_5",
-                "tagType":                  "TAG_TYPE_STD_ALPHA"
-            },
-            "mesh":                         null,
-            "light":                        null,
-            "camera":                       null,
-            "transform":
-            {
-                "position":                 [  20.0, 1.0, -40.0],
-                "rotation":                 [1.5708, 0.0,   0.0],
-                "scale":                    [   1.0, 1.0,   1.0]
-            },
-            "textureIdxOffsets":
-            {
-                "diffuseTextureIdxOffset":  0,
-                "specularTextureIdxOffset": 0,
-                "emissionTextureIdxOffset": 0
-            },
-            "color":                        null,
-            "render":                       null,
-            "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
-            "wireTag":                      null,
-            "skyBoxTag":                    null,
-
-            "parseHelper":
-            {
-                "skyBoxEntity":             false,
-                "activeCameraEntity":       false,
-                "parentEntity":             false
-            }
-        },
-        {   /* WORLD_BORDER_6 */
-            "meta":
-            {
-                "id":                       "WORLD_BORDER_6",
-                "tagType":                  "TAG_TYPE_STD_ALPHA"
-            },
-            "mesh":                         null,
-            "light":                        null,
-            "camera":                       null,
-            "transform":
-            {
-                "position":                 [  30.0, 1.0, -40.0],
-                "rotation":                 [1.5708, 0.0,   0.0],
-                "scale":                    [   1.0, 1.0,   1.0]
-            },
-            "textureIdxOffsets":
-            {
-                "diffuseTextureIdxOffset":  0,
-                "specularTextureIdxOffset": 0,
-                "emissionTextureIdxOffset": 0
-            },
-            "color":                        null,
-            "render":                       null,
-            "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
-            "wireTag":                      null,
-            "skyBoxTag":                    null,
 
             "parseHelper":
             {
@@ -3027,9 +2772,9 @@
                 "instancesCount":           1
             },
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      true,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -3136,9 +2881,9 @@
                 "instancesCount":           3
             },
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      true,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -3179,9 +2924,9 @@
             "color":                        [1.0, 1.0, 1.0, 1.0],
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -3222,9 +2967,9 @@
             "color":                        [1.0, 1.0, 1.0, 1.0],
             "render":                       null,
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -3365,9 +3110,9 @@
                 "instancesCount":           1
             },
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      true,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
@@ -3431,50 +3176,14 @@
                 "instancesCount":           1
             },
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      true,
             "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
                 "skyBoxEntity":             false,
                 "activeCameraEntity":       false,
-                "parentEntity":             true
-            }
-        },
-        {   /* DEBUG_CAMERA */
-            "meta":
-            {
-                "id":                       "DEBUG_CAMERA",
-                "tagType":                  "TAG_TYPE_NONE"
-            },
-            "mesh":                         null,
-            "light":                        null,
-            "camera":
-            {
-                "projectionType":           "PROJECTION_TYPE_PERSPECTIVE",
-                "fov":                      1.309,
-                "nearPlane":                0.01,
-                "farPlane":                 200.0
-            },
-            "transform":
-            {
-                "position":                 [      0.0, 5.0, 5.0],
-                "rotation":                 [-0.785398, 0.0, 0.0],
-                "scale":                    [      1.0, 1.0, 1.0]
-            },
-            "textureIdxOffsets":            null,
-            "color":                        null,
-            "render":                       null,
-            "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
-            "wireTag":                      null,
-            "skyBoxTag":                    null,
-
-            "parseHelper":
-            {
-                "skyBoxEntity":             false,
-                "activeCameraEntity":       true,
                 "parentEntity":             true
             }
         },
@@ -3526,14 +3235,306 @@
                 "instancesCount":           1
             },
             "stdNoAlphaTag":                null,
-            "stdAlphaTag":                  null,
             "wireTag":                      null,
             "skyBoxTag":                    true,
+            "stdAlphaTag":                  null,
 
             "parseHelper":
             {
                 "skyBoxEntity":             true,
                 "activeCameraEntity":       false,
+                "parentEntity":             true
+            }
+        },
+
+        {   /* WORLD_BORDER_0 */
+            "meta":
+            {
+                "id":                       "WORLD_BORDER_0",
+                "tagType":                  "TAG_TYPE_STD_ALPHA"
+            },
+            "mesh":
+            {
+                "modelFilePath":            "Asset/Model/World_Border.obj",
+                "mtlFileDirPath":           "Asset/Model/",
+                "vertices":                 null,
+                "indices":                  null
+            },
+            "light":                        null,
+            "camera":                       null,
+            "transform":
+            {
+                "position":                 [ -30.0, 1.0, -40.0],
+                "rotation":                 [1.5708, 0.0,   0.0],
+                "scale":                    [   1.0, 1.0,   1.0]
+            },
+            "textureIdxOffsets":
+            {
+                "diffuseTextureIdxOffset":  0,
+                "specularTextureIdxOffset": 0,
+                "emissionTextureIdxOffset": 0
+            },
+            "color":                        null,
+            "render":
+            {
+                "instancesCount":           7
+            },
+            "stdNoAlphaTag":                null,
+            "wireTag":                      null,
+            "skyBoxTag":                    null,
+            "stdAlphaTag":                  true,
+
+            "parseHelper":
+            {
+                "skyBoxEntity":             false,
+                "activeCameraEntity":       false,
+                "parentEntity":             true
+            }
+        },
+        {   /* WORLD_BORDER_1 */
+            "meta":
+            {
+                "id":                       "WORLD_BORDER_1",
+                "tagType":                  "TAG_TYPE_STD_ALPHA"
+            },
+            "mesh":                         null,
+            "light":                        null,
+            "camera":                       null,
+            "transform":
+            {
+                "position":                 [ -20.0, 1.0, -40.0],
+                "rotation":                 [1.5708, 0.0,   0.0],
+                "scale":                    [   1.0, 1.0,   1.0]
+            },
+            "textureIdxOffsets":
+            {
+                "diffuseTextureIdxOffset":  0,
+                "specularTextureIdxOffset": 0,
+                "emissionTextureIdxOffset": 0
+            },
+            "color":                        null,
+            "render":                       null,
+            "stdNoAlphaTag":                null,
+            "wireTag":                      null,
+            "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
+
+            "parseHelper":
+            {
+                "skyBoxEntity":             false,
+                "activeCameraEntity":       false,
+                "parentEntity":             false
+            }
+        },
+        {   /* WORLD_BORDER_2 */
+            "meta":
+            {
+                "id":                       "WORLD_BORDER_2",
+                "tagType":                  "TAG_TYPE_STD_ALPHA"
+            },
+            "mesh":                         null,
+            "light":                        null,
+            "camera":                       null,
+            "transform":
+            {
+                "position":                 [ -10.0, 1.0, -40.0],
+                "rotation":                 [1.5708, 0.0,   0.0],
+                "scale":                    [   1.0, 1.0,   1.0]
+            },
+            "textureIdxOffsets":
+            {
+                "diffuseTextureIdxOffset":  0,
+                "specularTextureIdxOffset": 0,
+                "emissionTextureIdxOffset": 0
+            },
+            "color":                        null,
+            "render":                       null,
+            "stdNoAlphaTag":                null,
+            "wireTag":                      null,
+            "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
+
+            "parseHelper":
+            {
+                "skyBoxEntity":             false,
+                "activeCameraEntity":       false,
+                "parentEntity":             false
+            }
+        },
+        {   /* WORLD_BORDER_3 */
+            "meta":
+            {
+                "id":                       "WORLD_BORDER_3",
+                "tagType":                  "TAG_TYPE_STD_ALPHA"
+            },
+            "mesh":                         null,
+            "light":                        null,
+            "camera":                       null,
+            "transform":
+            {
+                "position":                 [   0.0, 1.0, -40.0],
+                "rotation":                 [1.5708, 0.0,   0.0],
+                "scale":                    [   1.0, 1.0,   1.0]
+            },
+            "textureIdxOffsets":
+            {
+                "diffuseTextureIdxOffset":  0,
+                "specularTextureIdxOffset": 0,
+                "emissionTextureIdxOffset": 0
+            },
+            "color":                        null,
+            "render":                       null,
+            "stdNoAlphaTag":                null,
+            "wireTag":                      null,
+            "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
+
+            "parseHelper":
+            {
+                "skyBoxEntity":             false,
+                "activeCameraEntity":       false,
+                "parentEntity":             false
+            }
+        },
+        {   /* WORLD_BORDER_4 */
+            "meta":
+            {
+                "id":                       "WORLD_BORDER_4",
+                "tagType":                  "TAG_TYPE_STD_ALPHA"
+            },
+            "mesh":                         null,
+            "light":                        null,
+            "camera":                       null,
+            "transform":
+            {
+                "position":                 [  10.0, 1.0, -40.0],
+                "rotation":                 [1.5708, 0.0,   0.0],
+                "scale":                    [   1.0, 1.0,   1.0]
+            },
+            "textureIdxOffsets":
+            {
+                "diffuseTextureIdxOffset":  0,
+                "specularTextureIdxOffset": 0,
+                "emissionTextureIdxOffset": 0
+            },
+            "color":                        null,
+            "render":                       null,
+            "stdNoAlphaTag":                null,
+            "wireTag":                      null,
+            "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
+
+            "parseHelper":
+            {
+                "skyBoxEntity":             false,
+                "activeCameraEntity":       false,
+                "parentEntity":             false
+            }
+        },
+        {   /* WORLD_BORDER_5 */
+            "meta":
+            {
+                "id":                       "WORLD_BORDER_5",
+                "tagType":                  "TAG_TYPE_STD_ALPHA"
+            },
+            "mesh":                         null,
+            "light":                        null,
+            "camera":                       null,
+            "transform":
+            {
+                "position":                 [  20.0, 1.0, -40.0],
+                "rotation":                 [1.5708, 0.0,   0.0],
+                "scale":                    [   1.0, 1.0,   1.0]
+            },
+            "textureIdxOffsets":
+            {
+                "diffuseTextureIdxOffset":  0,
+                "specularTextureIdxOffset": 0,
+                "emissionTextureIdxOffset": 0
+            },
+            "color":                        null,
+            "render":                       null,
+            "stdNoAlphaTag":                null,
+            "wireTag":                      null,
+            "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
+
+            "parseHelper":
+            {
+                "skyBoxEntity":             false,
+                "activeCameraEntity":       false,
+                "parentEntity":             false
+            }
+        },
+        {   /* WORLD_BORDER_6 */
+            "meta":
+            {
+                "id":                       "WORLD_BORDER_6",
+                "tagType":                  "TAG_TYPE_STD_ALPHA"
+            },
+            "mesh":                         null,
+            "light":                        null,
+            "camera":                       null,
+            "transform":
+            {
+                "position":                 [  30.0, 1.0, -40.0],
+                "rotation":                 [1.5708, 0.0,   0.0],
+                "scale":                    [   1.0, 1.0,   1.0]
+            },
+            "textureIdxOffsets":
+            {
+                "diffuseTextureIdxOffset":  0,
+                "specularTextureIdxOffset": 0,
+                "emissionTextureIdxOffset": 0
+            },
+            "color":                        null,
+            "render":                       null,
+            "stdNoAlphaTag":                null,
+            "wireTag":                      null,
+            "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
+
+            "parseHelper":
+            {
+                "skyBoxEntity":             false,
+                "activeCameraEntity":       false,
+                "parentEntity":             false
+            }
+        },
+
+        {   /* DEBUG_CAMERA */
+            "meta":
+            {
+                "id":                       "DEBUG_CAMERA",
+                "tagType":                  "TAG_TYPE_NONE"
+            },
+            "mesh":                         null,
+            "light":                        null,
+            "camera":
+            {
+                "projectionType":           "PROJECTION_TYPE_PERSPECTIVE",
+                "fov":                      1.309,
+                "nearPlane":                0.01,
+                "farPlane":                 200.0
+            },
+            "transform":
+            {
+                "position":                 [      0.0, 5.0, 5.0],
+                "rotation":                 [-0.785398, 0.0, 0.0],
+                "scale":                    [      1.0, 1.0, 1.0]
+            },
+            "textureIdxOffsets":            null,
+            "color":                        null,
+            "render":                       null,
+            "stdNoAlphaTag":                null,
+            "wireTag":                      null,
+            "skyBoxTag":                    null,
+            "stdAlphaTag":                  null,
+
+            "parseHelper":
+            {
+                "skyBoxEntity":             false,
+                "activeCameraEntity":       true,
                 "parentEntity":             true
             }
         }

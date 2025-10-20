@@ -18,9 +18,9 @@ namespace SandBox {
         { 6, {"Color",             ICON_FA_PAINT_ROLLER     }},
         { 7, {"Render",            ICON_FA_FIRE_FLAME_CURVED}},
         { 8, {"StdNoAlphaTag",     ICON_FA_TAGS             }},
-        { 9, {"StdAlphaTag",       ICON_FA_TAGS             }},
-        {10, {"WireTag",           ICON_FA_TAGS             }},
-        {11, {"SkyBoxTag",         ICON_FA_TAGS             }}
+        { 9, {"WireTag",           ICON_FA_TAGS             }},
+        {10, {"SkyBoxTag",         ICON_FA_TAGS             }},
+        {11, {"StdAlphaTag",       ICON_FA_TAGS             }}
     };
 
     void createHelpMarker (const char* text,

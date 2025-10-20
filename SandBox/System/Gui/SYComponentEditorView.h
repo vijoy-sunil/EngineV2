@@ -392,11 +392,11 @@ namespace SandBox {
                             case 8:
                                 /* Std no alpha tag component type */
                             case 9:
-                                /* Std alpha tag component type */
-                            case 10:
                                 /* Wire tag component type */
+                            case 10:
+                                /* Sky box tag component type */
                             case 11:
-                            {   /* Sky box tag component type */
+                            {   /* Std alpha tag component type */
                                 float windowContentWidth = ImGui::GetWindowContentRegionMax().x -
                                                            ImGui::GetWindowContentRegionMin().x;
                                 const char* text         = "No info";

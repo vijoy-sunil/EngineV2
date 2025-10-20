@@ -15,11 +15,11 @@ namespace SandBox {
     } e_projectionType;
 
     typedef enum {
-        TAG_TYPE_NONE,
         TAG_TYPE_STD_NO_ALPHA,
-        TAG_TYPE_STD_ALPHA,
         TAG_TYPE_WIRE,
-        TAG_TYPE_SKY_BOX
+        TAG_TYPE_SKY_BOX,
+        TAG_TYPE_STD_ALPHA,
+        TAG_TYPE_NONE
     } e_tagType;
 
     const char* getLightTypeString (const e_lightType lightType) {
@@ -54,29 +54,29 @@ namespace SandBox {
 
     const char* getTagTypeString (const e_tagType tagType) {
         switch (tagType) {
-            case TAG_TYPE_NONE:                                     return "TAG_TYPE_NONE";
             case TAG_TYPE_STD_NO_ALPHA:                             return "TAG_TYPE_STD_NO_ALPHA";
-            case TAG_TYPE_STD_ALPHA:                                return "TAG_TYPE_STD_ALPHA";
             case TAG_TYPE_WIRE:                                     return "TAG_TYPE_WIRE";
             case TAG_TYPE_SKY_BOX:                                  return "TAG_TYPE_SKY_BOX";
+            case TAG_TYPE_STD_ALPHA:                                return "TAG_TYPE_STD_ALPHA";
+            case TAG_TYPE_NONE:                                     return "TAG_TYPE_NONE";
             default:                                                return "UNDEFINED";
         }
     }
 
     e_tagType getTagTypeEnum (const std::string tagType) {
-        if      (tagType == "TAG_TYPE_NONE")                        return TAG_TYPE_NONE;
-        else if (tagType == "TAG_TYPE_STD_NO_ALPHA")                return TAG_TYPE_STD_NO_ALPHA;
-        else if (tagType == "TAG_TYPE_STD_ALPHA")                   return TAG_TYPE_STD_ALPHA;
+        if      (tagType == "TAG_TYPE_STD_NO_ALPHA")                return TAG_TYPE_STD_NO_ALPHA;
         else if (tagType == "TAG_TYPE_WIRE")                        return TAG_TYPE_WIRE;
         else if (tagType == "TAG_TYPE_SKY_BOX")                     return TAG_TYPE_SKY_BOX;
-        else                                                        return TAG_TYPE_NONE;
+        else if (tagType == "TAG_TYPE_STD_ALPHA")                   return TAG_TYPE_STD_ALPHA;
+        else if (tagType == "TAG_TYPE_NONE")                        return TAG_TYPE_NONE;
+        else                                                        return TAG_TYPE_STD_NO_ALPHA;
     }
 
     /* Components */
     struct MetaComponent {
         public:
             std::string m_id     = "UNDEFINED";
-            e_tagType m_tagType  = TAG_TYPE_NONE;
+            e_tagType m_tagType  = TAG_TYPE_STD_NO_ALPHA;
 
             MetaComponent (void) = default;
             MetaComponent (const std::string id, const e_tagType tagType) {
@@ -464,11 +464,6 @@ namespace SandBox {
             StdNoAlphaTagComponent (void) = default;
     };
 
-    struct StdAlphaTagComponent {
-        public:
-            StdAlphaTagComponent (void) = default;
-    };
-
     struct WireTagComponent {
         public:
             WireTagComponent (void) = default;
@@ -477,5 +472,10 @@ namespace SandBox {
     struct SkyBoxTagComponent {
         public:
             SkyBoxTagComponent (void) = default;
+    };
+
+    struct StdAlphaTagComponent {
+        public:
+            StdAlphaTagComponent (void) = default;
     };
 }   // namespace SandBox

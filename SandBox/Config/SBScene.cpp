@@ -49,9 +49,9 @@ namespace SandBox {
             sceneObj->registerComponent <ColorComponent>();
             sceneObj->registerComponent <RenderComponent>();
             sceneObj->registerComponent <StdNoAlphaTagComponent>();
-            sceneObj->registerComponent <StdAlphaTagComponent>();
             sceneObj->registerComponent <WireTagComponent>();
             sceneObj->registerComponent <SkyBoxTagComponent>();
+            sceneObj->registerComponent <StdAlphaTagComponent>();
         }
         {   /* Register systems */
             auto meshLoadingObj              = sceneObj->registerSystem <SYMeshLoading>();
@@ -76,19 +76,19 @@ namespace SandBox {
 
             /* Set system signature
              *                          +---+---+---+---+---+---+---+---+---+---+---+---+
-             *                          | M | M | L | C | T | T | C | R | S | S | W | S |
-             *                          | E | E | I | A | R | E | O | E | T | T | I | K |
-             *                          | T | S | G | M | A | X | L | N | D | D | R | Y |
-             *                          | A | H | H | E | N | T | O | D |   |   | E |   |
-             *                          |   |   | T | R | S | U | R | E | N | A |   | B |
-             *                          |   |   |   | A | F | R |   | R | O | L | T | O |
-             *                          |   |   |   |   | O | E |   |   |   | P | A | X |
-             *                          |   |   |   |   | R |   |   |   | A | H | G |   |
-             *                          |   |   |   |   | M | I |   |   | L | A |   | T |
-             *                          |   |   |   |   |   | D |   |   | P |   |   | A |
-             *                          |   |   |   |   |   | X |   |   | H | T |   | G |
-             *                          |   |   |   |   |   |   |   |   | A | A |   |   |
-             *                          |   |   |   |   |   | O |   |   |   | G |   |   |
+             *                          | M | M | L | C | T | T | C | R | S | W | S | S |
+             *                          | E | E | I | A | R | E | O | E | T | I | K | T |
+             *                          | T | S | G | M | A | X | L | N | D | R | Y | D |
+             *                          | A | H | H | E | N | T | O | D |   | E |   |   |
+             *                          |   |   | T | R | S | U | R | E | N |   | B | A |
+             *                          |   |   |   | A | F | R |   | R | O | T | O | L |
+             *                          |   |   |   |   | O | E |   |   |   | A | X | P |
+             *                          |   |   |   |   | R |   |   |   | A | G |   | H |
+             *                          |   |   |   |   | M | I |   |   | L |   | T | A |
+             *                          |   |   |   |   |   | D |   |   | P |   | A |   |
+             *                          |   |   |   |   |   | X |   |   | H |   | G | T |
+             *                          |   |   |   |   |   |   |   |   | A |   |   | A |
+             *                          |   |   |   |   |   | O |   |   |   |   |   | G |
              *                          |   |   |   |   |   | F |   |   | T |   |   |   |
              *                          |   |   |   |   |   | F |   |   | A |   |   |   |
              *                          |   |   |   |   |   | S |   |   | G |   |   |   |
@@ -142,13 +142,13 @@ namespace SandBox {
              *  | Light                 |                                               |
              *  | rendering             |                       ~                       |
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | Wire                  |   |   |   |   |   |   |   |[o]|   |   |[o]|   |
+             *  | Wire                  |   |   |   |   |   |   |   |[o]|   |[o]|   |   |
              *  | rendering             |   |   |   |   |   |   |   |   |   |   |   |   |
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | Sky box               |   |   |   |   |   |   |   |[o]|   |   |   |[o]|
+             *  | Sky box               |   |   |   |   |   |   |   |[o]|   |   |[o]|   |
              *  | rendering             |   |   |   |   |   |   |   |   |   |   |   |   |
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | F default             |   |   |   |   |   |   |   |[o]|   |[o]|   |   |
+             *  | F default             |   |   |   |   |   |   |   |[o]|   |   |   |[o]|
              *  | rendering             |   |   |   |   |   |   |   |   |   |   |   |   |
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
              *  | Debug                 |                                               |
@@ -428,10 +428,6 @@ namespace SandBox {
                 if (!entityData["stdNoAlphaTag"].is_null() && entityData["stdNoAlphaTag"])
                     sceneObj->addComponent (entity, StdNoAlphaTagComponent());
             }
-            {   /* Std alpha tag component */
-                if (!entityData["stdAlphaTag"].is_null() && entityData["stdAlphaTag"])
-                    sceneObj->addComponent (entity, StdAlphaTagComponent());
-            }
             {   /* Wire tag component */
                 if (!entityData["wireTag"].is_null() && entityData["wireTag"])
                     sceneObj->addComponent (entity, WireTagComponent());
@@ -439,6 +435,10 @@ namespace SandBox {
             {   /* Sky box tag component */
                 if (!entityData["skyBoxTag"].is_null() && entityData["skyBoxTag"])
                     sceneObj->addComponent (entity, SkyBoxTagComponent());
+            }
+            {   /* Std alpha tag component */
+                if (!entityData["stdAlphaTag"].is_null() && entityData["stdAlphaTag"])
+                    sceneObj->addComponent (entity, StdAlphaTagComponent());
             }
 
             /* Parse helper */
