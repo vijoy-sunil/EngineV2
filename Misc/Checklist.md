@@ -100,8 +100,16 @@
     file
 }
 ```
-- [x] bool vars shouldn't start with `is`
 - [x] bool vars should generally be in `State` struct
+- [ ] bool vars naming
+```
+{
+    shouldn't start with `is`
+    suffixed with `?ed` for example, `?Created`, `?Disabled`, `?Supported`, etc.
+    generic booleans will be named `var`
+    match underlying api var name if it is `VkBool32`
+}
+```
 - [x] use `nullptr` for null pointers, instead of `VK_NULL_HANDLE`
 - [x] For loops use matching types for iterator
 - [x] use `unordered_map` instead of `map` if you don't need inputs to be inherently sorted
