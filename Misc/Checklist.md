@@ -101,7 +101,7 @@
 }
 ```
 - [x] bool vars should generally be in `State` struct
-- [ ] bool vars naming
+- [x] bool vars naming
 ```
 {
     shouldn't start with `is`
