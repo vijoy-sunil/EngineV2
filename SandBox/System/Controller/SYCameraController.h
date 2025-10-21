@@ -352,7 +352,7 @@ namespace SandBox {
                     }
 
                     meta.activeCamera.position         = transformComponent->m_position;
-                    meta.activeCamera.viewMatrix       = glm::inverse (transformComponent->createModelMatrix (true));
+                    meta.activeCamera.viewMatrix       = glm::inverse (transformComponent->createModelMatrix (false));
                     meta.activeCamera.projectionMatrix = cameraComponent->createProjectionMatrix (aspectRatio);
                 }
             }

@@ -166,17 +166,17 @@ namespace SandBox {
                             }
                             case 1:
                             {   /* Mesh component type */
-                                auto meshComponent   = sceneObj->getComponent <MeshComponent> (selectedEntity);
-                                auto& loadPending    = meshComponent->m_loadPending;
-                                auto& modelFilePath  = meshComponent->m_modelFilePath;
-                                auto& mtlFileDirPath = meshComponent->m_mtlFileDirPath;
+                                auto meshComponent    = sceneObj->getComponent <MeshComponent> (selectedEntity);
+                                auto& loadingDisabled = meshComponent->m_loadingDisabled;
+                                auto& modelFilePath   = meshComponent->m_modelFilePath;
+                                auto& mtlFileDirPath  = meshComponent->m_mtlFileDirPath;
 
                                 ImGui::BeginDisabled (true);
-                                ImGui::Checkbox      ("Load pending", &loadPending);
+                                ImGui::Checkbox      ("Loading disabled", &loadingDisabled);
 
                                 ImGui::SeparatorText ("Path");
-                                ImGui::InputText     ("Model file",   &modelFilePath,  ImGuiInputTextFlags_ReadOnly);
-                                ImGui::InputText     ("Mtl file dir", &mtlFileDirPath, ImGuiInputTextFlags_ReadOnly);
+                                ImGui::InputText     ("Model file",       &modelFilePath,  ImGuiInputTextFlags_ReadOnly);
+                                ImGui::InputText     ("Mtl file dir",     &mtlFileDirPath, ImGuiInputTextFlags_ReadOnly);
                                 ImGui::EndDisabled();
                                 break;
                             }

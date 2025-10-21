@@ -87,7 +87,7 @@ namespace SandBox {
 
     struct MeshComponent {
         public:
-            bool m_loadPending                 = true;
+            bool m_loadingDisabled             = false;
             /* The paths indicate the model file this mesh belongs to */
             std::string m_modelFilePath        = "Asset/Model/Debug_Cube.obj";
             std::string m_mtlFileDirPath       = "Asset/Model/";
@@ -103,11 +103,11 @@ namespace SandBox {
 
             /* Manually populate vertices and indices */
             MeshComponent (const std::vector <Vertex> vertices, const std::vector <IndexType> indices) {
-                m_loadPending    = false;
-                m_modelFilePath  = "";
-                m_mtlFileDirPath = "";
-                m_vertices       = vertices;
-                m_indices        = indices;
+                m_loadingDisabled = true;
+                m_modelFilePath   = "";
+                m_mtlFileDirPath  = "";
+                m_vertices        = vertices;
+                m_indices         = indices;
             }
     };
 
@@ -404,10 +404,10 @@ namespace SandBox {
                 updateLocalAxes();
             }
 
-            glm::mat4 createModelMatrix (const bool unitScale = false) {
+            glm::mat4 createModelMatrix (const bool unitScaleDisabled = true) {
                 return glm::translate   (glm::mat4 (1.0f), m_position) *
                        glm::mat4_cast   (m_orientation)                *
-                       glm::scale       (glm::mat4 (1.0f), unitScale ? glm::vec3 (1.0f): m_scale);
+                       glm::scale       (glm::mat4 (1.0f), unitScaleDisabled ? m_scale: glm::vec3 (1.0f));
             }
     };
 

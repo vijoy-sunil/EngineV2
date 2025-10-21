@@ -1312,7 +1312,7 @@ namespace SandBox {
                 VK_SAMPLER_ADDRESS_MODE_REPEAT,
                 VK_SAMPLER_MIPMAP_MODE_LINEAR,
                 VK_BORDER_COLOR_INT_OPAQUE_BLACK,
-                VK_TRUE
+                VK_FALSE
             );
 
             collectionObj->addCollectionTypeInstance <Renderer::VKSampler> ("G_DEFAULT_TEXTURE", samplerObj);
@@ -2322,7 +2322,7 @@ namespace SandBox {
                 VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER,
                 VK_SAMPLER_MIPMAP_MODE_NEAREST,
                 VK_BORDER_COLOR_INT_OPAQUE_WHITE,
-                VK_TRUE
+                VK_FALSE
             );
 
             collectionObj->addCollectionTypeInstance <Renderer::VKSampler> ("F_LIGHT_GBUFFER", samplerObj);
@@ -2343,7 +2343,7 @@ namespace SandBox {
                 VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE,
                 VK_SAMPLER_MIPMAP_MODE_NEAREST,
                 VK_BORDER_COLOR_INT_OPAQUE_BLACK,
-                VK_TRUE
+                VK_FALSE
             );
 
             collectionObj->addCollectionTypeInstance <Renderer::VKSampler> ("F_SKY_BOX_TEXTURE", samplerObj);

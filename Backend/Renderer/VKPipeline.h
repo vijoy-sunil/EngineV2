@@ -288,14 +288,14 @@ namespace Renderer {
             }
 
             void createInputAssemblyState (const VkPrimitiveTopology topology,
-                                           const VkBool32 restartEnable) {
+                                           const VkBool32 primitiveRestartEnable) {
 
                 VkPipelineInputAssemblyStateCreateInfo createInfo;
                 createInfo.sType                  = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
                 createInfo.pNext                  = nullptr;
                 createInfo.flags                  = 0;
                 createInfo.topology               = topology;
-                createInfo.primitiveRestartEnable = restartEnable;
+                createInfo.primitiveRestartEnable = primitiveRestartEnable;
 
                 m_pipelineInfo.meta.inputAssembly = createInfo;
             }

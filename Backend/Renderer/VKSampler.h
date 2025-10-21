@@ -20,7 +20,7 @@ namespace Renderer {
                 } meta;
 
                 struct State {
-                    VkBool32 anisotropyDisabled;
+                    VkBool32 anisotropyEnable;
                     bool logObjCreated;
                 } state;
 
@@ -33,7 +33,7 @@ namespace Renderer {
 
             void createSampler (void) {
                 auto& meta                         = m_samplerInfo.meta;
-                auto& anisotropyDisabled           = m_samplerInfo.state.anisotropyDisabled;
+                auto& anisotropyEnable             = m_samplerInfo.state.anisotropyEnable;
                 auto& resource                     = m_samplerInfo.resource;
 
                 VkSamplerCreateInfo createInfo;
@@ -43,10 +43,10 @@ namespace Renderer {
                 createInfo.mipLodBias              = meta.mipLodBias;
                 createInfo.minLod                  = meta.minLod;
                 createInfo.maxLod                  = meta.maxLod;
-                if (anisotropyDisabled)
-                    createInfo.maxAnisotropy       = 1.0f;
-                else
+                if (anisotropyEnable)
                     createInfo.maxAnisotropy       = meta.maxAnisotropy;
+                else
+                    createInfo.maxAnisotropy       = 1.0f;
 
                 createInfo.magFilter               = meta.filter;
                 createInfo.minFilter               = meta.filter;
@@ -55,7 +55,7 @@ namespace Renderer {
                 createInfo.addressModeW            = meta.addressMode;
                 createInfo.mipmapMode              = meta.mipMapMode;
                 createInfo.borderColor             = meta.borderColor;
-                createInfo.anisotropyEnable        = !anisotropyDisabled;
+                createInfo.anisotropyEnable        = anisotropyEnable;
 
                 createInfo.unnormalizedCoordinates = VK_FALSE;
                 createInfo.compareEnable           = VK_FALSE;
@@ -120,19 +120,19 @@ namespace Renderer {
                                   const VkSamplerAddressMode addressMode,
                                   const VkSamplerMipmapMode mipMapMode,
                                   const VkBorderColor borderColor,
-                                  const VkBool32 anisotropyDisabled) {
+                                  const VkBool32 anisotropyEnable) {
 
-                auto& meta                             = m_samplerInfo.meta;
-                meta.mipLodBias                        = mipLodBias;
-                meta.minLod                            = minLod;
-                meta.maxLod                            = maxLod;
-                meta.maxAnisotropy                     = maxAnisotropy;
-                meta.filter                            = filter;
-                meta.addressMode                       = addressMode;
-                meta.mipMapMode                        = mipMapMode;
-                meta.borderColor                       = borderColor;
-                m_samplerInfo.state.anisotropyDisabled = anisotropyDisabled;
-                m_samplerInfo.resource.sampler         = nullptr;
+                auto& meta                           = m_samplerInfo.meta;
+                meta.mipLodBias                      = mipLodBias;
+                meta.minLod                          = minLod;
+                meta.maxLod                          = maxLod;
+                meta.maxAnisotropy                   = maxAnisotropy;
+                meta.filter                          = filter;
+                meta.addressMode                     = addressMode;
+                meta.mipMapMode                      = mipMapMode;
+                meta.borderColor                     = borderColor;
+                m_samplerInfo.state.anisotropyEnable = anisotropyEnable;
+                m_samplerInfo.resource.sampler       = nullptr;
             }
 
             VkSampler* getSampler (void) {

@@ -71,56 +71,56 @@ namespace Renderer {
                 vkGetPhysicalDeviceQueueFamilyProperties (phyDevice, &queueFamiliesCount, availableQueueFamilies.data());
 
                 struct QueueFamilyInfo {
-                    bool graphicsQueueExists;
-                    bool presentQueueExists;
-                    bool transferQueueExists;
+                    bool graphicsQueueFound;
+                    bool presentQueueFound;
+                    bool transferQueueFound;
                 };
                 std::unordered_map <uint32_t, QueueFamilyInfo> idxToQueueFamilyInfoMap;
                 uint32_t idx = 0;
 
                 for (auto const& queueFamily: availableQueueFamilies) {
-                    auto flags              = queueFamily.queueFlags;
-                    VkBool32 presentSupport = false;
+                    auto flags                = queueFamily.queueFlags;
+                    VkBool32 presentSupported = false;
                     vkGetPhysicalDeviceSurfaceSupportKHR (phyDevice,
                                                           idx,
                                                           *resource.surfaceObj->getSurface(),
-                                                          &presentSupport);
+                                                          &presentSupported);
 
                     if (flags & VK_QUEUE_GRAPHICS_BIT)
-                        idxToQueueFamilyInfoMap[idx].graphicsQueueExists = true;
-                    if (presentSupport)
-                        idxToQueueFamilyInfoMap[idx].presentQueueExists  = true;
+                        idxToQueueFamilyInfoMap[idx].graphicsQueueFound = true;
+                    if (presentSupported)
+                        idxToQueueFamilyInfoMap[idx].presentQueueFound  = true;
                     if (flags & VK_QUEUE_TRANSFER_BIT)
-                        idxToQueueFamilyInfoMap[idx].transferQueueExists = true;
+                        idxToQueueFamilyInfoMap[idx].transferQueueFound = true;
 
                     ++idx;
                 }
                 LOG_INFO (resource.logObj)     << "Available queue families"
                                                << std::endl;
                 for (auto const& [idx, info]: idxToQueueFamilyInfoMap) {
-                    std::string graphicsQueueExists = info.graphicsQueueExists ? "[O]|G": "[X]|G";
-                    std::string presentQueueExists  = info.presentQueueExists  ? "[O]|P": "[X]|P";
-                    std::string transferQueueExists = info.transferQueueExists ? "[O]|T": "[X]|T";
+                    std::string graphicsQueueFound = info.graphicsQueueFound ? "[O]|G": "[X]|G";
+                    std::string presentQueueFound  = info.presentQueueFound  ? "[O]|P": "[X]|P";
+                    std::string transferQueueFound = info.transferQueueFound ? "[O]|T": "[X]|T";
                     LOG_INFO (resource.logObj) << idx
                                                << " "
-                                               << "[" << graphicsQueueExists << "]"
+                                               << "[" << graphicsQueueFound << "]"
                                                << " "
-                                               << "[" << presentQueueExists  << "]"
+                                               << "[" << presentQueueFound  << "]"
                                                << " "
-                                               << "[" << transferQueueExists << "]"
+                                               << "[" << transferQueueFound << "]"
                                                << std::endl;
                 }
                 LOG_INFO (resource.logObj)     << LINE_BREAK
                                                << std::endl;
                 /* Pick queue family indices */
                 for (auto const& [idx, info]: idxToQueueFamilyInfoMap) {
-                    if (info.graphicsQueueExists && !meta.graphicsQueueFamilyIdx.has_value())
+                    if (info.graphicsQueueFound && !meta.graphicsQueueFamilyIdx.has_value())
                         meta.graphicsQueueFamilyIdx = idx;
 
-                    if (info.presentQueueExists  && !meta.presentQueueFamilyIdx.has_value())
+                    if (info.presentQueueFound  && !meta.presentQueueFamilyIdx.has_value())
                         meta.presentQueueFamilyIdx  = idx;
 
-                    if (info.transferQueueExists && !meta.transferQueueFamilyIdx.has_value())
+                    if (info.transferQueueFound && !meta.transferQueueFamilyIdx.has_value())
                         meta.transferQueueFamilyIdx = idx;
                 }
 
@@ -212,15 +212,15 @@ namespace Renderer {
 
                 /* Pick a phy device */
                 for (auto const& phyDevice: availablePhyDevices) {
-                    bool extensionsSupported        = isDeviceExtensionsSupported (phyDevice);
-                    bool queueFamilyIndicesComplete = populateQueueFamilyIndices  (phyDevice);
-                    bool requiredFeaturesSupported  = isRequiredFeaturesSupported (phyDevice);
+                    bool extensionsSupported         = isDeviceExtensionsSupported (phyDevice);
+                    bool queueFamilyIndicesPopulated = populateQueueFamilyIndices  (phyDevice);
+                    bool requiredFeaturesSupported   = isRequiredFeaturesSupported (phyDevice);
                     /* Note that we are not checking if swap chain extension is supported and or adequate (i.e if there
                      * is at least one supported image format and one supported presentation mode given the window
                      * surface). However, the availability of a presentation queue, implies that the extension must be
                      * supported, hence why we will skip this step
                     */
-                    if (extensionsSupported && queueFamilyIndicesComplete && requiredFeaturesSupported) {
+                    if (extensionsSupported && queueFamilyIndicesPopulated && requiredFeaturesSupported) {
                         resource.device = phyDevice;
                         break;
                     }

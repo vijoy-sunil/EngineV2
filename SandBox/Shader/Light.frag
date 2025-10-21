@@ -60,7 +60,7 @@ const float MAX_SHININESS        = 128.0;
 
 float computeShadowFactor (const uint samplerIdx,
                            const vec4 positionLS,
-                           const bool shadowOutsideFrustum) {
+                           const bool shadowOutsideFrustumDisabled) {
     /* The first thing to do to check whether a fragment is in shadow, is transform the light space fragment position in
      * clip space to normalized device coordinates. When we output a clip space vertex position to gl_Position in the
      * vertex shader, it automatically does a perspective divide which transforms clip space coordinates in the range
@@ -80,7 +80,7 @@ float computeShadowFactor (const uint samplerIdx,
     if (abs (positionNDC.x) > 1.0 ||
         abs (positionNDC.y) > 1.0 ||
         abs (positionNDC.z) > 1.0)
-        return shadowOutsideFrustum ? shadowConfigUBOContainer.config.minShadowFactor: 1.0;
+        return shadowOutsideFrustumDisabled ? shadowConfigUBOContainer.config.minShadowFactor: 1.0;
 
     /* Transform the NDC coordinates in [-1, 1] to [0, 1] range to sample from the shadow image, z is already in [0, 1] */
     vec2 sampleUV       = positionNDC.xy * 0.5 + 0.5;
@@ -294,7 +294,7 @@ void main (void) {
 
         float shadowFactor             = computeShadowFactor (i,
                                                               positionLS,
-                                                              false);
+                                                              true);
         fragmentColor                 += computeColor        (lightInstance,
                                                               lightDirection,
                                                               normal,
@@ -314,7 +314,7 @@ void main (void) {
 
         float shadowFactor             = computeShadowFactor (i,
                                                               positionLS,
-                                                              true);
+                                                              false);
         fragmentColor                 += computeColor        (lightInstance,
                                                               lightDirection,
                                                               normal,

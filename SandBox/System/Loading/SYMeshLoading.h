@@ -242,7 +242,7 @@ namespace SandBox {
                 for (auto const& entity: m_entities) {
                     auto meshComponent = m_meshLoadingInfo.resource.sceneObj->getComponent <MeshComponent> (entity);
                     /* Skip entities with manually populated mesh component */
-                    if (!meshComponent->m_loadPending)
+                    if (meshComponent->m_loadingDisabled)
                         continue;
                     /* Clear previous loaded data */
                     meshComponent->m_vertices.clear();
