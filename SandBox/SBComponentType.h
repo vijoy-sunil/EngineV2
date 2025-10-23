@@ -4,6 +4,12 @@
 
 namespace SandBox {
     typedef enum {
+        LOAD_TYPE_OBJ_MODEL,
+        LOAD_TYPE_NONE,
+        LOAD_TYPE_SPRITE
+    } e_loadType;
+
+    typedef enum {
         LIGHT_TYPE_SUN,
         LIGHT_TYPE_SPOT,
         LIGHT_TYPE_POINT
@@ -21,6 +27,15 @@ namespace SandBox {
         TAG_TYPE_STD_ALPHA,
         TAG_TYPE_NONE
     } e_tagType;
+
+    const char* getLoadTypeString (const e_loadType loadType) {
+        switch (loadType) {
+            case LOAD_TYPE_OBJ_MODEL:                               return "LOAD_TYPE_OBJ_MODEL";
+            case LOAD_TYPE_NONE:                                    return "LOAD_TYPE_NONE";
+            case LOAD_TYPE_SPRITE:                                  return "LOAD_TYPE_SPRITE";
+            default:                                                return "UNDEFINED";
+        }
+    }
 
     const char* getLightTypeString (const e_lightType lightType) {
         switch (lightType) {
@@ -87,10 +102,12 @@ namespace SandBox {
 
     struct MeshComponent {
         public:
-            bool m_loadingDisabled             = false;
+            e_loadType m_loadType              = LOAD_TYPE_OBJ_MODEL;
             /* The paths indicate the model file this mesh belongs to */
             std::string m_modelFilePath        = "Asset/Model/Debug_Cube.obj";
             std::string m_mtlFileDirPath       = "Asset/Model/";
+
+            std::string m_imageFilePath        = "";
             /* Note that the attributes are combined into one array of vertices (interleaving vertex attributes) */
             std::vector <Vertex>    m_vertices = {};
             std::vector <IndexType> m_indices  = {};
@@ -103,11 +120,19 @@ namespace SandBox {
 
             /* Manually populate vertices and indices */
             MeshComponent (const std::vector <Vertex> vertices, const std::vector <IndexType> indices) {
-                m_loadingDisabled = true;
-                m_modelFilePath   = "";
-                m_mtlFileDirPath  = "";
-                m_vertices        = vertices;
-                m_indices         = indices;
+                m_loadType       = LOAD_TYPE_NONE;
+                m_modelFilePath  = "";
+                m_mtlFileDirPath = "";
+                m_vertices       = vertices;
+                m_indices        = indices;
+            }
+
+            /* Sprite (quad mesh with only one texture) */
+            MeshComponent (const std::string imageFilePath) {
+                m_loadType       = LOAD_TYPE_SPRITE;
+                m_modelFilePath  = "";
+                m_mtlFileDirPath = "";
+                m_imageFilePath  = imageFilePath;
             }
     };
 
@@ -364,7 +389,7 @@ namespace SandBox {
             TransformComponent (void) = default;
             TransformComponent (const glm::vec3 position,
                                 const glm::vec3 rotation,
-                                const glm::vec3 scale = glm::vec3 (1.0f)) {
+                                const glm::vec3 scale) {
 
                 m_position = position;
                 m_scale    = scale;

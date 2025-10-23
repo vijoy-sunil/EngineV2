@@ -305,7 +305,7 @@ namespace SandBox {
             }
             {   /* Mesh component */
                 if (!entityData["mesh"].is_null()) {
-
+                    /* Choose the correct constructor */
                     if (!entityData["mesh"]["modelFilePath"].is_null() &&
                         !entityData["mesh"]["mtlFileDirPath"].is_null())
                         sceneObj->addComponent (entity, MeshComponent (
@@ -340,6 +340,11 @@ namespace SandBox {
                             indices
                         ));
                     }
+
+                    else if (!entityData["mesh"]["imageFilePath"].is_null())
+                        sceneObj->addComponent (entity, MeshComponent (
+                            entityData["mesh"]["imageFilePath"]
+                        ));
                 }
             }
             {   /* Light component */

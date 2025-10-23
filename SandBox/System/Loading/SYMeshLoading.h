@@ -212,6 +212,24 @@ namespace SandBox {
                 }
             }
 
+            void loadSprite (MeshComponent* meshComponent) {
+                auto& texturePoolObj       = m_meshLoadingInfo.resource.texturePoolObj;
+                /* Add texture to pool */
+                texturePoolObj->addTexture (meshComponent->m_imageFilePath);
+                uint32_t diffuseTextureIdx = texturePoolObj->getTextureIdx (meshComponent->m_imageFilePath);
+                /* Populate vertices and indices */
+                meshComponent->m_vertices  = {
+                    {{{0.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {-0.5f, -0.5f, 0.0f}}, {diffuseTextureIdx, 0, 0, 0}},
+                    {{{1.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, { 0.5f, -0.5f, 0.0f}}, {diffuseTextureIdx, 0, 0, 0}},
+                    {{{1.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, { 0.5f,  0.5f, 0.0f}}, {diffuseTextureIdx, 0, 0, 0}},
+                    {{{0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}, {-0.5f,  0.5f, 0.0f}}, {diffuseTextureIdx, 0, 0, 0}}
+                };
+                meshComponent->m_indices   = {
+                    0, 1, 2,
+                    0, 2, 3
+                };
+            }
+
         public:
             SYMeshLoading (void) {
                 m_meshLoadingInfo = {};
@@ -241,14 +259,16 @@ namespace SandBox {
             void update (void) {
                 for (auto const& entity: m_entities) {
                     auto meshComponent = m_meshLoadingInfo.resource.sceneObj->getComponent <MeshComponent> (entity);
+                    auto& loadType     = meshComponent->m_loadType;
                     /* Skip entities with manually populated mesh component */
-                    if (meshComponent->m_loadingDisabled)
+                    if (loadType == LOAD_TYPE_NONE)
                         continue;
                     /* Clear previous loaded data */
                     meshComponent->m_vertices.clear();
                     meshComponent->m_indices.clear();
 
-                    loadOBJModel (meshComponent);
+                    if      (loadType == LOAD_TYPE_OBJ_MODEL)   loadOBJModel (meshComponent);
+                    else if (loadType == LOAD_TYPE_SPRITE)      loadSprite   (meshComponent);
                 }
             }
 

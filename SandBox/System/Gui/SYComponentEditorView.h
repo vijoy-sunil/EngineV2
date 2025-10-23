@@ -166,17 +166,19 @@ namespace SandBox {
                             }
                             case 1:
                             {   /* Mesh component type */
-                                auto meshComponent    = sceneObj->getComponent <MeshComponent> (selectedEntity);
-                                auto& loadingDisabled = meshComponent->m_loadingDisabled;
-                                auto& modelFilePath   = meshComponent->m_modelFilePath;
-                                auto& mtlFileDirPath  = meshComponent->m_mtlFileDirPath;
+                                auto meshComponent   = sceneObj->getComponent <MeshComponent> (selectedEntity);
+                                std::string loadType = std::string (getLoadTypeString (meshComponent->m_loadType));
+                                auto& modelFilePath  = meshComponent->m_modelFilePath;
+                                auto& mtlFileDirPath = meshComponent->m_mtlFileDirPath;
+                                auto& imageFilePath  = meshComponent->m_imageFilePath;
 
                                 ImGui::BeginDisabled (true);
-                                ImGui::Checkbox      ("Loading disabled", &loadingDisabled);
+                                ImGui::InputText     ("Load type",    &loadType,       ImGuiInputTextFlags_ReadOnly);
 
                                 ImGui::SeparatorText ("Path");
-                                ImGui::InputText     ("Model file",       &modelFilePath,  ImGuiInputTextFlags_ReadOnly);
-                                ImGui::InputText     ("Mtl file dir",     &mtlFileDirPath, ImGuiInputTextFlags_ReadOnly);
+                                ImGui::InputText     ("Model file",   &modelFilePath,  ImGuiInputTextFlags_ReadOnly);
+                                ImGui::InputText     ("Mtl file dir", &mtlFileDirPath, ImGuiInputTextFlags_ReadOnly);
+                                ImGui::InputText     ("Image file",   &imageFilePath,  ImGuiInputTextFlags_ReadOnly);
                                 ImGui::EndDisabled();
                                 break;
                             }

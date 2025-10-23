@@ -11,6 +11,7 @@
             {
                 "modelFilePath":            "Asset/Model/Debug_Cube.obj",
                 "mtlFileDirPath":           "Asset/Model/",
+                "imageFilePath":            null,
                 "vertices":                 null,
                 "indices":                  null
             },
@@ -126,6 +127,7 @@
             {
                 "modelFilePath":            "Asset/Model/Debug_Sphere.obj",
                 "mtlFileDirPath":           "Asset/Model/",
+                "imageFilePath":            null,
                 "vertices":                 null,
                 "indices":                  null
             },
@@ -241,6 +243,7 @@
             {
                 "modelFilePath":            "Asset/Model/Ground_Plane.obj",
                 "mtlFileDirPath":           "Asset/Model/",
+                "imageFilePath":            null,
                 "vertices":                 null,
                 "indices":                  null
             },
@@ -286,6 +289,7 @@
             {
                 "modelFilePath":            "Asset/Model/Platform.obj",
                 "mtlFileDirPath":           "Asset/Model/",
+                "imageFilePath":            null,
                 "vertices":                 null,
                 "indices":                  null
             },
@@ -681,6 +685,7 @@
             {
                 "modelFilePath":            "Asset/Model/Ramp.obj",
                 "mtlFileDirPath":           "Asset/Model/",
+                "imageFilePath":            null,
                 "vertices":                 null,
                 "indices":                  null
             },
@@ -1531,6 +1536,7 @@
             {
                 "modelFilePath":            "Asset/Model/Terrain.obj",
                 "mtlFileDirPath":           "Asset/Model/",
+                "imageFilePath":            null,
                 "vertices":                 null,
                 "indices":                  null
             },
@@ -1576,6 +1582,7 @@
             {
                 "modelFilePath":            "Asset/Model/Traffic_Cone.obj",
                 "mtlFileDirPath":           "Asset/Model/",
+                "imageFilePath":            null,
                 "vertices":                 null,
                 "indices":                  null
             },
@@ -2496,6 +2503,7 @@
             {
                 "modelFilePath":            "Asset/Model/Chassis.obj",
                 "mtlFileDirPath":           "Asset/Model/",
+                "imageFilePath":            null,
                 "vertices":                 null,
                 "indices":                  null
             },
@@ -2541,6 +2549,7 @@
             {
                 "modelFilePath":            "Asset/Model/Tire.obj",
                 "mtlFileDirPath":           "Asset/Model/",
+                "imageFilePath":            null,
                 "vertices":                 null,
                 "indices":                  null
             },
@@ -2691,6 +2700,7 @@
             {
                 "modelFilePath":            null,
                 "mtlFileDirPath":           null,
+                "imageFilePath":            null,
                 "vertices":
                 [
                                             [-1.0, -1.0,  0.0],
@@ -2793,6 +2803,7 @@
             {
                 "modelFilePath":            null,
                 "mtlFileDirPath":           null,
+                "imageFilePath":            null,
                 "vertices":
                 [
                                             [     -1.0,       0.0, -1.0],
@@ -2988,6 +2999,7 @@
             {
                 "modelFilePath":            null,
                 "mtlFileDirPath":           null,
+                "imageFilePath":            null,
                 "vertices":
                 [
                                             [-1.0, -1.0,  1.0],
@@ -3132,6 +3144,7 @@
             {
                 "modelFilePath":            null,
                 "mtlFileDirPath":           null,
+                "imageFilePath":            null,
                 "vertices":
                 [
                                             [ -1.0,    -1.0, -1.0],
@@ -3198,6 +3211,7 @@
             {
                 "modelFilePath":            null,
                 "mtlFileDirPath":           null,
+                "imageFilePath":            null,
                 "vertices":
                 [
                                             [-0.5, -0.5,  0.5],
@@ -3255,8 +3269,9 @@
             },
             "mesh":
             {
-                "modelFilePath":            "Asset/Model/World_Border.obj",
-                "mtlFileDirPath":           "Asset/Model/",
+                "modelFilePath":            null,
+                "mtlFileDirPath":           null,
+                "imageFilePath":            "Asset/Texture/[D]_World_Border.png",
                 "vertices":                 null,
                 "indices":                  null
             },
@@ -3264,9 +3279,9 @@
             "camera":                       null,
             "transform":
             {
-                "position":                 [ -30.0, 1.0, -40.0],
-                "rotation":                 [1.5708, 0.0,   0.0],
-                "scale":                    [   1.0, 1.0,   1.0]
+                "position":                 [-30.0, 1.0, -40.0],
+                "rotation":                 [  0.0, 0.0,   0.0],
+                "scale":                    [  1.0, 1.0,   1.0]
             },
             "textureIdxOffsets":
             {
@@ -3302,9 +3317,9 @@
             "camera":                       null,
             "transform":
             {
-                "position":                 [ -20.0, 1.0, -40.0],
-                "rotation":                 [1.5708, 0.0,   0.0],
-                "scale":                    [   1.0, 1.0,   1.0]
+                "position":                 [-20.0, 1.0, -40.0],
+                "rotation":                 [  0.0, 0.0,   0.0],
+                "scale":                    [  1.0, 1.0,   1.0]
             },
             "textureIdxOffsets":
             {
@@ -3337,9 +3352,9 @@
             "camera":                       null,
             "transform":
             {
-                "position":                 [ -10.0, 1.0, -40.0],
-                "rotation":                 [1.5708, 0.0,   0.0],
-                "scale":                    [   1.0, 1.0,   1.0]
+                "position":                 [-10.0, 1.0, -40.0],
+                "rotation":                 [  0.0, 0.0,   0.0],
+                "scale":                    [  1.0, 1.0,   1.0]
             },
             "textureIdxOffsets":
             {
@@ -3372,9 +3387,9 @@
             "camera":                       null,
             "transform":
             {
-                "position":                 [   0.0, 1.0, -40.0],
-                "rotation":                 [1.5708, 0.0,   0.0],
-                "scale":                    [   1.0, 1.0,   1.0]
+                "position":                 [0.0, 1.0, -40.0],
+                "rotation":                 [0.0, 0.0,   0.0],
+                "scale":                    [1.0, 1.0,   1.0]
             },
             "textureIdxOffsets":
             {
@@ -3407,9 +3422,9 @@
             "camera":                       null,
             "transform":
             {
-                "position":                 [  10.0, 1.0, -40.0],
-                "rotation":                 [1.5708, 0.0,   0.0],
-                "scale":                    [   1.0, 1.0,   1.0]
+                "position":                 [10.0, 1.0, -40.0],
+                "rotation":                 [ 0.0, 0.0,   0.0],
+                "scale":                    [ 1.0, 1.0,   1.0]
             },
             "textureIdxOffsets":
             {
@@ -3442,9 +3457,9 @@
             "camera":                       null,
             "transform":
             {
-                "position":                 [  20.0, 1.0, -40.0],
-                "rotation":                 [1.5708, 0.0,   0.0],
-                "scale":                    [   1.0, 1.0,   1.0]
+                "position":                 [20.0, 1.0, -40.0],
+                "rotation":                 [ 0.0, 0.0,   0.0],
+                "scale":                    [ 1.0, 1.0,   1.0]
             },
             "textureIdxOffsets":
             {
@@ -3477,9 +3492,9 @@
             "camera":                       null,
             "transform":
             {
-                "position":                 [  30.0, 1.0, -40.0],
-                "rotation":                 [1.5708, 0.0,   0.0],
-                "scale":                    [   1.0, 1.0,   1.0]
+                "position":                 [30.0, 1.0, -40.0],
+                "rotation":                 [ 0.0, 0.0,   0.0],
+                "scale":                    [ 1.0, 1.0,   1.0]
             },
             "textureIdxOffsets":
             {
