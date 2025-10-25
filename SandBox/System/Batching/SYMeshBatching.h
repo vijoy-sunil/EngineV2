@@ -90,35 +90,40 @@ namespace SandBox {
                     auto meshComponent                  = sceneObj->getComponent <MeshComponent>   (entity);
                     auto renderComponent                = sceneObj->getComponent <RenderComponent> (entity);
                     auto& tagType                       = metaComponent->m_tagType;
+                    auto& vertices                      = meshComponent->m_vertices;
+                    auto& indices                       = meshComponent->m_indices;
+                    auto& firstIndexIdx                 = renderComponent->m_firstIndexIdx;
+                    auto& indicesCount                  = renderComponent->m_indicesCount;
+                    auto& vertexOffset                  = renderComponent->m_vertexOffset;
                     auto& counters                      = tagTypeToCountersMap[tagType];
                     uint32_t verticesCountPerPrimitive  = tagType == TAG_TYPE_WIRE ? 2: 3;
                     /* Populate render component */
-                    renderComponent->m_firstIndexIdx    = static_cast <uint32_t> (counters.indices);
-                    renderComponent->m_indicesCount     = static_cast <uint32_t> (meshComponent->m_indices.size());
-                    renderComponent->m_vertexOffset     = static_cast <int32_t>  (counters.vertices);
+                    firstIndexIdx                       = static_cast <uint32_t> (counters.indices);
+                    indicesCount                        = static_cast <uint32_t> (indices.size());
+                    vertexOffset                        = static_cast <int32_t>  (counters.vertices);
                     renderComponent->m_firstInstanceIdx = counters.instances;
 
-                    counters.vertices                  += meshComponent->m_vertices.size();
-                    counters.indices                   += meshComponent->m_indices.size();
+                    counters.vertices                  += vertices.size();
+                    counters.indices                   += indices.size();
                     counters.instances                 += renderComponent->m_instancesCount;
 
                     meta.entityToOffsetInfoMap[entity]  = {
                         verticesCountPerPrimitive,
-                        renderComponent->m_firstIndexIdx,
-                        renderComponent->m_indicesCount,
-                        renderComponent->m_vertexOffset
+                        firstIndexIdx,
+                        indicesCount,
+                        vertexOffset
                     };
                     meta.tagTypeToEntitiesMap[tagType].push_back (entity);
 
                     meta.tagTypeToVerticesMap[tagType].reserve (counters.vertices);
                     meta.tagTypeToVerticesMap[tagType].insert  (meta.tagTypeToVerticesMap[tagType].end(),
-                                                                meshComponent->m_vertices.begin(),
-                                                                meshComponent->m_vertices.end());
+                                                                vertices.begin(),
+                                                                vertices.end());
 
                     meta.tagTypeToIndicesMap[tagType].reserve  (counters.indices);
                     meta.tagTypeToIndicesMap[tagType].insert   (meta.tagTypeToIndicesMap[tagType].end(),
-                                                                meshComponent->m_indices.begin(),
-                                                                meshComponent->m_indices.end());
+                                                                indices.begin(),
+                                                                indices.end());
                 }
             }
 

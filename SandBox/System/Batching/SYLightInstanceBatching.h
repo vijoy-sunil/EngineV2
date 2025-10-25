@@ -171,6 +171,7 @@ namespace SandBox {
                     auto lightComponent          = sceneObj->getComponent <LightComponent>     (entity);
                     auto transformComponent      = sceneObj->getComponent <TransformComponent> (entity);
                     auto& lightType              = lightComponent->m_lightType;
+                    auto& position               = transformComponent->m_position;
 
                     if (lightType == LIGHT_TYPE_SUN)    ++sunLightsCount;
                     if (lightType == LIGHT_TYPE_SPOT)   ++spotLightsCount;
@@ -179,7 +180,7 @@ namespace SandBox {
                     meta.entityToIdxMap[entity]  = loopIdx++;
 
                     ActiveLightPC activeLight;
-                    activeLight.position         = transformComponent->m_position;
+                    activeLight.position         = position;
                     activeLight.farPlane         = lightComponent->m_farPlane;
                     activeLight.projectionMatrix = lightComponent->createProjectionMatrix (aspectRatio);
 
@@ -188,7 +189,7 @@ namespace SandBox {
                         meta.activeLights.push_back (activeLight);
                     }
                     else { for (uint32_t cubeFaceIdx = 0; cubeFaceIdx < 6; cubeFaceIdx++) {
-                        activeLight.viewMatrix   = createViewMatrix (cubeFaceIdx, transformComponent->m_position);
+                        activeLight.viewMatrix   = createViewMatrix (cubeFaceIdx, position);
                         meta.activeLights.push_back (activeLight);
                     }}
 

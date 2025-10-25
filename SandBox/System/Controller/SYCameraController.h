@@ -298,6 +298,7 @@ namespace SandBox {
 
                     auto cameraComponent    = sceneObj->getComponent <CameraComponent>    (entity);
                     auto transformComponent = sceneObj->getComponent <TransformComponent> (entity);
+                    auto& position          = transformComponent->m_position;
                     /* Graphics applications and games usually keep track of a delta time variable that stores the time
                      * it took to render the last frame. We multiply the movement speed with this delta time value. The
                      * result is that when we have a large delta time in a frame, meaning that the last frame took longer
@@ -328,30 +329,26 @@ namespace SandBox {
                         }
                     }
                     {   /* Translation update */
-                        glm::vec3 rightVector           = transformComponent->getRightVector();
-                        glm::vec3 forwardVector         = transformComponent->getForwardVector();
+                        glm::vec3 rightVector   = transformComponent->getRightVector();
+                        glm::vec3 forwardVector = transformComponent->getForwardVector();
 
-                        transformComponent->m_position += (rightVector   * meta.lateralDelta * frameDelta) +
-                                                          (forwardVector * meta.axialDelta   * frameDelta);
+                        position               += (rightVector   * meta.lateralDelta * frameDelta) +
+                                                  (forwardVector * meta.axialDelta   * frameDelta);
 
-                        meta.lateralDelta *= meta.deltaDamp;
-                        meta.axialDelta   *= meta.deltaDamp;
+                        meta.lateralDelta      *= meta.deltaDamp;
+                        meta.axialDelta        *= meta.deltaDamp;
                     }
                     {   /* Fov update */
                         /* When the field of view becomes smaller, the scene's projected space gets smaller. This smaller
                          * space is projected over the same NDC, giving the illusion of zooming in
                         */
-                        auto& fov = cameraComponent->m_fov;
-                        fov      += meta.fovDelta * frameDelta;
-                        fov       = std::clamp (
-                            fov,
-                            meta.minFov,
-                            meta.maxFov
-                        );
+                        auto& fov      = cameraComponent->m_fov;
+                        fov           += meta.fovDelta * frameDelta;
+                        fov            = std::clamp (fov, meta.minFov, meta.maxFov);
                         meta.fovDelta *= meta.deltaDamp;
                     }
 
-                    meta.activeCamera.position         = transformComponent->m_position;
+                    meta.activeCamera.position         = position;
                     meta.activeCamera.viewMatrix       = glm::inverse (transformComponent->createModelMatrix (false));
                     meta.activeCamera.projectionMatrix = cameraComponent->createProjectionMatrix (aspectRatio);
                 }

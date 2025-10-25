@@ -30,7 +30,10 @@ namespace SandBox {
             }
 
             void loadOBJModel (MeshComponent* meshComponent) {
-                auto& resource = m_meshLoadingInfo.resource;
+                auto& resource               = m_meshLoadingInfo.resource;
+                auto& modelFilePath          = meshComponent->m_modelFilePath;
+                auto& vertices               = meshComponent->m_vertices;
+
                 std::unordered_map <Vertex, IndexType> vertexToIndexMap;
                 tinyobj::ObjReaderConfig readerConfig;
                 tinyobj::ObjReader reader;
@@ -38,12 +41,12 @@ namespace SandBox {
                 readerConfig.mtl_search_path = meshComponent->m_mtlFileDirPath;
                 readerConfig.triangulate     = true;
 
-                if (!reader.ParseFromFile (meshComponent->m_modelFilePath, readerConfig)) {
+                if (!reader.ParseFromFile (modelFilePath, readerConfig)) {
                     if (!reader.Error().empty()) {
                         std::string msg = reader.Error().substr (0, reader.Error().size() - 1);
                         LOG_ERROR (resource.logObj) << msg
                                                     << " "
-                                                    << "[" << meshComponent->m_modelFilePath << "]"
+                                                    << "[" << modelFilePath << "]"
                                                     << std::endl;
                         throw std::runtime_error (msg);
                     }
@@ -52,7 +55,7 @@ namespace SandBox {
                     std::string msg = reader.Warning().substr (0, reader.Warning().size() - 1);
                     LOG_WARNING (resource.logObj)   << msg
                                                     << " "
-                                                    << "[" << meshComponent->m_modelFilePath << "]"
+                                                    << "[" << modelFilePath << "]"
                                                     << std::endl;
                 }
 
@@ -200,10 +203,8 @@ namespace SandBox {
                              * and store that index in indices array
                             */
                             if (vertexToIndexMap.count (vertex) == 0) {
-                                vertexToIndexMap[vertex] = static_cast <IndexType> (
-                                    meshComponent->m_vertices.size()
-                                );
-                                meshComponent->m_vertices.push_back (vertex);
+                                vertexToIndexMap[vertex] = static_cast <IndexType> (vertices.size());
+                                vertices.push_back (vertex);
                             }
                             meshComponent->m_indices.push_back (vertexToIndexMap[vertex]);
                         }
@@ -214,9 +215,10 @@ namespace SandBox {
 
             void loadSprite (MeshComponent* meshComponent) {
                 auto& texturePoolObj       = m_meshLoadingInfo.resource.texturePoolObj;
+                auto& imageFilePath        = meshComponent->m_imageFilePath;
                 /* Add texture to pool */
-                texturePoolObj->addTexture (meshComponent->m_imageFilePath);
-                uint32_t diffuseTextureIdx = texturePoolObj->getTextureIdx (meshComponent->m_imageFilePath);
+                texturePoolObj->addTexture (imageFilePath);
+                uint32_t diffuseTextureIdx = texturePoolObj->getTextureIdx (imageFilePath);
                 /* Populate vertices and indices */
                 meshComponent->m_vertices  = {
                     {{{0.0f, 1.0f}, {0.0f, 0.0f, 0.0f}, {-0.5f, -0.5f, 0.0f}}, {diffuseTextureIdx, 0, 0, 0}},
