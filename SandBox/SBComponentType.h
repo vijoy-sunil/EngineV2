@@ -199,9 +199,9 @@ namespace SandBox {
              * to be in the shadow image. When objects or fragments are not included in the frustum they will not produce
              * shadows. In short, you want to match the projection frustum more closely with your attenuated light volume
             */
-            float m_nearPlane =  0.01f;
-            float m_farPlane  = 100.0f;
-            float m_scale     =  40.0f;
+            float m_nearPlane  =  0.01f;
+            float m_farPlane   = 100.0f;
+            float m_orthoScale =  40.0f;
 
             LightComponent (void) = default;
             LightComponent (const e_lightType lightType,
@@ -277,10 +277,10 @@ namespace SandBox {
                 glm::mat4 projectionMatrix;
                 switch (m_lightType) {
                     case LIGHT_TYPE_SUN:
-                        projectionMatrix = glm::ortho       (-m_scale * aspectRatio,
-                                                              m_scale * aspectRatio,
-                                                             -m_scale,
-                                                              m_scale,
+                        projectionMatrix = glm::ortho       (-m_orthoScale * aspectRatio,
+                                                              m_orthoScale * aspectRatio,
+                                                             -m_orthoScale,
+                                                              m_orthoScale,
                                                               m_nearPlane,
                                                               m_farPlane);
                         break;
@@ -312,7 +312,7 @@ namespace SandBox {
             float m_fov                       = glm::radians (60.0f);
             float m_nearPlane                 =  0.01f;
             float m_farPlane                  = 100.0f;
-            float m_scale                     =  40.0f;
+            float m_orthoScale                =  40.0f;
 
             CameraComponent (void) = default;
             CameraComponent (const e_projectionType projectionType,
@@ -336,10 +336,10 @@ namespace SandBox {
                                                              m_farPlane);
                         break;
                     case PROJECTION_TYPE_ORTHOGRAPHIC:
-                        projectionMatrix = glm::ortho       (-m_scale * aspectRatio,
-                                                              m_scale * aspectRatio,
-                                                             -m_scale,
-                                                              m_scale,
+                        projectionMatrix = glm::ortho       (-m_orthoScale * aspectRatio,
+                                                              m_orthoScale * aspectRatio,
+                                                             -m_orthoScale,
+                                                              m_orthoScale,
                                                               m_nearPlane,
                                                               m_farPlane);
                         break;

@@ -196,50 +196,50 @@ namespace SandBox {
                                 auto& outerRadius     = lightComponent->m_outerRadius;
                                 auto& nearPlane       = lightComponent->m_nearPlane;
                                 auto& farPlane        = lightComponent->m_farPlane;
-                                auto& scale           = lightComponent->m_scale;
+                                auto& orthoScale      = lightComponent->m_orthoScale;
 
                                 float innerRadiusDeg  = glm::degrees (glm::acos (innerRadius));
                                 float outerRadiusDeg  = glm::degrees (glm::acos (outerRadius));
 
                                 ImGui::BeginDisabled (true);
-                                ImGui::InputText     ("Light type", &lightType,      ImGuiInputTextFlags_ReadOnly);
+                                ImGui::InputText     ("Light type",  &lightType,      ImGuiInputTextFlags_ReadOnly);
                                 ImGui::EndDisabled();
 
                                 ImGui::SeparatorText ("Color");
-                                ImGui::ColorEdit3    ("Ambient",    glm::value_ptr   (ambient),  colorEditFlags);
-                                ImGui::ColorEdit3    ("Diffuse",    glm::value_ptr   (diffuse),  colorEditFlags);
-                                ImGui::ColorEdit3    ("Specular",   glm::value_ptr   (specular), colorEditFlags);
+                                ImGui::ColorEdit3    ("Ambient",     glm::value_ptr   (ambient),  colorEditFlags);
+                                ImGui::ColorEdit3    ("Diffuse",     glm::value_ptr   (diffuse),  colorEditFlags);
+                                ImGui::ColorEdit3    ("Specular",    glm::value_ptr   (specular), colorEditFlags);
 
                                 ImGui::SeparatorText ("Attenuation");
-                                ImGui::DragFloat     ("Constant",   &constant,       meta.dragSpeed,
-                                                      1.0f,         FLT_MAX,         meta.formatSpecifier,
+                                ImGui::DragFloat     ("Constant",    &constant,       meta.dragSpeed,
+                                                      1.0f,          FLT_MAX,         meta.formatSpecifier,
                                                       ImGuiSliderFlags_AlwaysClamp);
                                 /* Finer drag speed */
-                                ImGui::DragFloat     ("Linear",     &linear,         meta.dragSpeed / 1000.0f,
-                                                      0.0f,         FLT_MAX,         meta.formatSpecifier,
+                                ImGui::DragFloat     ("Linear",      &linear,         meta.dragSpeed / 1000.0f,
+                                                      0.0f,          FLT_MAX,         meta.formatSpecifier,
                                                       ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::DragFloat     ("Quadratic",  &quadratic,      meta.dragSpeed / 1000.0f,
-                                                      0.0f,         FLT_MAX,         meta.formatSpecifier,
+                                ImGui::DragFloat     ("Quadratic",   &quadratic,      meta.dragSpeed / 1000.0f,
+                                                      0.0f,          FLT_MAX,         meta.formatSpecifier,
                                                       ImGuiSliderFlags_AlwaysClamp);
 
                                 ImGui::SeparatorText ("Radius");
                                 createHelpMarker     ("Use only for spot lights");
-                                ImGui::DragFloat     ("Inner",      &innerRadiusDeg, meta.dragSpeed,
-                                                      0.0f,         180.0f,          meta.formatSpecifier,
+                                ImGui::DragFloat     ("Inner",       &innerRadiusDeg, meta.dragSpeed,
+                                                      0.0f,          180.0f,          meta.formatSpecifier,
                                                       ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::DragFloat     ("Outer",      &outerRadiusDeg, meta.dragSpeed,
-                                                      0.0f,         180.0f,          meta.formatSpecifier,
+                                ImGui::DragFloat     ("Outer",       &outerRadiusDeg, meta.dragSpeed,
+                                                      0.0f,          180.0f,          meta.formatSpecifier,
                                                       ImGuiSliderFlags_AlwaysClamp);
 
                                 ImGui::SeparatorText ("Frustum");
-                                ImGui::DragFloat     ("Near plane", &nearPlane,      meta.dragSpeed,
-                                                      0.0f,         FLT_MAX,         meta.formatSpecifier,
+                                ImGui::DragFloat     ("Near plane",  &nearPlane,      meta.dragSpeed,
+                                                      0.0f,          FLT_MAX,         meta.formatSpecifier,
                                                       ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::DragFloat     ("Far plane",  &farPlane,       meta.dragSpeed,
-                                                      0.0f,         FLT_MAX,         meta.formatSpecifier,
+                                ImGui::DragFloat     ("Far plane",   &farPlane,       meta.dragSpeed,
+                                                      0.0f,          FLT_MAX,         meta.formatSpecifier,
                                                       ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::DragFloat     ("Scale",      &scale,          meta.dragSpeed,
-                                                      0.0f,         FLT_MAX,         meta.formatSpecifier,
+                                ImGui::DragFloat     ("Ortho scale", &orthoScale,     meta.dragSpeed,
+                                                      0.0f,          FLT_MAX,         meta.formatSpecifier,
                                                       ImGuiSliderFlags_AlwaysClamp);
 
                                 innerRadius = glm::cos (glm::radians (innerRadiusDeg));
@@ -255,7 +255,7 @@ namespace SandBox {
                                 auto& fov                  = cameraComponent->m_fov;
                                 auto& nearPlane            = cameraComponent->m_nearPlane;
                                 auto& farPlane             = cameraComponent->m_farPlane;
-                                auto& scale                = cameraComponent->m_scale;
+                                auto& orthoScale           = cameraComponent->m_orthoScale;
 
                                 float fovDeg               = glm::degrees (fov);
                                 bool checkBoxSelected      = selectedEntity == activeCameraEntity;
@@ -268,17 +268,17 @@ namespace SandBox {
                                 ImGui::Checkbox      ("Active",          &checkBoxSelected);
 
                                 ImGui::SeparatorText ("Frustum");
-                                ImGui::DragFloat     ("Fov",             &fovDeg,    meta.dragSpeed,
-                                                      0.0f,              180.0f,     meta.formatSpecifier,
+                                ImGui::DragFloat     ("Fov",             &fovDeg,     meta.dragSpeed,
+                                                      0.0f,              180.0f,      meta.formatSpecifier,
                                                       ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::DragFloat     ("Near plane",      &nearPlane, meta.dragSpeed,
-                                                      0.0f,              FLT_MAX,    meta.formatSpecifier,
+                                ImGui::DragFloat     ("Near plane",      &nearPlane,  meta.dragSpeed,
+                                                      0.0f,              FLT_MAX,     meta.formatSpecifier,
                                                       ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::DragFloat     ("Far plane",       &farPlane,  meta.dragSpeed,
-                                                      0.0f,              FLT_MAX,    meta.formatSpecifier,
+                                ImGui::DragFloat     ("Far plane",       &farPlane,   meta.dragSpeed,
+                                                      0.0f,              FLT_MAX,     meta.formatSpecifier,
                                                       ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::DragFloat     ("Scale",           &scale,     meta.dragSpeed,
-                                                      0.0f,              FLT_MAX,    meta.formatSpecifier,
+                                ImGui::DragFloat     ("Ortho scale",     &orthoScale, meta.dragSpeed,
+                                                      0.0f,              FLT_MAX,     meta.formatSpecifier,
                                                       ImGuiSliderFlags_AlwaysClamp);
 
                                 fov = glm::radians (fovDeg);
@@ -346,13 +346,11 @@ namespace SandBox {
                             {   /* Texture idx offsets component type */
                                 auto textureIdxOffsetsComponent
                                               = sceneObj->getComponent <TextureIdxOffsetsComponent> (selectedEntity);
-                                auto& offset0 = textureIdxOffsetsComponent->m_offsets[0];
-                                auto& offset1 = textureIdxOffsetsComponent->m_offsets[1];
-                                auto& offset2 = textureIdxOffsetsComponent->m_offsets[2];
+                                auto& offsets = textureIdxOffsetsComponent->m_offsets;
 
-                                ImGui::InputInt ("Offset 0", &offset0, 1, 2, ImGuiInputTextFlags_None);
-                                ImGui::InputInt ("Offset 1", &offset1, 1, 2, ImGuiInputTextFlags_None);
-                                ImGui::InputInt ("Offset 2", &offset2, 1, 2, ImGuiInputTextFlags_None);
+                                ImGui::InputInt ("Offset 0", &offsets[0], 1, 2, ImGuiInputTextFlags_None);
+                                ImGui::InputInt ("Offset 1", &offsets[1], 1, 2, ImGuiInputTextFlags_None);
+                                ImGui::InputInt ("Offset 2", &offsets[2], 1, 2, ImGuiInputTextFlags_None);
                                 break;
                             }
                             case 6:
