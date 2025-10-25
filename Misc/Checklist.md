@@ -242,7 +242,7 @@
 - [x] `\) &`                                    no use of C-style casting
 - [x] `\b\d+\.\d+(?!f)\b`                       float values end with `f`
 - [x] `^(\s*)auto&(?!.*= m_).*`                 check all `auto&` exceptions
-- [ ] `Component->`                             component vars should be shorthanded
+- [x] `Component->`                             component vars should be shorthanded
 - [x] `static`                                  is it necessary?
 - [x] `const char*`                             use `const char*` for string literals
 - [x] `std::string`                             use only if you require `std::string` features like concat, size etc.
