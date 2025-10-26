@@ -367,6 +367,7 @@ namespace SandBox {
             }
 
         public:
+            bool m_autoScaleDisabled = true;
             /* Right-handed coordinate system
              *              +Z                                  +Y
              *              |                                   |

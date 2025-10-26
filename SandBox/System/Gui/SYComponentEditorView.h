@@ -289,6 +289,7 @@ namespace SandBox {
                             case 4:
                             {   /* Transform component type */
                                 auto transformComponent   = sceneObj->getComponent <TransformComponent> (selectedEntity);
+                                auto& autoScaleDisabled   = transformComponent->m_autoScaleDisabled;
                                 auto& position            = transformComponent->m_position;
                                 auto& orientation         = transformComponent->m_orientation;
                                 auto& scale               = transformComponent->m_scale;
@@ -322,6 +323,9 @@ namespace SandBox {
                                                       ImGuiSliderFlags_AlwaysClamp);
 
                                 ImGui::SeparatorText ("Scale");
+                                ImGui::Checkbox      ("Auto scale disabled",      &autoScaleDisabled);
+
+                                ImGui::BeginDisabled (!autoScaleDisabled);
                                 ImGui::PushID        (1);
                                 ImGui::DragFloat     ("X",      &scale.x,         meta.dragSpeed,
                                                       0.0f,     FLT_MAX,          meta.formatSpecifier,
@@ -333,6 +337,7 @@ namespace SandBox {
                                                       0.0f,     FLT_MAX,          meta.formatSpecifier,
                                                       ImGuiSliderFlags_AlwaysClamp);
                                 ImGui::PopID();
+                                ImGui::EndDisabled();
 
                                 /* Compute delta */
                                 rotationDeltas = glm::radians (finalRotation - initialRotation);

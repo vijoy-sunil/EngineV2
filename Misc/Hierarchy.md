@@ -261,6 +261,15 @@
     |<----------------------:Common
     |<----------------------|SNSystemBase [PUB]
     |<----------------------:SNImpl
+    |<----------------------:LGImpl
+    |<----------------------:SBComponentType
+    |
+    \SYLightWireMeshScaling
+    \SYCameraWireMeshScaling
+
+    |<----------------------:Common
+    |<----------------------|SNSystemBase [PUB]
+    |<----------------------:SNImpl
     |<----------------------:CNImpl
     |<----------------------:LGImpl
     |<----------------------:VKWindow
@@ -423,6 +432,8 @@
     |<----------------------:SYStdMeshInstanceBatching
     |<----------------------:SYWireMeshInstanceBatching
     |<----------------------:SYLightInstanceBatching
+    |<----------------------:SYLightWireMeshScaling
+    |<----------------------:SYCameraWireMeshScaling
     |<----------------------:SYCameraController
     |<----------------------:SYSceneView
     |<----------------------:SYEntityCollectionView
@@ -497,6 +508,8 @@
     |<----------------------:SYStdMeshInstanceBatching
     |<----------------------:SYWireMeshInstanceBatching
     |<----------------------:SYLightInstanceBatching
+    |<----------------------:SYLightWireMeshScaling
+    |<----------------------:SYCameraWireMeshScaling
     |<----------------------:SYCameraController
     |<----------------------:SYSceneView
     |<----------------------:SYEntityCollectionView
