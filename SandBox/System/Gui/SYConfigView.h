@@ -214,14 +214,8 @@ namespace SandBox {
                             }
                             case 2:
                             {   /* Camera */
-                                auto& camera            = g_systemConfig.camera;
-                                auto& fineSensitivity   = camera.fineSensitivity;
-                                auto& coarseSensitivity = camera.coarseSensitivity;
-
-                                ImGui::SeparatorText ("General");
-                                ImGui::DragFloat     ("Level damp", &camera.levelDamp,            meta.dragSpeed,
-                                                      0.0f,         FLT_MAX,                      meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
+                                auto& fineSensitivity   = g_systemConfig.camera.fineSensitivity;
+                                auto& coarseSensitivity = g_systemConfig.camera.coarseSensitivity;
 
                                 createHelpMarker     ("Cycle senstivity type to use the updated values");
                                 ImGui::SeparatorText ("Fine sensitivity");

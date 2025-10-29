@@ -11,7 +11,6 @@ namespace SandBox {
         } shadow;
 
         struct Camera {
-            float levelDamp                 =  2.5f;
             struct FineSensitivity {
                 float cursor                = 0.03f;
                 float scroll                = 0.25f;

@@ -42,7 +42,6 @@ namespace SandBox {
                 struct State {
                     e_keyState droneToggle;
                     e_keyState fineToggle;
-                    e_keyState levelToggle;
                     /* When the cursor position binding is called for the first time, the cursor X and Y position is
                      * equal to the location your cursor entered the screen from. This is often a position that is
                      * significantly far away from the center of the screen, resulting in large offsets and thus a large
@@ -52,7 +51,6 @@ namespace SandBox {
                      * coordinates to calculate the offsets
                     */
                     bool firstCursorPositionEvent;
-                    bool levelingDisabled;
                 } state;
 
                 struct Resource {
@@ -86,7 +84,32 @@ namespace SandBox {
 
             void setCameraControllerBindings (void) {
                 auto& windowObj = m_cameraControllerInfo.resource.windowObj;
+                windowObj->setCursorPositionBinding (
+                    [this](const double xPos, const double yPos) {
+                        auto& meta                     = m_cameraControllerInfo.meta;
+                        auto& firstCursorPositionEvent = m_cameraControllerInfo.state.firstCursorPositionEvent;
 
+                        if (firstCursorPositionEvent) {
+                            meta.lastCursorXPos        = static_cast <float> (xPos);
+                            meta.lastCursorYPos        = static_cast <float> (yPos);
+                            firstCursorPositionEvent   = false;
+                        }
+
+                        meta.pitchDelta     = meta.cursorSensitivity *
+                                              static_cast <float> (meta.lastCursorYPos - yPos);
+                        meta.yawDelta       = meta.cursorSensitivity *
+                                              static_cast <float> (meta.lastCursorXPos - xPos);
+                        meta.lastCursorXPos = static_cast <float> (xPos);
+                        meta.lastCursorYPos = static_cast <float> (yPos);
+                    }
+                );
+                windowObj->setScrollOffsetBinding (
+                    [this](const double xOffset, const double yOffset) {
+                        static_cast <void> (yOffset);
+                        auto& meta     = m_cameraControllerInfo.meta;
+                        meta.rollDelta = meta.scrollSensitivity * static_cast <float> (xOffset);
+                    }
+                );
                 windowObj->setKeyEventBinding (GLFW_KEY_GRAVE_ACCENT,
                     [this](void) {
                         auto& droneToggle = m_cameraControllerInfo.state.droneToggle;
@@ -140,48 +163,6 @@ namespace SandBox {
                             fineToggle   = KEY_STATE_LOCKED;
                             updateCameraControllerSensitivity (SENSITIVITY_TYPE_COARSE);
                         }
-                    }
-                );
-                windowObj->setKeyEventBinding (GLFW_KEY_COMMA,
-                    [this](void) {
-                        auto& state                = m_cameraControllerInfo.state;
-                        if (state.levelToggle     == KEY_STATE_LOCKED) {
-                            state.levelToggle      = KEY_STATE_UNLOCKED;
-                            state.levelingDisabled = false;
-                        }
-                    },
-                    [this](void) {
-                        auto& state                = m_cameraControllerInfo.state;
-                        if (state.levelToggle     == KEY_STATE_UNLOCKED) {
-                            state.levelToggle      = KEY_STATE_LOCKED;
-                            state.levelingDisabled = true;
-                        }
-                    }
-                );
-                windowObj->setCursorPositionBinding (
-                    [this](const double xPos, const double yPos) {
-                        auto& meta                     = m_cameraControllerInfo.meta;
-                        auto& firstCursorPositionEvent = m_cameraControllerInfo.state.firstCursorPositionEvent;
-
-                        if (firstCursorPositionEvent) {
-                            meta.lastCursorXPos        = static_cast <float> (xPos);
-                            meta.lastCursorYPos        = static_cast <float> (yPos);
-                            firstCursorPositionEvent   = false;
-                        }
-
-                        meta.pitchDelta     = meta.cursorSensitivity *
-                                              static_cast <float> (meta.lastCursorYPos - yPos);
-                        meta.yawDelta       = meta.cursorSensitivity *
-                                              static_cast <float> (meta.lastCursorXPos - xPos);
-                        meta.lastCursorXPos = static_cast <float> (xPos);
-                        meta.lastCursorYPos = static_cast <float> (yPos);
-                    }
-                );
-                windowObj->setScrollOffsetBinding (
-                    [this](const double xOffset, const double yOffset) {
-                        static_cast <void> (yOffset);
-                        auto& meta     = m_cameraControllerInfo.meta;
-                        meta.rollDelta = meta.scrollSensitivity * static_cast <float> (xOffset);
                     }
                 );
                 windowObj->setKeyEventBinding (GLFW_KEY_D,
@@ -261,9 +242,7 @@ namespace SandBox {
 
                 state.droneToggle              = KEY_STATE_LOCKED;
                 state.fineToggle               = KEY_STATE_LOCKED;
-                state.levelToggle              = KEY_STATE_LOCKED;
                 state.firstCursorPositionEvent = false;
-                state.levelingDisabled         = true;
 
                 if (sceneObj == nullptr || collectionObj == nullptr) {
                     LOG_ERROR (resource.logObj) << NULL_DEPOBJ_MSG
@@ -314,19 +293,6 @@ namespace SandBox {
                         meta.pitchDelta *= meta.deltaDamp;
                         meta.yawDelta   *= meta.deltaDamp;
                         meta.rollDelta  *= meta.deltaDamp;
-                    }
-                    {   /* Leveling */
-                        if (!m_cameraControllerInfo.state.levelingDisabled) {
-                            auto& orientation           = transformComponent->m_orientation;
-                            glm::vec3 upVector          = transformComponent->getUpVector();
-                            glm::vec3 targetUpVector    = {0.0f, 1.0f, 0.0f};
-                            glm::vec3 targetAxis        = glm::cross     (upVector, targetUpVector);
-                            float targetAngle           = glm::dot       (upVector, targetUpVector) *
-                                                          g_systemConfig.camera.levelDamp;
-
-                            glm::quat targetOrientation = glm::angleAxis (targetAngle * frameDelta, targetAxis);
-                            orientation                 = glm::normalize (targetOrientation * orientation);
-                        }
                     }
                     {   /* Translation update */
                         glm::vec3 rightVector   = transformComponent->getRightVector();
