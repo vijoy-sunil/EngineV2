@@ -4,6 +4,14 @@
 
 namespace SandBox {
     typedef enum {
+        TAG_TYPE_STD_NO_ALPHA,
+        TAG_TYPE_WIRE,
+        TAG_TYPE_SKY_BOX,
+        TAG_TYPE_STD_ALPHA,
+        TAG_TYPE_NONE
+    } e_tagType;
+
+    typedef enum {
         LOAD_TYPE_OBJ_MODEL,
         LOAD_TYPE_NONE,
         LOAD_TYPE_SPRITE
@@ -20,13 +28,25 @@ namespace SandBox {
         PROJECTION_TYPE_ORTHOGRAPHIC
     } e_projectionType;
 
-    typedef enum {
-        TAG_TYPE_STD_NO_ALPHA,
-        TAG_TYPE_WIRE,
-        TAG_TYPE_SKY_BOX,
-        TAG_TYPE_STD_ALPHA,
-        TAG_TYPE_NONE
-    } e_tagType;
+    const char* getTagTypeString (const e_tagType tagType) {
+        switch (tagType) {
+            case TAG_TYPE_STD_NO_ALPHA:                             return "TAG_TYPE_STD_NO_ALPHA";
+            case TAG_TYPE_WIRE:                                     return "TAG_TYPE_WIRE";
+            case TAG_TYPE_SKY_BOX:                                  return "TAG_TYPE_SKY_BOX";
+            case TAG_TYPE_STD_ALPHA:                                return "TAG_TYPE_STD_ALPHA";
+            case TAG_TYPE_NONE:                                     return "TAG_TYPE_NONE";
+            default:                                                return "UNDEFINED";
+        }
+    }
+
+    e_tagType getTagTypeEnum (const std::string tagType) {
+        if      (tagType == "TAG_TYPE_STD_NO_ALPHA")                return TAG_TYPE_STD_NO_ALPHA;
+        else if (tagType == "TAG_TYPE_WIRE")                        return TAG_TYPE_WIRE;
+        else if (tagType == "TAG_TYPE_SKY_BOX")                     return TAG_TYPE_SKY_BOX;
+        else if (tagType == "TAG_TYPE_STD_ALPHA")                   return TAG_TYPE_STD_ALPHA;
+        else if (tagType == "TAG_TYPE_NONE")                        return TAG_TYPE_NONE;
+        else                                                        return TAG_TYPE_STD_NO_ALPHA;
+    }
 
     const char* getLoadTypeString (const e_loadType loadType) {
         switch (loadType) {
@@ -65,26 +85,6 @@ namespace SandBox {
         if      (projectionType == "PROJECTION_TYPE_PERSPECTIVE")   return PROJECTION_TYPE_PERSPECTIVE;
         else if (projectionType == "PROJECTION_TYPE_ORTHOGRAPHIC")  return PROJECTION_TYPE_ORTHOGRAPHIC;
         else                                                        return PROJECTION_TYPE_PERSPECTIVE;
-    }
-
-    const char* getTagTypeString (const e_tagType tagType) {
-        switch (tagType) {
-            case TAG_TYPE_STD_NO_ALPHA:                             return "TAG_TYPE_STD_NO_ALPHA";
-            case TAG_TYPE_WIRE:                                     return "TAG_TYPE_WIRE";
-            case TAG_TYPE_SKY_BOX:                                  return "TAG_TYPE_SKY_BOX";
-            case TAG_TYPE_STD_ALPHA:                                return "TAG_TYPE_STD_ALPHA";
-            case TAG_TYPE_NONE:                                     return "TAG_TYPE_NONE";
-            default:                                                return "UNDEFINED";
-        }
-    }
-
-    e_tagType getTagTypeEnum (const std::string tagType) {
-        if      (tagType == "TAG_TYPE_STD_NO_ALPHA")                return TAG_TYPE_STD_NO_ALPHA;
-        else if (tagType == "TAG_TYPE_WIRE")                        return TAG_TYPE_WIRE;
-        else if (tagType == "TAG_TYPE_SKY_BOX")                     return TAG_TYPE_SKY_BOX;
-        else if (tagType == "TAG_TYPE_STD_ALPHA")                   return TAG_TYPE_STD_ALPHA;
-        else if (tagType == "TAG_TYPE_NONE")                        return TAG_TYPE_NONE;
-        else                                                        return TAG_TYPE_STD_NO_ALPHA;
     }
 
     /* Components */
@@ -402,10 +402,6 @@ namespace SandBox {
 
             glm::vec3 getRightVector (void) {
                 return m_rightVector;
-            }
-
-            glm::vec3 getUpVector (void) {
-                return m_upVector;
             }
 
             glm::vec3 getForwardVector (void) {

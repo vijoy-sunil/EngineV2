@@ -246,9 +246,9 @@ namespace SandBox {
                             meta.geometryImageExtent.width / static_cast <float> (meta.geometryImageExtent.height)
                         );
                         cameraControllerObj->update      (
+                            meta.activeCameraEntity,
                             frameDelta,
-                            meta.geometryImageExtent.width / static_cast <float> (meta.geometryImageExtent.height),
-                            meta.activeCameraEntity
+                            meta.geometryImageExtent.width / static_cast <float> (meta.geometryImageExtent.height)
                         );
 
                         /* Batched updates */

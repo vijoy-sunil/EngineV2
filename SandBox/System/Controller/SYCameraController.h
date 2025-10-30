@@ -264,9 +264,9 @@ namespace SandBox {
                 return &m_cameraControllerInfo.meta.activeCamera;
             }
 
-            void update (const float frameDelta,
-                         const float aspectRatio,
-                         const Scene::Entity activeCameraEntity) {
+            void update (const Scene::Entity activeCameraEntity,
+                         const float frameDelta,
+                         const float aspectRatio) {
 
                 auto& meta     = m_cameraControllerInfo.meta;
                 auto& sceneObj = m_cameraControllerInfo.resource.sceneObj;
