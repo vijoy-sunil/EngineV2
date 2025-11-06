@@ -45,9 +45,6 @@ namespace SandBox {
                     auto& farPlane          = cameraComponent->m_farPlane;
                     auto& orthoScale        = cameraComponent->m_orthoScale;
                     auto& scale             = transformComponent->m_scale;
-                    /* Manually adjust the scale */
-                    if (transformComponent->m_autoScaleDisabled)
-                        continue;
 
                     switch (cameraComponent->m_projectionType) {
                         case PROJECTION_TYPE_PERSPECTIVE:

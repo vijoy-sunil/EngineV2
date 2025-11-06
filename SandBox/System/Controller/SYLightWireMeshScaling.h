@@ -45,9 +45,6 @@ namespace SandBox {
                     auto& farPlane          = lightComponent->m_farPlane;
                     auto& orthoScale        = lightComponent->m_orthoScale;
                     auto& scale             = transformComponent->m_scale;
-                    /* Manually adjust the scale */
-                    if (transformComponent->m_autoScaleDisabled)
-                        continue;
 
                     switch (lightComponent->m_lightType) {
                         case LIGHT_TYPE_SUN:
