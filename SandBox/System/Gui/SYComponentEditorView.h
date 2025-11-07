@@ -158,6 +158,7 @@ namespace SandBox {
                                 auto& id            = metaComponent->m_id;
                                 std::string tagType = std::string (getTagTypeString (metaComponent->m_tagType));
 
+                                ImGui::SeparatorText ("General");
                                 ImGui::InputText     ("Id",       &id,      ImGuiInputTextFlags_None);
                                 ImGui::BeginDisabled (true);
                                 ImGui::InputText     ("Tag type", &tagType, ImGuiInputTextFlags_ReadOnly);
@@ -172,10 +173,13 @@ namespace SandBox {
                                 auto& mtlFileDirPath = meshComponent->m_mtlFileDirPath;
                                 auto& imageFilePath  = meshComponent->m_imageFilePath;
 
+                                ImGui::SeparatorText ("General");
                                 ImGui::BeginDisabled (true);
                                 ImGui::InputText     ("Load type",    &loadType,       ImGuiInputTextFlags_ReadOnly);
+                                ImGui::EndDisabled();
 
                                 ImGui::SeparatorText ("Path");
+                                ImGui::BeginDisabled (true);
                                 ImGui::InputText     ("Model file",   &modelFilePath,  ImGuiInputTextFlags_ReadOnly);
                                 ImGui::InputText     ("Mtl file dir", &mtlFileDirPath, ImGuiInputTextFlags_ReadOnly);
                                 ImGui::InputText     ("Image file",   &imageFilePath,  ImGuiInputTextFlags_ReadOnly);
@@ -201,6 +205,7 @@ namespace SandBox {
                                 float innerRadiusDeg  = glm::degrees (glm::acos (innerRadius));
                                 float outerRadiusDeg  = glm::degrees (glm::acos (outerRadius));
 
+                                ImGui::SeparatorText ("General");
                                 ImGui::BeginDisabled (true);
                                 ImGui::InputText     ("Light type",  &lightType,      ImGuiInputTextFlags_ReadOnly);
                                 ImGui::EndDisabled();
@@ -260,12 +265,13 @@ namespace SandBox {
                                 float fovDeg               = glm::degrees (fov);
                                 bool checkBoxSelected      = selectedEntity == activeCameraEntity;
 
+                                ImGui::Checkbox      ("Active",          &checkBoxSelected);
+
+                                ImGui::SeparatorText ("General");
                                 ImGui::BeginDisabled (true);
                                 ImGui::InputText     ("Projection type", &projectionType,
                                                       ImGuiInputTextFlags_ReadOnly);
                                 ImGui::EndDisabled();
-
-                                ImGui::Checkbox      ("Active",          &checkBoxSelected);
 
                                 ImGui::SeparatorText ("Frustum");
                                 ImGui::DragFloat     ("Fov",             &fovDeg,     meta.dragSpeed,
@@ -348,9 +354,10 @@ namespace SandBox {
                                               = sceneObj->getComponent <TextureIdxOffsetsComponent> (selectedEntity);
                                 auto& offsets = textureIdxOffsetsComponent->m_offsets;
 
-                                ImGui::InputInt ("Offset 0", &offsets[0], 1, 2, ImGuiInputTextFlags_None);
-                                ImGui::InputInt ("Offset 1", &offsets[1], 1, 2, ImGuiInputTextFlags_None);
-                                ImGui::InputInt ("Offset 2", &offsets[2], 1, 2, ImGuiInputTextFlags_None);
+                                ImGui::SeparatorText ("Offsets");
+                                ImGui::InputInt      ("Diffuse",  &offsets[0], 1, 2, ImGuiInputTextFlags_None);
+                                ImGui::InputInt      ("Specular", &offsets[1], 1, 2, ImGuiInputTextFlags_None);
+                                ImGui::InputInt      ("Emission", &offsets[2], 1, 2, ImGuiInputTextFlags_None);
                                 break;
                             }
                             case 6:
@@ -358,7 +365,8 @@ namespace SandBox {
                                 auto colorComponent = sceneObj->getComponent <ColorComponent> (selectedEntity);
                                 auto& color         = colorComponent->m_color;
 
-                                ImGui::ColorPicker4 ("Color", glm::value_ptr (color), colorEditFlags);
+                                ImGui::SeparatorText ("Color");
+                                ImGui::ColorPicker4  ("Color", glm::value_ptr (color), colorEditFlags);
                                 break;
                             }
                             case 7:
@@ -370,6 +378,7 @@ namespace SandBox {
                                 auto& firstInstanceIdx = renderComponent->m_firstInstanceIdx;
                                 auto& instancesCount   = renderComponent->m_instancesCount;
 
+                                ImGui::SeparatorText ("General");
                                 ImGui::BeginDisabled (true);
                                 ImGui::InputInt      ("First index idx",    reinterpret_cast <int*> (&firstIndexIdx),
                                                       0, 0,
