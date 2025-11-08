@@ -6,13 +6,14 @@
 #include "../../Backend/Renderer/VKImage.h"
 #include "../../Backend/Renderer/VKSampler.h"
 #include "../../Backend/Renderer/VKGui.h"
+#include "../../SBTimeMgr.h"
 
 namespace SandBox {
     class SYSceneView: public Scene::SNSystemBase {
         private:
             struct ScrollingBuffer {
                 std::vector <ImVec2> m_buffer = {};
-                /* Higher fps and plot history will determine the max buffer size, 60fps * 10s = 600-700 frames */
+                /* Fps and plot history time will determine the max buffer size, 60fps * 10s = 600-700 frames */
                 size_t m_maxSize              = 1000;
                 size_t m_offset               = 0;
                 float m_average               = 0.0f;
@@ -33,8 +34,7 @@ namespace SandBox {
 
             struct SceneViewInfo {
                 struct Meta {
-                    float elapsedTime;
-                    float plotHistory;
+                    float plotHistoryTime;
                     float minFpsPlotAxis;
                     float maxFpsPlotAxis;
 
@@ -58,6 +58,7 @@ namespace SandBox {
 
                 struct Resource {
                     Log::LGImpl* logObj;
+                    SBTimeMgr* timeMgrObj;
                 } resource;
             } m_sceneViewInfo;
 
@@ -73,13 +74,13 @@ namespace SandBox {
                 logObj->updateLogConfig (Log::LEVEL_TYPE_ERROR,   Log::SINK_TYPE_CONSOLE | Log::SINK_TYPE_FILE);
             }
 
-            void initSceneViewInfo (Collection::CNImpl* collectionObj) {
+            void initSceneViewInfo (Collection::CNImpl* collectionObj, SBTimeMgr* timeMgrObj) {
                 auto& meta               = m_sceneViewInfo.meta;
                 auto& style              = m_sceneViewInfo.style;
                 auto& flag               = m_sceneViewInfo.flag;
+                auto& resource           = m_sceneViewInfo.resource;
 
-                meta.elapsedTime         =  0.0f;
-                meta.plotHistory         = 10.0f;
+                meta.plotHistoryTime     = 10.0f;
                 meta.minFpsPlotAxis      = 30.0f;
                 meta.maxFpsPlotAxis      = 90.0f;
                 meta.fpsBuffer           = {};
@@ -117,8 +118,8 @@ namespace SandBox {
                                            ImPlotAxisFlags_LockMax;
 
                 if (collectionObj == nullptr) {
-                    LOG_ERROR (m_sceneViewInfo.resource.logObj) << NULL_DEPOBJ_MSG
-                                                                << std::endl;
+                    LOG_ERROR (resource.logObj) << NULL_DEPOBJ_MSG
+                                                << std::endl;
                     throw std::runtime_error (NULL_DEPOBJ_MSG);
                 }
                 auto imageObj            = collectionObj->getCollectionTypeInstance <Renderer::VKImage>   (
@@ -135,20 +136,20 @@ namespace SandBox {
                     *samplerObj->getSampler(),
                     VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
                 );
+                resource.timeMgrObj      = timeMgrObj;
             }
 
-            void update (const VkExtent2D extent,
-                         const float frameDelta,
-                         const float devicePixelRatio) {
-
+            void update (const VkExtent2D extent, const float devicePixelRatio) {
                 auto& meta        = m_sceneViewInfo.meta;
                 auto& style       = m_sceneViewInfo.style;
                 auto& flag        = m_sceneViewInfo.flag;
+                auto& timeMgrObj  = m_sceneViewInfo.resource.timeMgrObj;
 
                 /* Add (x,y) point to buffer */
-                meta.elapsedTime += frameDelta;
-                float fps         = frameDelta == 0.0f ? 0.0f: (1.0f / frameDelta);
-                meta.fpsBuffer.addPoint (meta.elapsedTime, fps);
+                float deltaTime   = timeMgrObj->getDeltaTime   ("FRAME_RENDER");
+                float elapsedTime = timeMgrObj->getElapsedTime ("FRAME_RENDER");
+                float fps         = deltaTime == 0.0f ? 0.0f:  (1.0f / deltaTime);
+                meta.fpsBuffer.addPoint (elapsedTime, fps);
 
                 /* Construct legend label */
                 char label[11];
@@ -174,12 +175,12 @@ namespace SandBox {
 
                             ImPlot::SetupAxes       (nullptr, nullptr, flag.plotAxisFlags, flag.plotAxisFlags);
                             ImPlot::SetupAxisLimits (ImAxis_X1,
-                                                     meta.elapsedTime - meta.plotHistory,
-                                                     meta.elapsedTime,
+                                                     static_cast <double> (elapsedTime - meta.plotHistoryTime),
+                                                     static_cast <double> (elapsedTime),
                                                      ImGuiCond_Always);
                             ImPlot::SetupAxisLimits (ImAxis_Y1,
-                                                     meta.minFpsPlotAxis,
-                                                     meta.maxFpsPlotAxis,
+                                                     static_cast <double> (meta.minFpsPlotAxis),
+                                                     static_cast <double> (meta.maxFpsPlotAxis),
                                                      ImGuiCond_Always);
 
                             ImPlot::PlotShaded      (label,

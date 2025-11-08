@@ -6,6 +6,7 @@
 #include "../../../Backend/Log/LGImpl.h"
 #include "../../../Backend/Renderer/VKWindow.h"
 #include "../../../Backend/Renderer/VKGui.h"
+#include "../../SBTimeMgr.h"
 #include "../../../Backend/Scene/SNType.h"
 #include "SYControllerHelper.h"
 #include "../SYConfig.h"
@@ -58,6 +59,7 @@ namespace SandBox {
                     Log::LGImpl* logObj;
                     Renderer::VKWindow* windowObj;
                     Renderer::VKGui* guiObj;
+                    SBTimeMgr* timeMgrObj;
                 } resource;
             } m_cameraControllerInfo;
 
@@ -222,7 +224,8 @@ namespace SandBox {
             }
 
             void initCameraControllerInfo (Scene::SNImpl* sceneObj,
-                                           Collection::CNImpl* collectionObj) {
+                                           Collection::CNImpl* collectionObj,
+                                           SBTimeMgr* timeMgrObj) {
 
                 auto& meta                     = m_cameraControllerInfo.meta;
                 auto& state                    = m_cameraControllerInfo.state;
@@ -256,6 +259,7 @@ namespace SandBox {
                 resource.guiObj                = collectionObj->getCollectionTypeInstance <Renderer::VKGui>    (
                     "DRAW_OPS"
                 );
+                resource.timeMgrObj            = timeMgrObj;
                 updateCameraControllerSensitivity (SENSITIVITY_TYPE_COARSE);
                 setCameraControllerBindings();
             }
@@ -264,19 +268,17 @@ namespace SandBox {
                 return &m_cameraControllerInfo.meta.activeCamera;
             }
 
-            void update (const Scene::Entity activeCameraEntity,
-                         const float frameDelta,
-                         const float aspectRatio) {
-
+            void update (const Scene::Entity activeCameraEntity, const float aspectRatio) {
                 auto& meta     = m_cameraControllerInfo.meta;
-                auto& sceneObj = m_cameraControllerInfo.resource.sceneObj;
+                auto& resource = m_cameraControllerInfo.resource;
 
                 for (auto const& entity: m_entities) {
                     if (entity != activeCameraEntity)
                         continue;
 
-                    auto cameraComponent    = sceneObj->getComponent <CameraComponent>    (entity);
-                    auto transformComponent = sceneObj->getComponent <TransformComponent> (entity);
+                    auto cameraComponent    = resource.sceneObj->getComponent <CameraComponent>    (entity);
+                    auto transformComponent = resource.sceneObj->getComponent <TransformComponent> (entity);
+                    float deltaTime         = resource.timeMgrObj->getDeltaTime ("FRAME_RENDER");
                     auto& position          = transformComponent->m_position;
                     /* Graphics applications and games usually keep track of a delta time variable that stores the time
                      * it took to render the last frame. We multiply the movement speed with this delta time value. The
@@ -286,9 +288,9 @@ namespace SandBox {
                      * camera will be balanced out accordingly so each user will have the same experience
                     */
                     {   /* Rotation update */
-                        transformComponent->addYaw   (meta.yawDelta   * frameDelta);
-                        transformComponent->addPitch (meta.pitchDelta * frameDelta);
-                        transformComponent->addRoll  (meta.rollDelta  * frameDelta);
+                        transformComponent->addYaw   (meta.yawDelta   * deltaTime);
+                        transformComponent->addPitch (meta.pitchDelta * deltaTime);
+                        transformComponent->addRoll  (meta.rollDelta  * deltaTime);
 
                         meta.pitchDelta *= meta.deltaDamp;
                         meta.yawDelta   *= meta.deltaDamp;
@@ -298,8 +300,8 @@ namespace SandBox {
                         glm::vec3 rightVector   = transformComponent->getRightVector();
                         glm::vec3 forwardVector = transformComponent->getForwardVector();
 
-                        position               += (rightVector   * meta.lateralDelta * frameDelta) +
-                                                  (forwardVector * meta.axialDelta   * frameDelta);
+                        position               += (rightVector   * meta.lateralDelta * deltaTime) +
+                                                  (forwardVector * meta.axialDelta   * deltaTime);
 
                         meta.lateralDelta      *= meta.deltaDamp;
                         meta.axialDelta        *= meta.deltaDamp;
@@ -309,7 +311,7 @@ namespace SandBox {
                          * space is projected over the same NDC, giving the illusion of zooming in
                         */
                         auto& fov      = cameraComponent->m_fov;
-                        fov           += meta.fovDelta * frameDelta;
+                        fov           += meta.fovDelta * deltaTime;
                         fov            = std::clamp (fov, meta.minFov, meta.maxFov);
                         meta.fovDelta *= meta.deltaDamp;
                     }

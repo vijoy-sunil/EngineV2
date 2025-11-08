@@ -26,14 +26,11 @@
 #include "System/Rendering/SYDebugRendering.h"
 #include "System/Rendering/SYGuiRendering.h"
 #include "SBTexturePool.h"
+#include "SBTimeMgr.h"
 #include "../Backend/Scene/SNType.h"
 #include "System/SYConfig.h"
 #include "SBComponentType.h"
 #include "SBRendererType.h"
-
-#define PROFILE_CAPTURE                 std::chrono::high_resolution_clock::now()
-#define PROFILE_COMPUTE(begin, end)     std::chrono::duration <float, std::chrono::seconds::period> \
-                                        (end - begin).count()
 
 namespace SandBox {
     class SBImpl {
@@ -53,6 +50,7 @@ namespace SandBox {
                     Collection::CNImpl* collectionObj;
                     SBTexturePool* stdTexturePoolObj;
                     SBTexturePool* skyBoxTexturePoolObj;
+                    SBTimeMgr* timeMgrObj;
                 } resource;
             } m_sandBoxInfo;
 
@@ -77,6 +75,8 @@ namespace SandBox {
                 m_sandBoxInfo.resource.stdTexturePoolObj->initTexturePoolInfo();
                 m_sandBoxInfo.resource.skyBoxTexturePoolObj = new SBTexturePool();
                 m_sandBoxInfo.resource.skyBoxTexturePoolObj->initTexturePoolInfo();
+                m_sandBoxInfo.resource.timeMgrObj           = new SBTimeMgr();
+                m_sandBoxInfo.resource.timeMgrObj->initTimeMgrInfo();
 
                 /* Add default textures */
                 m_sandBoxInfo.resource.stdTexturePoolObj->addTexture ("Asset/Texture/[D]_Simple_#FF00FF.png");  /* #0 */
@@ -169,7 +169,6 @@ namespace SandBox {
                 auto lightTypeOffsets            = lightInstanceBatchingObj->getLightTypeOffsets();
                 uint32_t otherLightsCount        = lightTypeOffsets->pointLightsOffset;
                 uint32_t pointLightsCount        = lightTypeOffsets->lightsCount - lightTypeOffsets->pointLightsOffset;
-                float frameDelta                 = 0.0f;
 
                 /* Un-batched buffer data */
                 MeshInstanceUBO skyBoxMeshInstance;
@@ -178,10 +177,12 @@ namespace SandBox {
                 /* Some systems need to be initialized post-renderer-config */
                 cameraControllerObj->initCameraControllerInfo         (
                     resource.sceneObj,
-                    resource.collectionObj
+                    resource.collectionObj,
+                    resource.timeMgrObj
                 );
                 sceneViewObj->initSceneViewInfo                       (
-                    resource.collectionObj
+                    resource.collectionObj,
+                    resource.timeMgrObj
                 );
                 entityCollectionViewObj->initEntityCollectionViewInfo (
                     meta.activeCameraEntity,                                /* Default selected entity */
@@ -234,7 +235,7 @@ namespace SandBox {
 
                 while (!glfwWindowShouldClose (windowObj->getWindow())) {
                     glfwPollEvents();
-                    auto startOfFrameTime = PROFILE_CAPTURE;
+                    resource.timeMgrObj->beginProfile ("FRAME_RENDER");
 
                     {   /* Data update */
                         /* Handle window events */
@@ -247,7 +248,6 @@ namespace SandBox {
                         );
                         cameraControllerObj->update      (
                             meta.activeCameraEntity,
-                            frameDelta,
                             meta.geometryImageExtent.width / static_cast <float> (meta.geometryImageExtent.height)
                         );
 
@@ -325,7 +325,6 @@ namespace SandBox {
                             {
                                 sceneViewObj->update (
                                     meta.geometryImageExtent,
-                                    frameDelta,
                                     2.0f
                                 );
                                 entityCollectionViewObj->update();
@@ -341,9 +340,7 @@ namespace SandBox {
                         }
                         rendererObj->endFrame();
                     }
-
-                    auto endOfFrameTime = PROFILE_CAPTURE;
-                    frameDelta          = PROFILE_COMPUTE (startOfFrameTime, endOfFrameTime);
+                    resource.timeMgrObj->endProfile ("FRAME_RENDER");
                 }
                 /* Remember that all of the operations in the above render method are asynchronous. That means that when
                  * we exit the render loop, drawing and presentation operations may still be going on. Cleaning up the
@@ -366,6 +363,7 @@ namespace SandBox {
 
             ~SBImpl (void) {
                 auto& resource = m_sandBoxInfo.resource;
+                delete resource.timeMgrObj;
                 delete resource.skyBoxTexturePoolObj;
                 delete resource.stdTexturePoolObj;
                 delete resource.collectionObj;
