@@ -114,7 +114,7 @@ namespace SandBox {
                  * particular target
                 */
                 meta.shadowImageExtent   = {1024, 1024};
-                meta.geometryImageExtent = {2400, 1760};
+                meta.geometryImageExtent = {2200, 1760};
                 /* Configs */
                 configScene();
                 configRendererCore();

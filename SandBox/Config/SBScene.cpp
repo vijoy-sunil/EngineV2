@@ -100,8 +100,6 @@ namespace SandBox {
              *                          |   |   |   |   |   | T |   |   |   |   |   |   |
              *                          |   |   |   |   |   | S |   |   |   |   |   |   |
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  |                       Pre-renderer-config systems                     |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
              *  | Mesh                  |   |[o]|   |   |   |   |   |   |   |   |   |   |
              *  | loading               |   |   |   |   |   |   |   |   |   |   |   |   |
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
@@ -123,17 +121,15 @@ namespace SandBox {
              *  | Camera wire mesh      |   |   |   |[o]|[o]|   |   |   |   |   |   |   |
              *  | scaling               |   |   |   |   |   |   |   |   |   |   |   |   |
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  |                       Post-renderer-config systems                    |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
              *  | Camera                |   |   |   |[o]|[o]|   |   |   |   |   |   |   |
              *  | controller            |   |   |   |   |   |   |   |   |   |   |   |   |
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
              *  | Scene                 |                                               |
              *  | view                  |                       ~                       |
-             *  +-----------------------+-----------------------------------------------+
-             *  | Entity collection     |                                               |
-             *  | view                  |                       ~                       |
-             *  +-----------------------+-----------------------------------------------+
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | Entity collection     |[o]|   |   |   |   |   |   |   |   |   |   |   |
+             *  | view                  |   |   |   |   |   |   |   |   |   |   |   |   |
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
              *  | Component editor      |                                               |
              *  | view                  |                       ~                       |
              *  +-----------------------+-----------------------------------------------+
@@ -247,6 +243,11 @@ namespace SandBox {
             }
             {   /* Entity collection view system */
                 static_cast <void> (entityCollectionViewObj);
+
+                Scene::Signature systemSignature;
+                systemSignature.set (sceneObj->getComponentType <MetaComponent>());
+
+                sceneObj->setSystemSignature <SYEntityCollectionView> (systemSignature);
             }
             {   /* Component editor view system */
                 static_cast <void> (componentEditorViewObj);
@@ -325,28 +326,28 @@ namespace SandBox {
             auto entity = sceneObj->addEntity();
 
             {   /* Meta component */
-                if (!entityData["meta"].is_null())
+                if (!entityData["Meta"].is_null())
                     sceneObj->addComponent (entity, MetaComponent (
-                        entityData["meta"]["id"],
-                        getTagTypeEnum (entityData["meta"]["tagType"])
+                        entityData["Meta"]["id"],
+                        getTagTypeEnum (entityData["Meta"]["tagType"])
                     ));
             }
             {   /* Mesh component */
-                if (!entityData["mesh"].is_null()) {
+                if (!entityData["Mesh"].is_null()) {
                     /* Choose the correct constructor */
-                    if (!entityData["mesh"]["modelFilePath"].is_null() &&
-                        !entityData["mesh"]["mtlFileDirPath"].is_null())
+                    if (!entityData["Mesh"]["modelFilePath"].is_null() &&
+                        !entityData["Mesh"]["mtlFileDirPath"].is_null())
                         sceneObj->addComponent (entity, MeshComponent (
-                            entityData["mesh"]["modelFilePath"],
-                            entityData["mesh"]["mtlFileDirPath"]
+                            entityData["Mesh"]["modelFilePath"],
+                            entityData["Mesh"]["mtlFileDirPath"]
                         ));
 
-                    else if (!entityData["mesh"]["vertices"].is_null() &&
-                             !entityData["mesh"]["indices"].is_null()) {
+                    else if (!entityData["Mesh"]["vertices"].is_null() &&
+                             !entityData["Mesh"]["indices"].is_null()) {
 
                         auto vertices = std::vector <Vertex>    {};
                         auto indices  = std::vector <IndexType> {};
-                        for (auto const& vertexData: entityData["mesh"]["vertices"]) {
+                        for (auto const& vertexData: entityData["Mesh"]["vertices"]) {
                             Vertex vertex;
 
                             vertex.meta.uv                     = {0.0f, 0.0f};
@@ -360,7 +361,7 @@ namespace SandBox {
 
                             vertices.push_back (vertex);
                         }
-                        for (auto const& indexData: entityData["mesh"]["indices"])
+                        for (auto const& indexData: entityData["Mesh"]["indices"])
                             indices.push_back (indexData);
 
                         sceneObj->addComponent (entity, MeshComponent (
@@ -369,108 +370,108 @@ namespace SandBox {
                         ));
                     }
 
-                    else if (!entityData["mesh"]["imageFilePath"].is_null())
+                    else if (!entityData["Mesh"]["imageFilePath"].is_null())
                         sceneObj->addComponent (entity, MeshComponent (
-                            entityData["mesh"]["imageFilePath"]
+                            entityData["Mesh"]["imageFilePath"]
                         ));
                 }
             }
             {   /* Light component */
-                if (!entityData["light"].is_null())
+                if (!entityData["Light"].is_null())
                     sceneObj->addComponent (entity, LightComponent (
-                        getLightTypeEnum (entityData["light"]["lightType"]),
+                        getLightTypeEnum (entityData["Light"]["lightType"]),
                         {
-                            entityData["light"]["ambient"][0],
-                            entityData["light"]["ambient"][1],
-                            entityData["light"]["ambient"][2]
+                            entityData["Light"]["ambient"][0],
+                            entityData["Light"]["ambient"][1],
+                            entityData["Light"]["ambient"][2]
                         },
                         {
-                            entityData["light"]["diffuse"][0],
-                            entityData["light"]["diffuse"][1],
-                            entityData["light"]["diffuse"][2]
+                            entityData["Light"]["diffuse"][0],
+                            entityData["Light"]["diffuse"][1],
+                            entityData["Light"]["diffuse"][2]
                         },
                         {
-                            entityData["light"]["specular"][0],
-                            entityData["light"]["specular"][1],
-                            entityData["light"]["specular"][2]
+                            entityData["Light"]["specular"][0],
+                            entityData["Light"]["specular"][1],
+                            entityData["Light"]["specular"][2]
                         },
-                        entityData["light"]["constant"],
-                        entityData["light"]["linear"],
-                        entityData["light"]["quadratic"],
-                        entityData["light"]["innerRadius"],
-                        entityData["light"]["outerRadius"],
-                        entityData["light"]["nearPlane"],
-                        entityData["light"]["farPlane"]
+                        entityData["Light"]["constant"],
+                        entityData["Light"]["linear"],
+                        entityData["Light"]["quadratic"],
+                        entityData["Light"]["innerRadius"],
+                        entityData["Light"]["outerRadius"],
+                        entityData["Light"]["nearPlane"],
+                        entityData["Light"]["farPlane"]
                     ));
             }
             {   /* Camera component */
-                if (!entityData["camera"].is_null())
+                if (!entityData["Camera"].is_null())
                     sceneObj->addComponent (entity, CameraComponent (
-                        getProjectionTypeEnum (entityData["camera"]["projectionType"]),
-                        entityData["camera"]["fov"],
-                        entityData["camera"]["nearPlane"],
-                        entityData["camera"]["farPlane"]
+                        getProjectionTypeEnum (entityData["Camera"]["projectionType"]),
+                        entityData["Camera"]["fov"],
+                        entityData["Camera"]["nearPlane"],
+                        entityData["Camera"]["farPlane"]
                     ));
             }
             {   /* Transform component */
-                if (!entityData["transform"].is_null())
+                if (!entityData["Transform"].is_null())
                     sceneObj->addComponent (entity, TransformComponent (
                         {
-                            entityData["transform"]["position"][0],
-                            entityData["transform"]["position"][1],
-                            entityData["transform"]["position"][2]
+                            entityData["Transform"]["position"][0],
+                            entityData["Transform"]["position"][1],
+                            entityData["Transform"]["position"][2]
                         },
                         {
-                            entityData["transform"]["rotation"][0],
-                            entityData["transform"]["rotation"][1],
-                            entityData["transform"]["rotation"][2]
+                            entityData["Transform"]["rotation"][0],
+                            entityData["Transform"]["rotation"][1],
+                            entityData["Transform"]["rotation"][2]
                         },
                         {
-                            entityData["transform"]["scale"][0],
-                            entityData["transform"]["scale"][1],
-                            entityData["transform"]["scale"][2]
+                            entityData["Transform"]["scale"][0],
+                            entityData["Transform"]["scale"][1],
+                            entityData["Transform"]["scale"][2]
                         }
                     ));
             }
             {   /* Texture idx offsets component */
-                if (!entityData["textureIdxOffsets"].is_null())
+                if (!entityData["TextureIdxOffsets"].is_null())
                     sceneObj->addComponent (entity, TextureIdxOffsetsComponent (
-                        entityData["textureIdxOffsets"]["diffuseTextureIdxOffset"],
-                        entityData["textureIdxOffsets"]["specularTextureIdxOffset"],
-                        entityData["textureIdxOffsets"]["emissionTextureIdxOffset"]
+                        entityData["TextureIdxOffsets"]["diffuseTextureIdxOffset"],
+                        entityData["TextureIdxOffsets"]["specularTextureIdxOffset"],
+                        entityData["TextureIdxOffsets"]["emissionTextureIdxOffset"]
                     ));
             }
             {   /* Color component */
-                if (!entityData["color"].is_null())
+                if (!entityData["Color"].is_null())
                     sceneObj->addComponent (entity, ColorComponent (
                         {
-                            entityData["color"][0],
-                            entityData["color"][1],
-                            entityData["color"][2],
-                            entityData["color"][3]
+                            entityData["Color"]["color"][0],
+                            entityData["Color"]["color"][1],
+                            entityData["Color"]["color"][2],
+                            entityData["Color"]["color"][3]
                         }
                     ));
             }
             {   /* Render component */
-                if (!entityData["render"].is_null())
+                if (!entityData["Render"].is_null())
                     sceneObj->addComponent (entity, RenderComponent (
-                        entityData["render"]["instancesCount"]
+                        entityData["Render"]["instancesCount"]
                     ));
             }
             {   /* Std no alpha tag component */
-                if (!entityData["stdNoAlphaTag"].is_null() && entityData["stdNoAlphaTag"])
+                if (!entityData["StdNoAlphaTag"].is_null() && entityData["StdNoAlphaTag"])
                     sceneObj->addComponent (entity, StdNoAlphaTagComponent());
             }
             {   /* Wire tag component */
-                if (!entityData["wireTag"].is_null() && entityData["wireTag"])
+                if (!entityData["WireTag"].is_null() && entityData["WireTag"])
                     sceneObj->addComponent (entity, WireTagComponent());
             }
             {   /* Sky box tag component */
-                if (!entityData["skyBoxTag"].is_null() && entityData["skyBoxTag"])
+                if (!entityData["SkyBoxTag"].is_null() && entityData["SkyBoxTag"])
                     sceneObj->addComponent (entity, SkyBoxTagComponent());
             }
             {   /* Std alpha tag component */
-                if (!entityData["stdAlphaTag"].is_null() && entityData["stdAlphaTag"])
+                if (!entityData["StdAlphaTag"].is_null() && entityData["StdAlphaTag"])
                     sceneObj->addComponent (entity, StdAlphaTagComponent());
             }
 
@@ -501,7 +502,7 @@ namespace SandBox {
             }
         }
 
-        {   /* Run pre-renderer-config systems */
+        {   /* Some systems need to be updated pre-renderer-config */
             auto meshLoadingObj              = sceneObj->getSystem <SYMeshLoading>();
             auto meshBatchingObj             = sceneObj->getSystem <SYMeshBatching>();
             auto stdMeshInstanceBatchingObj  = sceneObj->getSystem <SYStdMeshInstanceBatching>();
