@@ -301,7 +301,7 @@ namespace SandBox {
 
                                 glm::vec3 initialRotation = glm::degrees (glm::eulerAngles (orientation));
                                 glm::vec3 finalRotation   = initialRotation;
-                                glm::vec3 rotationDeltas  = glm::vec3 (0.0f);
+                                glm::vec3 deltaRotation   = glm::vec3 (0.0f);
 
                                 ImGui::SeparatorText ("Position");
                                 ImGui::PushID        (0);
@@ -341,11 +341,11 @@ namespace SandBox {
                                 ImGui::PopID();
 
                                 /* Compute delta */
-                                rotationDeltas = glm::radians (finalRotation - initialRotation);
+                                deltaRotation = glm::radians (finalRotation - initialRotation);
 
-                                if (rotationDeltas.y != 0.0f)   transformComponent->addYaw   (rotationDeltas.y);
-                                if (rotationDeltas.x != 0.0f)   transformComponent->addPitch (rotationDeltas.x);
-                                if (rotationDeltas.z != 0.0f)   transformComponent->addRoll  (rotationDeltas.z);
+                                if (deltaRotation.y != 0.0f)    transformComponent->addYaw   (deltaRotation.y);
+                                if (deltaRotation.x != 0.0f)    transformComponent->addPitch (deltaRotation.x);
+                                if (deltaRotation.z != 0.0f)    transformComponent->addRoll  (deltaRotation.z);
                                 break;
                             }
                             case 5:

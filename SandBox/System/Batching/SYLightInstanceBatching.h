@@ -284,10 +284,10 @@ namespace SandBox {
                     LOG_LITE_INFO (logObj)     << "\t"     << instance.outerRadius << std::endl;
                     LOG_LITE_INFO (logObj)     << "\t"     << instance.farPlane    << std::endl;
 
-                    uint32_t activeLightStartIdx = idx;
-                    uint32_t activeLightEndIdx   = lightComponent->m_lightType != LIGHT_TYPE_POINT ? idx + 1: idx + 6;
+                    uint32_t beginActiveLightIdx = idx;
+                    uint32_t endActiveLightIdx   = lightComponent->m_lightType != LIGHT_TYPE_POINT ? idx + 1: idx + 6;
 
-                    for (uint32_t i = activeLightStartIdx; i < activeLightEndIdx; i++) {
+                    for (uint32_t i = beginActiveLightIdx; i < endActiveLightIdx; i++) {
                         auto& activeLight      = meta.activeLights[i];
                         auto& viewMatrix       = activeLight.viewMatrix;
                         auto& projectionMatrix = activeLight.projectionMatrix;

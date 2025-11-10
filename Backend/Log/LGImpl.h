@@ -83,9 +83,9 @@ namespace Log {
 
                 auto& meta           = m_logInfo.meta;
                 /* If we are using __FILE__ as save file name, strip path and extension to get just its name */
-                size_t stripStartIdx = saveFileName.find_last_of ("\\/") + 1;
-                size_t stripEndIdx   = saveFileName.find_last_of ('.');
-                saveFileName         = saveFileName.substr (stripStartIdx, stripEndIdx - stripStartIdx);
+                size_t beginStripIdx = saveFileName.find_last_of ("\\/") + 1;
+                size_t endStripIdx   = saveFileName.find_last_of ('.');
+                saveFileName         = saveFileName.substr (beginStripIdx, endStripIdx - beginStripIdx);
 
                 /* Default log configs */
                 meta.levelTypeToSinkTypeMap[LEVEL_TYPE_INFO]    = SINK_TYPE_CONSOLE;

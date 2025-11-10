@@ -21,12 +21,12 @@ namespace SandBox {
                     float lastCursorXPos;
                     float lastCursorYPos;
                     /* Delta values are computed in their respective bindings, and then used in the update function */
-                    float pitchDelta;
-                    float yawDelta;
-                    float rollDelta;
-                    float lateralDelta;
-                    float axialDelta;
-                    float fovDelta;
+                    float deltaPitch;
+                    float deltaYaw;
+                    float deltaRoll;
+                    float deltaLateral;
+                    float deltaAxial;
+                    float deltaFov;
 
                     float minFov;
                     float maxFov;
@@ -97,9 +97,9 @@ namespace SandBox {
                             firstCursorPositionEvent   = false;
                         }
 
-                        meta.pitchDelta     = meta.cursorSensitivity *
+                        meta.deltaPitch     = meta.cursorSensitivity *
                                               static_cast <float> (meta.lastCursorYPos - yPos);
-                        meta.yawDelta       = meta.cursorSensitivity *
+                        meta.deltaYaw       = meta.cursorSensitivity *
                                               static_cast <float> (meta.lastCursorXPos - xPos);
                         meta.lastCursorXPos = static_cast <float> (xPos);
                         meta.lastCursorYPos = static_cast <float> (yPos);
@@ -109,7 +109,7 @@ namespace SandBox {
                     [this](const double xOffset, const double yOffset) {
                         static_cast <void> (yOffset);
                         auto& meta     = m_cameraControllerInfo.meta;
-                        meta.rollDelta = meta.scrollSensitivity * static_cast <float> (xOffset);
+                        meta.deltaRoll = meta.scrollSensitivity * static_cast <float> (xOffset);
                     }
                 );
                 windowObj->setKeyEventBinding (GLFW_KEY_GRAVE_ACCENT,
@@ -171,42 +171,42 @@ namespace SandBox {
                     [this](void) {
                         auto& meta                                    = m_cameraControllerInfo.meta;
                         if (m_cameraControllerInfo.state.droneToggle == KEY_STATE_UNLOCKED)
-                            meta.lateralDelta                         = meta.movementSensitivity;
+                            meta.deltaLateral                         = meta.movementSensitivity;
                     }
                 );
                 windowObj->setKeyEventBinding (GLFW_KEY_A,
                     [this](void) {
                         auto& meta                                    = m_cameraControllerInfo.meta;
                         if (m_cameraControllerInfo.state.droneToggle == KEY_STATE_UNLOCKED)
-                            meta.lateralDelta                         = -meta.movementSensitivity;
+                            meta.deltaLateral                         = -meta.movementSensitivity;
                     }
                 );
                 windowObj->setKeyEventBinding (GLFW_KEY_W,
                     [this](void) {
                         auto& meta                                    = m_cameraControllerInfo.meta;
                         if (m_cameraControllerInfo.state.droneToggle == KEY_STATE_UNLOCKED)
-                            meta.axialDelta                           = meta.movementSensitivity;
+                            meta.deltaAxial                           = meta.movementSensitivity;
                     }
                 );
                 windowObj->setKeyEventBinding (GLFW_KEY_S,
                     [this](void) {
                         auto& meta                                    = m_cameraControllerInfo.meta;
                         if (m_cameraControllerInfo.state.droneToggle == KEY_STATE_UNLOCKED)
-                            meta.axialDelta                           = -meta.movementSensitivity;
+                            meta.deltaAxial                           = -meta.movementSensitivity;
                     }
                 );
                 windowObj->setKeyEventBinding (GLFW_KEY_MINUS,
                     [this](void) {
                         auto& meta                                    = m_cameraControllerInfo.meta;
                         if (m_cameraControllerInfo.state.droneToggle == KEY_STATE_UNLOCKED)
-                            meta.fovDelta                             = meta.fovSensitivity;
+                            meta.deltaFov                             = meta.fovSensitivity;
                     }
                 );
                 windowObj->setKeyEventBinding (GLFW_KEY_EQUAL,
                     [this](void) {
                         auto& meta                                    = m_cameraControllerInfo.meta;
                         if (m_cameraControllerInfo.state.droneToggle == KEY_STATE_UNLOCKED)
-                            meta.fovDelta                             = -meta.fovSensitivity;
+                            meta.deltaFov                             = -meta.fovSensitivity;
                     }
                 );
             }
@@ -233,12 +233,12 @@ namespace SandBox {
 
                 meta.lastCursorXPos            = 0.0f;
                 meta.lastCursorYPos            = 0.0f;
-                meta.pitchDelta                = 0.0f;
-                meta.yawDelta                  = 0.0f;
-                meta.rollDelta                 = 0.0f;
-                meta.lateralDelta              = 0.0f;
-                meta.axialDelta                = 0.0f;
-                meta.fovDelta                  = 0.0f;
+                meta.deltaPitch                = 0.0f;
+                meta.deltaYaw                  = 0.0f;
+                meta.deltaRoll                 = 0.0f;
+                meta.deltaLateral              = 0.0f;
+                meta.deltaAxial                = 0.0f;
+                meta.deltaFov                  = 0.0f;
                 meta.minFov                    = glm::radians (  5.0f);
                 meta.maxFov                    = glm::radians (120.0f);
                 meta.activeCamera              = {};
@@ -288,32 +288,32 @@ namespace SandBox {
                      * camera will be balanced out accordingly so each user will have the same experience
                     */
                     {   /* Rotation update */
-                        transformComponent->addYaw   (meta.yawDelta   * deltaTime);
-                        transformComponent->addPitch (meta.pitchDelta * deltaTime);
-                        transformComponent->addRoll  (meta.rollDelta  * deltaTime);
+                        transformComponent->addYaw   (meta.deltaYaw   * deltaTime);
+                        transformComponent->addPitch (meta.deltaPitch * deltaTime);
+                        transformComponent->addRoll  (meta.deltaRoll  * deltaTime);
 
-                        meta.pitchDelta *= meta.deltaDamp;
-                        meta.yawDelta   *= meta.deltaDamp;
-                        meta.rollDelta  *= meta.deltaDamp;
+                        meta.deltaPitch *= meta.deltaDamp;
+                        meta.deltaYaw   *= meta.deltaDamp;
+                        meta.deltaRoll  *= meta.deltaDamp;
                     }
                     {   /* Translation update */
                         glm::vec3 rightVector   = transformComponent->getRightVector();
                         glm::vec3 forwardVector = transformComponent->getForwardVector();
 
-                        position               += (rightVector   * meta.lateralDelta * deltaTime) +
-                                                  (forwardVector * meta.axialDelta   * deltaTime);
+                        position               += (rightVector   * meta.deltaLateral * deltaTime) +
+                                                  (forwardVector * meta.deltaAxial   * deltaTime);
 
-                        meta.lateralDelta      *= meta.deltaDamp;
-                        meta.axialDelta        *= meta.deltaDamp;
+                        meta.deltaLateral      *= meta.deltaDamp;
+                        meta.deltaAxial        *= meta.deltaDamp;
                     }
                     {   /* Fov update */
                         /* When the field of view becomes smaller, the scene's projected space gets smaller. This smaller
                          * space is projected over the same NDC, giving the illusion of zooming in
                         */
                         auto& fov      = cameraComponent->m_fov;
-                        fov           += meta.fovDelta * deltaTime;
+                        fov           += meta.deltaFov * deltaTime;
                         fov            = std::clamp (fov, meta.minFov, meta.maxFov);
-                        meta.fovDelta *= meta.deltaDamp;
+                        meta.deltaFov *= meta.deltaDamp;
                     }
 
                     meta.activeCamera.position         = position;
