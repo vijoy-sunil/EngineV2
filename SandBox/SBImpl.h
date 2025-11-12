@@ -9,8 +9,6 @@
 #include "System/Batching/SYStdMeshInstanceBatching.h"
 #include "System/Batching/SYWireMeshInstanceBatching.h"
 #include "System/Batching/SYLightInstanceBatching.h"
-#include "System/Controller/SYLightWireMeshScaling.h"
-#include "System/Controller/SYCameraWireMeshScaling.h"
 #include "System/Controller/SYCameraController.h"
 #include "System/Gui/SYSceneView.h"
 #include "System/Gui/SYEntityCollectionView.h"
@@ -148,8 +146,6 @@ namespace SandBox {
                 auto stdMeshInstanceBatchingObj  = resource.sceneObj->getSystem    <SYStdMeshInstanceBatching>();
                 auto wireMeshInstanceBatchingObj = resource.sceneObj->getSystem    <SYWireMeshInstanceBatching>();
                 auto lightInstanceBatchingObj    = resource.sceneObj->getSystem    <SYLightInstanceBatching>();
-                auto lightWireMeshScalingObj     = resource.sceneObj->getSystem    <SYLightWireMeshScaling>();
-                auto cameraWireMeshScalingObj    = resource.sceneObj->getSystem    <SYCameraWireMeshScaling>();
                 auto cameraControllerObj         = resource.sceneObj->getSystem    <SYCameraController>();
                 auto sceneViewObj                = resource.sceneObj->getSystem    <SYSceneView>();
                 auto entityCollectionViewObj     = resource.sceneObj->getSystem    <SYEntityCollectionView>();
@@ -242,11 +238,7 @@ namespace SandBox {
                         resource.collectionObj->updateCollectionType <Renderer::VKWindow>();
 
                         /* Controller updates */
-                        lightWireMeshScalingObj->update();
-                        cameraWireMeshScalingObj->update (
-                            meta.geometryImageExtent.width / static_cast <float> (meta.geometryImageExtent.height)
-                        );
-                        cameraControllerObj->update      (
+                        cameraControllerObj->update (
                             meta.activeCameraEntity,
                             meta.geometryImageExtent.width / static_cast <float> (meta.geometryImageExtent.height)
                         );

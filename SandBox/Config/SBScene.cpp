@@ -6,8 +6,6 @@
 #include "../System/Batching/SYStdMeshInstanceBatching.h"
 #include "../System/Batching/SYWireMeshInstanceBatching.h"
 #include "../System/Batching/SYLightInstanceBatching.h"
-#include "../System/Controller/SYLightWireMeshScaling.h"
-#include "../System/Controller/SYCameraWireMeshScaling.h"
 #include "../System/Controller/SYCameraController.h"
 #include "../System/Gui/SYSceneView.h"
 #include "../System/Gui/SYEntityCollectionView.h"
@@ -61,8 +59,6 @@ namespace SandBox {
             auto stdMeshInstanceBatchingObj  = sceneObj->registerSystem <SYStdMeshInstanceBatching>();
             auto wireMeshInstanceBatchingObj = sceneObj->registerSystem <SYWireMeshInstanceBatching>();
             auto lightInstanceBatchingObj    = sceneObj->registerSystem <SYLightInstanceBatching>();
-            auto lightWireMeshScalingObj     = sceneObj->registerSystem <SYLightWireMeshScaling>();
-            auto cameraWireMeshScalingObj    = sceneObj->registerSystem <SYCameraWireMeshScaling>();
             auto cameraControllerObj         = sceneObj->registerSystem <SYCameraController>();
             auto sceneViewObj                = sceneObj->registerSystem <SYSceneView>();
             auto entityCollectionViewObj     = sceneObj->registerSystem <SYEntityCollectionView>();
@@ -114,12 +110,6 @@ namespace SandBox {
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
              *  | Light instance        |   |   |[o]|   |[o]|   |   |   |   |   |   |   |
              *  | batching              |   |   |   |   |   |   |   |   |   |   |   |   |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | Light wire mesh       |   |   |[o]|   |[o]|   |   |   |   |   |   |   |
-             *  | scaling               |   |   |   |   |   |   |   |   |   |   |   |   |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | Camera wire mesh      |   |   |   |[o]|[o]|   |   |   |   |   |   |   |
-             *  | scaling               |   |   |   |   |   |   |   |   |   |   |   |   |
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
              *  | Camera                |   |   |   |[o]|[o]|   |   |   |   |   |   |   |
              *  | controller            |   |   |   |   |   |   |   |   |   |   |   |   |
@@ -209,24 +199,6 @@ namespace SandBox {
                 systemSignature.set (sceneObj->getComponentType <TransformComponent>());
 
                 sceneObj->setSystemSignature <SYLightInstanceBatching> (systemSignature);
-            }
-            {   /* Light wire mesh scaling system */
-                lightWireMeshScalingObj->initLightWireMeshScalingInfo (sceneObj);
-
-                Scene::Signature systemSignature;
-                systemSignature.set (sceneObj->getComponentType <LightComponent>());
-                systemSignature.set (sceneObj->getComponentType <TransformComponent>());
-
-                sceneObj->setSystemSignature <SYLightWireMeshScaling> (systemSignature);
-            }
-            {   /* Camera wire mesh scaling system */
-                cameraWireMeshScalingObj->initCameraWireMeshScalingInfo (sceneObj);
-
-                Scene::Signature systemSignature;
-                systemSignature.set (sceneObj->getComponentType <CameraComponent>());
-                systemSignature.set (sceneObj->getComponentType <TransformComponent>());
-
-                sceneObj->setSystemSignature <SYCameraWireMeshScaling> (systemSignature);
             }
             {   /* Camera controller system */
                 /* Init method called post-renderer-config */
