@@ -133,6 +133,24 @@ namespace SandBox {
                 auto& resource                   = m_sandBoxInfo.resource;
                 auto& shadow                     = g_systemConfig.shadow;
 
+                auto stdMeshInstanceBatchingObj  = resource.sceneObj->getSystem <SYStdMeshInstanceBatching>();
+                auto wireMeshInstanceBatchingObj = resource.sceneObj->getSystem <SYWireMeshInstanceBatching>();
+                auto lightInstanceBatchingObj    = resource.sceneObj->getSystem <SYLightInstanceBatching>();
+                auto cameraControllerObj         = resource.sceneObj->getSystem <SYCameraController>();
+                auto sceneViewObj                = resource.sceneObj->getSystem <SYSceneView>();
+                auto entityCollectionViewObj     = resource.sceneObj->getSystem <SYEntityCollectionView>();
+                auto componentEditorViewObj      = resource.sceneObj->getSystem <SYComponentEditorView>();
+                auto configViewObj               = resource.sceneObj->getSystem <SYConfigView>();
+                auto shadowRenderingObj          = resource.sceneObj->getSystem <SYShadowRendering>();
+                auto shadowCubeRenderingObj      = resource.sceneObj->getSystem <SYShadowCubeRendering>();
+                auto gDefaultRenderingObj        = resource.sceneObj->getSystem <SYGDefaultRendering>();
+                auto lightRenderingObj           = resource.sceneObj->getSystem <SYLightRendering>();
+                auto wireRenderingObj            = resource.sceneObj->getSystem <SYWireRendering>();
+                auto skyBoxRenderingObj          = resource.sceneObj->getSystem <SYSkyBoxRendering>();
+                auto fDefaultRenderingObj        = resource.sceneObj->getSystem <SYFDefaultRendering>();
+                auto debugRenderingObj           = resource.sceneObj->getSystem <SYDebugRendering>();
+                auto guiRenderingObj             = resource.sceneObj->getSystem <SYGuiRendering>();
+
                 auto windowObj                   = resource.collectionObj->getCollectionTypeInstance
                                                    <Renderer::VKWindow>    ("CORE");
                 auto logDeviceObj                = resource.collectionObj->getCollectionTypeInstance
@@ -142,25 +160,6 @@ namespace SandBox {
                 auto guiObj                      = resource.collectionObj->getCollectionTypeInstance
                                                    <Renderer::VKGui>       ("DRAW_OPS");
 
-                auto skyBoxTransformComponent    = resource.sceneObj->getComponent <TransformComponent> (meta.skyBoxEntity);
-                auto stdMeshInstanceBatchingObj  = resource.sceneObj->getSystem    <SYStdMeshInstanceBatching>();
-                auto wireMeshInstanceBatchingObj = resource.sceneObj->getSystem    <SYWireMeshInstanceBatching>();
-                auto lightInstanceBatchingObj    = resource.sceneObj->getSystem    <SYLightInstanceBatching>();
-                auto cameraControllerObj         = resource.sceneObj->getSystem    <SYCameraController>();
-                auto sceneViewObj                = resource.sceneObj->getSystem    <SYSceneView>();
-                auto entityCollectionViewObj     = resource.sceneObj->getSystem    <SYEntityCollectionView>();
-                auto componentEditorViewObj      = resource.sceneObj->getSystem    <SYComponentEditorView>();
-                auto configViewObj               = resource.sceneObj->getSystem    <SYConfigView>();
-                auto shadowRenderingObj          = resource.sceneObj->getSystem    <SYShadowRendering>();
-                auto shadowCubeRenderingObj      = resource.sceneObj->getSystem    <SYShadowCubeRendering>();
-                auto gDefaultRenderingObj        = resource.sceneObj->getSystem    <SYGDefaultRendering>();
-                auto lightRenderingObj           = resource.sceneObj->getSystem    <SYLightRendering>();
-                auto wireRenderingObj            = resource.sceneObj->getSystem    <SYWireRendering>();
-                auto skyBoxRenderingObj          = resource.sceneObj->getSystem    <SYSkyBoxRendering>();
-                auto fDefaultRenderingObj        = resource.sceneObj->getSystem    <SYFDefaultRendering>();
-                auto debugRenderingObj           = resource.sceneObj->getSystem    <SYDebugRendering>();
-                auto guiRenderingObj             = resource.sceneObj->getSystem    <SYGuiRendering>();
-
                 auto activeLights                = lightInstanceBatchingObj->getBatchedActiveLights();
                 auto lightTypeOffsets            = lightInstanceBatchingObj->getLightTypeOffsets();
                 uint32_t otherLightsCount        = lightTypeOffsets->pointLightsOffset;
@@ -169,6 +168,7 @@ namespace SandBox {
                 /* Un-batched buffer data */
                 MeshInstanceUBO skyBoxMeshInstance;
                 ShadowConfigUBO shadowConfig;
+                ActiveCameraPC  activeCamera;
 
                 /* Some systems need to be initialized post-renderer-config */
                 cameraControllerObj->initCameraControllerInfo         (
@@ -233,28 +233,42 @@ namespace SandBox {
                     glfwPollEvents();
                     resource.timeMgrObj->beginProfile ("FRAME_RENDER");
 
-                    {   /* Data update */
-                        /* Handle window events */
+                    /* Data update */
+                    {   /* Window events */
                         resource.collectionObj->updateCollectionType <Renderer::VKWindow>();
-
-                        /* Controller updates */
-                        cameraControllerObj->update (
-                            meta.activeCameraEntity,
-                            meta.geometryImageExtent.width / static_cast <float> (meta.geometryImageExtent.height)
-                        );
-
-                        /* Batched updates */
+                    }
+                    {   /* Controller updates */
+                        cameraControllerObj->update (meta.activeCameraEntity);
+                    }
+                    {   /* Batched updates */
                         stdMeshInstanceBatchingObj->update();
                         wireMeshInstanceBatchingObj->update();
                         lightInstanceBatchingObj->update (
                             meta.shadowImageExtent.width / static_cast <float> (meta.shadowImageExtent.height)
                         );
+                    }
+                    {   /* Un-batched updates */
+                        auto cameraComponent           = resource.sceneObj->getComponent
+                                                         <CameraComponent>    (meta.activeCameraEntity);
+                        auto skyBoxTransformComponent  = resource.sceneObj->getComponent
+                                                         <TransformComponent> (meta.skyBoxEntity);
+                        auto cameraTransformComponent  = resource.sceneObj->getComponent
+                                                         <TransformComponent> (meta.activeCameraEntity);
 
-                        /* Un-batched updates */
+                        /* Sky box */
                         skyBoxMeshInstance.modelMatrix = skyBoxTransformComponent->createModelMatrix();
+                        /* Shadow config */
                         shadowConfig.minShadowFactor   = shadow.minShadowFactor;
                         shadowConfig.minDepthBias      = shadow.minDepthBias;
                         shadowConfig.maxDepthBias      = shadow.maxDepthBias;
+                        /* Active camera */
+                        activeCamera.position          = cameraTransformComponent->m_position;
+                        activeCamera.viewMatrix        = glm::inverse (
+                            cameraTransformComponent->createModelMatrix (false)
+                        );
+                        activeCamera.projectionMatrix  = cameraComponent->createProjectionMatrix (
+                            meta.geometryImageExtent.width / static_cast <float> (meta.geometryImageExtent.height)
+                        );
                     }
                     /* Frame update */
                     if (rendererObj->beginFrame()) {
@@ -287,7 +301,7 @@ namespace SandBox {
                             gDefaultRenderingObj->update (
                                 meta.geometryImageExtent,
                                 stdMeshInstanceBatchingObj->getBatchedMeshInstances (TAG_TYPE_STD_NO_ALPHA).data(),
-                                cameraControllerObj->getActiveCamera()
+                                &activeCamera
                             );
                         }
                         {   /* F pass */
@@ -296,19 +310,19 @@ namespace SandBox {
                                 lightInstanceBatchingObj->getBatchedLightInstances().data(),
                                 &shadowConfig,
                                 lightTypeOffsets,
-                                cameraControllerObj->getActiveCamera()
+                                &activeCamera
                             );
                             wireRenderingObj->update     (
                                 wireMeshInstanceBatchingObj->getBatchedMeshInstances().data(),
-                                cameraControllerObj->getActiveCamera()
+                                &activeCamera
                             );
                             skyBoxRenderingObj->update   (
                                 &skyBoxMeshInstance,
-                                cameraControllerObj->getActiveCamera()
+                                &activeCamera
                             );
                             fDefaultRenderingObj->update (
                                 stdMeshInstanceBatchingObj->getBatchedMeshInstances (TAG_TYPE_STD_ALPHA).data(),
-                                cameraControllerObj->getActiveCamera()
+                                &activeCamera
                             );
                             debugRenderingObj->update();
                         }

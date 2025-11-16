@@ -270,7 +270,6 @@
     |<----------------------:SYControllerHelper
     |<----------------------:SYConfig
     |<----------------------:SBComponentType
-    |<----------------------:SBRendererType
     |SYCameraController
 
     |<----------------------:Common

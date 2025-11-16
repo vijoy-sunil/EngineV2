@@ -11,7 +11,6 @@
 #include "SYControllerHelper.h"
 #include "../SYConfig.h"
 #include "../../SBComponentType.h"
-#include "../../SBRendererType.h"
 
 namespace SandBox {
     class SYCameraController: public Scene::SNSystemBase {
@@ -36,8 +35,6 @@ namespace SandBox {
                     float movementSensitivity;
                     float fovSensitivity;
                     float deltaDamp;
-
-                    ActiveCameraPC activeCamera;
                 } meta;
 
                 struct State {
@@ -241,7 +238,6 @@ namespace SandBox {
                 meta.deltaFov                  = 0.0f;
                 meta.minFov                    = glm::radians (  5.0f);
                 meta.maxFov                    = glm::radians (120.0f);
-                meta.activeCamera              = {};
 
                 state.droneToggle              = KEY_STATE_LOCKED;
                 state.fineToggle               = KEY_STATE_LOCKED;
@@ -264,11 +260,7 @@ namespace SandBox {
                 setCameraControllerBindings();
             }
 
-            ActiveCameraPC* getActiveCamera (void) {
-                return &m_cameraControllerInfo.meta.activeCamera;
-            }
-
-            void update (const Scene::Entity activeCameraEntity, const float aspectRatio) {
+            void update (const Scene::Entity activeCameraEntity) {
                 auto& meta     = m_cameraControllerInfo.meta;
                 auto& resource = m_cameraControllerInfo.resource;
 
@@ -279,7 +271,6 @@ namespace SandBox {
                     auto cameraComponent    = resource.sceneObj->getComponent <CameraComponent>    (entity);
                     auto transformComponent = resource.sceneObj->getComponent <TransformComponent> (entity);
                     float deltaTime         = resource.timeMgrObj->getDeltaTime ("FRAME_RENDER");
-                    auto& position          = transformComponent->m_position;
                     /* Graphics applications and games usually keep track of a delta time variable that stores the time
                      * it took to render the last frame. We multiply the movement speed with this delta time value. The
                      * result is that when we have a large delta time in a frame, meaning that the last frame took longer
@@ -297,14 +288,14 @@ namespace SandBox {
                         meta.deltaRoll  *= meta.deltaDamp;
                     }
                     {   /* Translation update */
-                        glm::vec3 rightVector   = transformComponent->getRightVector();
-                        glm::vec3 forwardVector = transformComponent->getForwardVector();
+                        glm::vec3 rightVector           = transformComponent->getRightVector();
+                        glm::vec3 forwardVector         = transformComponent->getForwardVector();
 
-                        position               += (rightVector   * meta.deltaLateral * deltaTime) +
-                                                  (forwardVector * meta.deltaAxial   * deltaTime);
+                        transformComponent->m_position += (rightVector   * meta.deltaLateral * deltaTime) +
+                                                          (forwardVector * meta.deltaAxial   * deltaTime);
 
-                        meta.deltaLateral      *= meta.deltaDamp;
-                        meta.deltaAxial        *= meta.deltaDamp;
+                        meta.deltaLateral              *= meta.deltaDamp;
+                        meta.deltaAxial                *= meta.deltaDamp;
                     }
                     {   /* Fov update */
                         /* When the field of view becomes smaller, the scene's projected space gets smaller. This smaller
@@ -315,10 +306,6 @@ namespace SandBox {
                         fov            = std::clamp (fov, meta.minFov, meta.maxFov);
                         meta.deltaFov *= meta.deltaDamp;
                     }
-
-                    meta.activeCamera.position         = position;
-                    meta.activeCamera.viewMatrix       = glm::inverse (transformComponent->createModelMatrix (false));
-                    meta.activeCamera.projectionMatrix = cameraComponent->createProjectionMatrix (aspectRatio);
                 }
             }
 
