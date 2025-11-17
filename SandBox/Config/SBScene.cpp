@@ -111,20 +111,20 @@ namespace SandBox {
              *  | Light instance        |   |   |[o]|   |[o]|   |   |   |   |   |   |   |
              *  | batching              |   |   |   |   |   |   |   |   |   |   |   |   |
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | Camera                |   |   |   |[o]|[o]|   |   |   |   |   |   |   |
-             *  | controller            |   |   |   |   |   |   |   |   |   |   |   |   |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | Camera                |                                               |
+             *  | controller (*)        |                                               |
+             *  +-----------------------+-----------------------------------------------+
              *  | Scene                 |                                               |
-             *  | view                  |                       ~                       |
+             *  | view                  |                                               |
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
              *  | Entity collection     |[o]|   |   |   |   |   |   |   |   |   |   |   |
              *  | view                  |   |   |   |   |   |   |   |   |   |   |   |   |
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
              *  | Component editor      |                                               |
-             *  | view                  |                       ~                       |
+             *  | view (*)              |                                               |
              *  +-----------------------+-----------------------------------------------+
              *  | Config                |                                               |
-             *  | view                  |                       ~                       |
+             *  | view                  |                                               |
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
              *  | Shadow                |   |   |   |   |   |   |   |[o]|[o]|   |   |   |
              *  | rendering             |   |   |   |   |   |   |   |   |   |   |   |   |
@@ -136,7 +136,7 @@ namespace SandBox {
              *  | rendering             |   |   |   |   |   |   |   |   |   |   |   |   |
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
              *  | Light                 |                                               |
-             *  | rendering             |                       ~                       |
+             *  | rendering             |                                               |
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
              *  | Wire                  |   |   |   |   |   |   |   |[o]|   |[o]|   |   |
              *  | rendering             |   |   |   |   |   |   |   |   |   |   |   |   |
@@ -148,11 +148,12 @@ namespace SandBox {
              *  | rendering             |   |   |   |   |   |   |   |   |   |   |   |   |
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
              *  | Debug                 |                                               |
-             *  | rendering             |                       ~                       |
+             *  | rendering             |                                               |
              *  +-----------------------+-----------------------------------------------+
              *  | Gui                   |                                               |
-             *  | rendering             |                       ~                       |
+             *  | rendering             |                                               |
              *  +-----------------------+-----------------------------------------------+
+             *  (*) - System may not rely on its signature to access entities/components
             */
             {   /* Mesh loading system */
                 meshLoadingObj->initMeshLoadingInfo (sceneObj, resource.stdTexturePoolObj);
@@ -201,14 +202,7 @@ namespace SandBox {
                 sceneObj->setSystemSignature <SYLightInstanceBatching> (systemSignature);
             }
             {   /* Camera controller system */
-                /* Init method called post-renderer-config */
                 static_cast <void> (cameraControllerObj);
-
-                Scene::Signature systemSignature;
-                systemSignature.set (sceneObj->getComponentType <CameraComponent>());
-                systemSignature.set (sceneObj->getComponentType <TransformComponent>());
-
-                sceneObj->setSystemSignature <SYCameraController> (systemSignature);
             }
             {   /* Scene view system */
                 static_cast <void> (sceneViewObj);

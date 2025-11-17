@@ -261,51 +261,46 @@ namespace SandBox {
             }
 
             void update (const Scene::Entity activeCameraEntity) {
-                auto& meta     = m_cameraControllerInfo.meta;
-                auto& resource = m_cameraControllerInfo.resource;
+                auto& meta              = m_cameraControllerInfo.meta;
+                auto& resource          = m_cameraControllerInfo.resource;
+                auto cameraComponent    = resource.sceneObj->getComponent <CameraComponent>    (activeCameraEntity);
+                auto transformComponent = resource.sceneObj->getComponent <TransformComponent> (activeCameraEntity);
+                /* Graphics applications and games usually keep track of a delta time variable that stores the time it took
+                 * to render the last frame. We multiply the movement speed with this delta time value. The result is that
+                 * when we have a large delta time in a frame, meaning that the last frame took longer than average, the
+                 * velocity for that frame will also be a bit higher to balance it all out. When using this approach it
+                 * does not matter if you have a very fast or slow pc, the velocity of the camera will be balanced out
+                 * accordingly so each user will have the same experience
+                */
+                float deltaTime         = resource.timeMgrObj->getDeltaTime ("FRAME_RENDER");
 
-                for (auto const& entity: m_entities) {
-                    if (entity != activeCameraEntity)
-                        continue;
+                {   /* Rotation update */
+                    transformComponent->addYaw   (meta.deltaYaw   * deltaTime);
+                    transformComponent->addPitch (meta.deltaPitch * deltaTime);
+                    transformComponent->addRoll  (meta.deltaRoll  * deltaTime);
 
-                    auto cameraComponent    = resource.sceneObj->getComponent <CameraComponent>    (entity);
-                    auto transformComponent = resource.sceneObj->getComponent <TransformComponent> (entity);
-                    float deltaTime         = resource.timeMgrObj->getDeltaTime ("FRAME_RENDER");
-                    /* Graphics applications and games usually keep track of a delta time variable that stores the time
-                     * it took to render the last frame. We multiply the movement speed with this delta time value. The
-                     * result is that when we have a large delta time in a frame, meaning that the last frame took longer
-                     * than average, the velocity for that frame will also be a bit higher to balance it all out. When
-                     * using this approach it does not matter if you have a very fast or slow pc, the velocity of the
-                     * camera will be balanced out accordingly so each user will have the same experience
+                    meta.deltaPitch *= meta.deltaDamp;
+                    meta.deltaYaw   *= meta.deltaDamp;
+                    meta.deltaRoll  *= meta.deltaDamp;
+                }
+                {   /* Translation update */
+                    glm::vec3 rightVector           = transformComponent->getRightVector();
+                    glm::vec3 forwardVector         = transformComponent->getForwardVector();
+
+                    transformComponent->m_position += (rightVector   * meta.deltaLateral * deltaTime) +
+                                                      (forwardVector * meta.deltaAxial   * deltaTime);
+
+                    meta.deltaLateral              *= meta.deltaDamp;
+                    meta.deltaAxial                *= meta.deltaDamp;
+                }
+                {   /* Fov update */
+                    /* When the field of view becomes smaller, the scene's projected space gets smaller. This smaller space
+                     * is projected over the same NDC, giving the illusion of zooming in
                     */
-                    {   /* Rotation update */
-                        transformComponent->addYaw   (meta.deltaYaw   * deltaTime);
-                        transformComponent->addPitch (meta.deltaPitch * deltaTime);
-                        transformComponent->addRoll  (meta.deltaRoll  * deltaTime);
-
-                        meta.deltaPitch *= meta.deltaDamp;
-                        meta.deltaYaw   *= meta.deltaDamp;
-                        meta.deltaRoll  *= meta.deltaDamp;
-                    }
-                    {   /* Translation update */
-                        glm::vec3 rightVector           = transformComponent->getRightVector();
-                        glm::vec3 forwardVector         = transformComponent->getForwardVector();
-
-                        transformComponent->m_position += (rightVector   * meta.deltaLateral * deltaTime) +
-                                                          (forwardVector * meta.deltaAxial   * deltaTime);
-
-                        meta.deltaLateral              *= meta.deltaDamp;
-                        meta.deltaAxial                *= meta.deltaDamp;
-                    }
-                    {   /* Fov update */
-                        /* When the field of view becomes smaller, the scene's projected space gets smaller. This smaller
-                         * space is projected over the same NDC, giving the illusion of zooming in
-                        */
-                        auto& fov      = cameraComponent->m_fov;
-                        fov           += meta.deltaFov * deltaTime;
-                        fov            = std::clamp (fov, meta.minFov, meta.maxFov);
-                        meta.deltaFov *= meta.deltaDamp;
-                    }
+                    auto& fov      = cameraComponent->m_fov;
+                    fov           += meta.deltaFov * deltaTime;
+                    fov            = std::clamp (fov, meta.minFov, meta.maxFov);
+                    meta.deltaFov *= meta.deltaDamp;
                 }
             }
 
