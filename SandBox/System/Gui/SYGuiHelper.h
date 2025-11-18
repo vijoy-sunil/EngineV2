@@ -16,11 +16,12 @@ namespace SandBox {
         { 4, {"Transform",         ICON_FA_ANCHOR           }},
         { 5, {"TextureIdxOffsets", ICON_FA_RIGHT_LEFT       }},
         { 6, {"Color",             ICON_FA_PAINT_ROLLER     }},
-        { 7, {"Render",            ICON_FA_FIRE_FLAME_CURVED}},
-        { 8, {"StdNoAlphaTag",     ICON_FA_TAGS             }},
-        { 9, {"WireTag",           ICON_FA_TAGS             }},
-        {10, {"SkyBoxTag",         ICON_FA_TAGS             }},
-        {11, {"StdAlphaTag",       ICON_FA_TAGS             }}
+        { 7, {"Modifiers",         ICON_FA_PERSON_RUNNING   }},
+        { 8, {"Render",            ICON_FA_FIRE_FLAME_CURVED}},
+        { 9, {"StdNoAlphaTag",     ICON_FA_TAGS             }},
+        {10, {"WireTag",           ICON_FA_TAGS             }},
+        {11, {"SkyBoxTag",         ICON_FA_TAGS             }},
+        {12, {"StdAlphaTag",       ICON_FA_TAGS             }}
     };
 
     void createHelpMarker (const char* text,

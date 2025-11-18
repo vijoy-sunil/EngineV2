@@ -10,6 +10,7 @@
 #include "System/Batching/SYWireMeshInstanceBatching.h"
 #include "System/Batching/SYLightInstanceBatching.h"
 #include "System/Controller/SYCameraController.h"
+#include "System/Controller/SYDataModifier.h"
 #include "System/Gui/SYSceneView.h"
 #include "System/Gui/SYEntityCollectionView.h"
 #include "System/Gui/SYComponentEditorView.h"
@@ -137,6 +138,7 @@ namespace SandBox {
                 auto wireMeshInstanceBatchingObj = resource.sceneObj->getSystem <SYWireMeshInstanceBatching>();
                 auto lightInstanceBatchingObj    = resource.sceneObj->getSystem <SYLightInstanceBatching>();
                 auto cameraControllerObj         = resource.sceneObj->getSystem <SYCameraController>();
+                auto dataModifierObj             = resource.sceneObj->getSystem <SYDataModifier>();
                 auto sceneViewObj                = resource.sceneObj->getSystem <SYSceneView>();
                 auto entityCollectionViewObj     = resource.sceneObj->getSystem <SYEntityCollectionView>();
                 auto componentEditorViewObj      = resource.sceneObj->getSystem <SYComponentEditorView>();
@@ -239,6 +241,10 @@ namespace SandBox {
                     }
                     {   /* Controller updates */
                         cameraControllerObj->update (meta.activeCameraEntity);
+                        dataModifierObj->update     (
+                            meta.activeCameraEntity,
+                            meta.geometryImageExtent.width / static_cast <float> (meta.geometryImageExtent.height)
+                        );
                     }
                     {   /* Batched updates */
                         stdMeshInstanceBatchingObj->update();

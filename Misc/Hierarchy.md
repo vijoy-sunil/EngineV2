@@ -503,6 +503,7 @@
     |<----------------------:SYWireMeshInstanceBatching
     |<----------------------:SYLightInstanceBatching
     |<----------------------:SYCameraController
+    |<----------------------:SYDataModifier
     |<----------------------:SYSceneView
     |<----------------------:SYEntityCollectionView
     |<----------------------:SYComponentEditorView

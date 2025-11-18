@@ -28,6 +28,15 @@ namespace SandBox {
         PROJECTION_TYPE_ORTHOGRAPHIC
     } e_projectionType;
 
+    typedef enum {
+        MODIFIER_TYPE_NONE,
+        MODIFIER_TYPE_COPY,
+        MODIFIER_TYPE_LINEAR,
+        MODIFIER_TYPE_BILL_BOARD,
+        MODIFIER_TYPE_LIGHT_FRUSTUM,
+        MODIFIER_TYPE_CAMERA_FRUSTUM
+    } e_modifierType;
+
     const char* getTagTypeString (const e_tagType tagType) {
         switch (tagType) {
             case TAG_TYPE_STD_NO_ALPHA:                             return "TAG_TYPE_STD_NO_ALPHA";
@@ -87,16 +96,38 @@ namespace SandBox {
         else                                                        return PROJECTION_TYPE_PERSPECTIVE;
     }
 
+    const char* getModifierTypeString (const e_modifierType modifierType) {
+        switch (modifierType) {
+            case MODIFIER_TYPE_NONE:                                return "MODIFIER_TYPE_NONE";
+            case MODIFIER_TYPE_COPY:                                return "MODIFIER_TYPE_COPY";
+            case MODIFIER_TYPE_LINEAR:                              return "MODIFIER_TYPE_LINEAR";
+            case MODIFIER_TYPE_BILL_BOARD:                          return "MODIFIER_TYPE_BILL_BOARD";
+            case MODIFIER_TYPE_LIGHT_FRUSTUM:                       return "MODIFIER_TYPE_LIGHT_FRUSTUM";
+            case MODIFIER_TYPE_CAMERA_FRUSTUM:                      return "MODIFIER_TYPE_CAMERA_FRUSTUM";
+            default:                                                return "UNDEFINED";
+        }
+    }
+
+    e_modifierType getModifierTypeEnum (const std::string modifierType) {
+        if      (modifierType == "MODIFIER_TYPE_NONE")              return MODIFIER_TYPE_NONE;
+        else if (modifierType == "MODIFIER_TYPE_COPY")              return MODIFIER_TYPE_COPY;
+        else if (modifierType == "MODIFIER_TYPE_LINEAR")            return MODIFIER_TYPE_LINEAR;
+        else if (modifierType == "MODIFIER_TYPE_BILL_BOARD")        return MODIFIER_TYPE_BILL_BOARD;
+        else if (modifierType == "MODIFIER_TYPE_LIGHT_FRUSTUM")     return MODIFIER_TYPE_LIGHT_FRUSTUM;
+        else if (modifierType == "MODIFIER_TYPE_CAMERA_FRUSTUM")    return MODIFIER_TYPE_CAMERA_FRUSTUM;
+        else                                                        return MODIFIER_TYPE_NONE;
+    }
+
     /* Components */
     struct MetaComponent {
         public:
-            std::string m_id     = "UNDEFINED";
-            e_tagType m_tagType  = TAG_TYPE_STD_NO_ALPHA;
+            std::string m_id    = "UNDEFINED";
+            e_tagType m_tagType = TAG_TYPE_STD_NO_ALPHA;
 
             MetaComponent (void) = default;
             MetaComponent (const std::string id, const e_tagType tagType) {
-                m_id             = id;
-                m_tagType        = tagType;
+                m_id      = id;
+                m_tagType = tagType;
             }
     };
 
@@ -425,6 +456,23 @@ namespace SandBox {
                 updateLocalAxes();
             }
 
+            void lookAt (const glm::vec3 position) {
+                /* Note that, normalization will fail if distance to target position is zero */
+                glm::vec3 forwardVector = glm::normalize (position);
+                glm::vec3 upVector      = m_yAxis;
+                /* Pick another up vector if forward and up vector are nearly parallel */
+                if (std::abs (glm::dot (forwardVector, upVector)) > 0.999f)
+                    upVector            = m_zAxis;
+
+                /* Build orthonormal basis */
+                glm::vec3 rightVector   = glm::normalize (glm::cross (upVector, forwardVector));
+                upVector                = glm::normalize (glm::cross (forwardVector, rightVector));
+
+                glm::quat orientation   = glm::quat_cast (glm::mat3  (rightVector, upVector, forwardVector));
+                m_orientation           = glm::normalize (orientation);
+                updateLocalAxes();
+            }
+
             glm::mat4 createModelMatrix (const bool unitScaleDisabled = true) {
                 return glm::translate   (glm::mat4 (1.0f), m_position) *
                        glm::mat4_cast   (m_orientation)                *
@@ -463,6 +511,54 @@ namespace SandBox {
             ColorComponent (void) = default;
             ColorComponent (const glm::vec4 color) {
                 m_color = color;
+            }
+    };
+
+    struct ModifiersComponent {
+        public:
+            struct ModifierInfo {
+                private:
+                    glm::vec3 m_previousY         = glm::vec3 (0.0f);
+
+                public:
+                    std::string m_srcId           = "UNDEFINED";
+                    e_modifierType m_modifierType = MODIFIER_TYPE_NONE;
+                    /* Offset parameters */
+                    glm::vec3 m_amplitude         = glm::vec3 (0.0f);
+                    glm::vec3 m_frequency         = glm::vec3 (0.0f);
+                    glm::vec3 m_phaseShift        = glm::vec3 (0.0f);
+                    glm::vec3 m_verticalShift     = glm::vec3 (0.0f);
+
+                    /* Periodic offset formula
+                     *                  y = A * sin (B * (t - C)) + D
+                     * A: Amplitude
+                     * B: Angular frequency (2.0 * pi / period)
+                     * C: Phase shift, can be used to offset the starting point of the oscillation (useful in coordinating
+                     *    multiple moving objects)
+                     * D: Vertical shift
+                    */
+                    glm::vec3 getDeltaY (const float elapsedTime) {
+                        glm::vec3 currentY = m_amplitude * glm::sin (m_frequency * (elapsedTime - m_phaseShift)) +
+                                             m_verticalShift;
+                        glm::vec3 deltaY   = currentY - m_previousY;
+                        m_previousY        = currentY;
+                        return deltaY;
+                    }
+            };
+
+            /* Transform modifier infos */
+            ModifierInfo m_positionModifierInfo    = {};
+            ModifierInfo m_orientationModifierInfo = {};
+            ModifierInfo m_scaleModifierInfo       = {};
+
+            ModifiersComponent (void) = default;
+            ModifiersComponent (const ModifierInfo positionModifierInfo,
+                                const ModifierInfo orientationModifierInfo,
+                                const ModifierInfo scaleModifierInfo) {
+
+                m_positionModifierInfo    = positionModifierInfo;
+                m_orientationModifierInfo = orientationModifierInfo;
+                m_scaleModifierInfo       = scaleModifierInfo;
             }
     };
 
