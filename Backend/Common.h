@@ -6,6 +6,7 @@
 /* Icons */
 #include <IconFontCppHeaders/IconsFontAwesome6.h>
 /* Imgui */
+#define IMGUI_DEFINE_MATH_OPERATORS
 #include <imgui.h>
 #include <cpp/imgui_stdlib.h>
 #include <imgui_impl_glfw.h>

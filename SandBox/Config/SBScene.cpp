@@ -1,12 +1,14 @@
 #include <json/single_include/nlohmann/json.hpp>
 #include "../../Backend/Common.h"
 #include "../../Backend/Scene/SNImpl.h"
+#include "../System/Other/SYEntityIdentifier.h"
 #include "../System/Loading/SYMeshLoading.h"
 #include "../System/Batching/SYMeshBatching.h"
 #include "../System/Batching/SYStdMeshInstanceBatching.h"
 #include "../System/Batching/SYWireMeshInstanceBatching.h"
 #include "../System/Batching/SYLightInstanceBatching.h"
 #include "../System/Controller/SYCameraController.h"
+#include "../System/Controller/SYDataModifier.h"
 #include "../System/Gui/SYSceneView.h"
 #include "../System/Gui/SYEntityCollectionView.h"
 #include "../System/Gui/SYComponentEditorView.h"
@@ -47,6 +49,7 @@ namespace SandBox {
             sceneObj->registerComponent <TransformComponent>();
             sceneObj->registerComponent <TextureIdxOffsetsComponent>();
             sceneObj->registerComponent <ColorComponent>();
+            sceneObj->registerComponent <ModifiersComponent>();
             sceneObj->registerComponent <RenderComponent>();
             sceneObj->registerComponent <StdNoAlphaTagComponent>();
             sceneObj->registerComponent <WireTagComponent>();
@@ -54,12 +57,14 @@ namespace SandBox {
             sceneObj->registerComponent <StdAlphaTagComponent>();
         }
         {   /* Register systems */
+            auto entityIdentifierObj         = sceneObj->registerSystem <SYEntityIdentifier>();
             auto meshLoadingObj              = sceneObj->registerSystem <SYMeshLoading>();
             auto meshBatchingObj             = sceneObj->registerSystem <SYMeshBatching>();
             auto stdMeshInstanceBatchingObj  = sceneObj->registerSystem <SYStdMeshInstanceBatching>();
             auto wireMeshInstanceBatchingObj = sceneObj->registerSystem <SYWireMeshInstanceBatching>();
             auto lightInstanceBatchingObj    = sceneObj->registerSystem <SYLightInstanceBatching>();
             auto cameraControllerObj         = sceneObj->registerSystem <SYCameraController>();
+            auto dataModifierObj             = sceneObj->registerSystem <SYDataModifier>();
             auto sceneViewObj                = sceneObj->registerSystem <SYSceneView>();
             auto entityCollectionViewObj     = sceneObj->registerSystem <SYEntityCollectionView>();
             auto componentEditorViewObj      = sceneObj->registerSystem <SYComponentEditorView>();
@@ -75,86 +80,100 @@ namespace SandBox {
             auto guiRenderingObj             = sceneObj->registerSystem <SYGuiRendering>();
 
             /* Set system signature
-             *                          +---+---+---+---+---+---+---+---+---+---+---+---+
-             *                          | M | M | L | C | T | T | C | R | S | W | S | S |
-             *                          | E | E | I | A | R | E | O | E | T | I | K | T |
-             *                          | T | S | G | M | A | X | L | N | D | R | Y | D |
-             *                          | A | H | H | E | N | T | O | D |   | E |   |   |
-             *                          |   |   | T | R | S | U | R | E | N |   | B | A |
-             *                          |   |   |   | A | F | R |   | R | O | T | O | L |
-             *                          |   |   |   |   | O | E |   |   |   | A | X | P |
-             *                          |   |   |   |   | R |   |   |   | A | G |   | H |
-             *                          |   |   |   |   | M | I |   |   | L |   | T | A |
-             *                          |   |   |   |   |   | D |   |   | P |   | A |   |
-             *                          |   |   |   |   |   | X |   |   | H |   | G | T |
-             *                          |   |   |   |   |   |   |   |   | A |   |   | A |
-             *                          |   |   |   |   |   | O |   |   |   |   |   | G |
-             *                          |   |   |   |   |   | F |   |   | T |   |   |   |
-             *                          |   |   |   |   |   | F |   |   | A |   |   |   |
-             *                          |   |   |   |   |   | S |   |   | G |   |   |   |
-             *                          |   |   |   |   |   | E |   |   |   |   |   |   |
-             *                          |   |   |   |   |   | T |   |   |   |   |   |   |
-             *                          |   |   |   |   |   | S |   |   |   |   |   |   |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | Mesh                  |   |[o]|   |   |   |   |   |   |   |   |   |   |
-             *  | loading               |   |   |   |   |   |   |   |   |   |   |   |   |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | Mesh                  |[o]|[o]|   |   |   |   |   |[o]|   |   |   |   |
-             *  | batching              |   |   |   |   |   |   |   |   |   |   |   |   |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | Std mesh instance     |[o]|   |   |   |[o]|[o]|   |   |   |   |   |   |
-             *  | batching              |   |   |   |   |   |   |   |   |   |   |   |   |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | Wire mesh instance    |   |   |   |   |[o]|   |[o]|   |   |   |   |   |
-             *  | batching              |   |   |   |   |   |   |   |   |   |   |   |   |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | Light instance        |   |   |[o]|   |[o]|   |   |   |   |   |   |   |
-             *  | batching              |   |   |   |   |   |   |   |   |   |   |   |   |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | Camera                |                                               |
-             *  | controller (*)        |                                               |
-             *  +-----------------------+-----------------------------------------------+
-             *  | Scene                 |                                               |
-             *  | view                  |                                               |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | Entity collection     |[o]|   |   |   |   |   |   |   |   |   |   |   |
-             *  | view                  |   |   |   |   |   |   |   |   |   |   |   |   |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | Component editor      |                                               |
-             *  | view (*)              |                                               |
-             *  +-----------------------+-----------------------------------------------+
-             *  | Config                |                                               |
-             *  | view                  |                                               |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | Shadow                |   |   |   |   |   |   |   |[o]|[o]|   |   |   |
-             *  | rendering             |   |   |   |   |   |   |   |   |   |   |   |   |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | Shadow cube           |   |   |   |   |   |   |   |[o]|[o]|   |   |   |
-             *  | rendering             |   |   |   |   |   |   |   |   |   |   |   |   |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | G default             |   |   |   |   |   |   |   |[o]|[o]|   |   |   |
-             *  | rendering             |   |   |   |   |   |   |   |   |   |   |   |   |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | Light                 |                                               |
-             *  | rendering             |                                               |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | Wire                  |   |   |   |   |   |   |   |[o]|   |[o]|   |   |
-             *  | rendering             |   |   |   |   |   |   |   |   |   |   |   |   |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | Sky box               |   |   |   |   |   |   |   |[o]|   |   |[o]|   |
-             *  | rendering             |   |   |   |   |   |   |   |   |   |   |   |   |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | F default             |   |   |   |   |   |   |   |[o]|   |   |   |[o]|
-             *  | rendering             |   |   |   |   |   |   |   |   |   |   |   |   |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | Debug                 |                                               |
-             *  | rendering             |                                               |
-             *  +-----------------------+-----------------------------------------------+
-             *  | Gui                   |                                               |
-             *  | rendering             |                                               |
-             *  +-----------------------+-----------------------------------------------+
+             *                          +---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *                          | M | M | L | C | T | T | C | M | R | S | W | S | S |
+             *                          | E | E | I | A | R | E | O | O | E | T | I | K | T |
+             *                          | T | S | G | M | A | X | L | D | N | D | R | Y | D |
+             *                          | A | H | H | E | N | T | O | I | D |   | E |   |   |
+             *                          |   |   | T | R | S | U | R | F | E | N |   | B | A |
+             *                          |   |   |   | A | F | R |   | I | R | O | T | O | L |
+             *                          |   |   |   |   | O | E |   | E |   |   | A | X | P |
+             *                          |   |   |   |   | R |   |   | R |   | A | G |   | H |
+             *                          |   |   |   |   | M | I |   | S |   | L |   | T | A |
+             *                          |   |   |   |   |   | D |   |   |   | P |   | A |   |
+             *                          |   |   |   |   |   | X |   |   |   | H |   | G | T |
+             *                          |   |   |   |   |   |   |   |   |   | A |   |   | A |
+             *                          |   |   |   |   |   | O |   |   |   |   |   |   | G |
+             *                          |   |   |   |   |   | F |   |   |   | T |   |   |   |
+             *                          |   |   |   |   |   | F |   |   |   | A |   |   |   |
+             *                          |   |   |   |   |   | S |   |   |   | G |   |   |   |
+             *                          |   |   |   |   |   | E |   |   |   |   |   |   |   |
+             *                          |   |   |   |   |   | T |   |   |   |   |   |   |   |
+             *                          |   |   |   |   |   | S |   |   |   |   |   |   |   |
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | Entity                |[o]|   |   |   |   |   |   |   |   |   |   |   |   |
+             *  | identifier            |   |   |   |   |   |   |   |   |   |   |   |   |   |
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | Mesh                  |   |[o]|   |   |   |   |   |   |   |   |   |   |   |
+             *  | loading               |   |   |   |   |   |   |   |   |   |   |   |   |   |
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | Mesh                  |[o]|[o]|   |   |   |   |   |   |[o]|   |   |   |   |
+             *  | batching              |   |   |   |   |   |   |   |   |   |   |   |   |   |
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | Std mesh instance     |[o]|   |   |   |[o]|[o]|   |   |   |   |   |   |   |
+             *  | batching              |   |   |   |   |   |   |   |   |   |   |   |   |   |
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | Wire mesh instance    |   |   |   |   |[o]|   |[o]|   |   |   |   |   |   |
+             *  | batching              |   |   |   |   |   |   |   |   |   |   |   |   |   |
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | Light instance        |   |   |[o]|   |[o]|   |   |   |   |   |   |   |   |
+             *  | batching              |   |   |   |   |   |   |   |   |   |   |   |   |   |
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | Camera                |                                                   |
+             *  | controller (*)        |                                                   |
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | Data                  |   |   |   |   |   |   |   |[o]|   |   |   |   |   |
+             *  | modifier (*)          |   |   |   |   |   |   |   |   |   |   |   |   |   |
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | Scene                 |                                                   |
+             *  | view                  |                                                   |
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | Entity collection     |[o]|   |   |   |   |   |   |   |   |   |   |   |   |
+             *  | view                  |   |   |   |   |   |   |   |   |   |   |   |   |   |
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | Component editor      |                                                   |
+             *  | view (*)              |                                                   |
+             *  +-----------------------+---------------------------------------------------+
+             *  | Config                |                                                   |
+             *  | view                  |                                                   |
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | Shadow                |   |   |   |   |   |   |   |   |[o]|[o]|   |   |   |
+             *  | rendering             |   |   |   |   |   |   |   |   |   |   |   |   |   |
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | Shadow cube           |   |   |   |   |   |   |   |   |[o]|[o]|   |   |   |
+             *  | rendering             |   |   |   |   |   |   |   |   |   |   |   |   |   |
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | G default             |   |   |   |   |   |   |   |   |[o]|[o]|   |   |   |
+             *  | rendering             |   |   |   |   |   |   |   |   |   |   |   |   |   |
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | Light                 |                                                   |
+             *  | rendering             |                                                   |
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | Wire                  |   |   |   |   |   |   |   |   |[o]|   |[o]|   |   |
+             *  | rendering             |   |   |   |   |   |   |   |   |   |   |   |   |   |
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | Sky box               |   |   |   |   |   |   |   |   |[o]|   |   |[o]|   |
+             *  | rendering             |   |   |   |   |   |   |   |   |   |   |   |   |   |
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | F default             |   |   |   |   |   |   |   |   |[o]|   |   |   |[o]|
+             *  | rendering             |   |   |   |   |   |   |   |   |   |   |   |   |   |
+             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  | Debug                 |                                                   |
+             *  | rendering             |                                                   |
+             *  +-----------------------+---------------------------------------------------+
+             *  | Gui                   |                                                   |
+             *  | rendering             |                                                   |
+             *  +-----------------------+---------------------------------------------------+
              *  (*) - System may not rely on its signature to access entities/components
             */
+            {   /* Entity identifier system */
+                entityIdentifierObj->initEntityIdentifierInfo (sceneObj);
+
+                Scene::Signature systemSignature;
+                systemSignature.set (sceneObj->getComponentType <MetaComponent>());
+
+                sceneObj->setSystemSignature <SYEntityIdentifier> (systemSignature);
+            }
             {   /* Mesh loading system */
                 meshLoadingObj->initMeshLoadingInfo (sceneObj, resource.stdTexturePoolObj);
 
@@ -203,6 +222,14 @@ namespace SandBox {
             }
             {   /* Camera controller system */
                 static_cast <void> (cameraControllerObj);
+            }
+            {   /* Data modifier system */
+                dataModifierObj->initDataModifierInfo (sceneObj, resource.timeMgrObj);
+
+                Scene::Signature systemSignature;
+                systemSignature.set (sceneObj->getComponentType <ModifiersComponent>());
+
+                sceneObj->setSystemSignature <SYDataModifier> (systemSignature);
             }
             {   /* Scene view system */
                 static_cast <void> (sceneViewObj);
@@ -418,6 +445,50 @@ namespace SandBox {
                         }
                     ));
             }
+            {   /* Modifiers component */
+                if (!entityData["Modifiers"].is_null()) {
+                    ModifiersComponent::ModifierInfo positionModifierInfo    = {};
+                    ModifiersComponent::ModifierInfo orientationModifierInfo = {};
+                    ModifiersComponent::ModifierInfo scaleModifierInfo       = {};
+
+                    auto modifierInfoToKeyMap = std::unordered_map <ModifiersComponent::ModifierInfo*, const char*> {
+                        {&positionModifierInfo,    "positionModifierInfo"   },
+                        {&orientationModifierInfo, "orientationModifierInfo"},
+                        {&scaleModifierInfo,       "scaleModifierInfo"      }
+                    };
+                    for (auto const& [info, key]: modifierInfoToKeyMap) {
+                        if (!entityData["Modifiers"][key].is_null()) {
+                            info->m_srcId         = entityData["Modifiers"][key]["srcId"],
+                            info->m_modifierType  = getModifierTypeEnum (entityData["Modifiers"][key]["modifierType"]),
+                            info->m_amplitude     = {
+                                entityData["Modifiers"][key]["amplitude"][0],
+                                entityData["Modifiers"][key]["amplitude"][1],
+                                entityData["Modifiers"][key]["amplitude"][2]
+                            };
+                            info->m_frequency     = {
+                                entityData["Modifiers"][key]["frequency"][0],
+                                entityData["Modifiers"][key]["frequency"][1],
+                                entityData["Modifiers"][key]["frequency"][2]
+                            };
+                            info->m_phaseShift    = {
+                                entityData["Modifiers"][key]["phaseShift"][0],
+                                entityData["Modifiers"][key]["phaseShift"][1],
+                                entityData["Modifiers"][key]["phaseShift"][2]
+                            };
+                            info->m_verticalShift = {
+                                entityData["Modifiers"][key]["verticalShift"][0],
+                                entityData["Modifiers"][key]["verticalShift"][1],
+                                entityData["Modifiers"][key]["verticalShift"][2]
+                            };
+                        }
+                    }
+                    sceneObj->addComponent (entity, ModifiersComponent (
+                        positionModifierInfo,
+                        orientationModifierInfo,
+                        scaleModifierInfo
+                    ));
+                }
+            }
             {   /* Render component */
                 if (!entityData["Render"].is_null())
                     sceneObj->addComponent (entity, RenderComponent (
@@ -469,12 +540,18 @@ namespace SandBox {
         }
 
         {   /* Some systems need to be updated pre-renderer-config */
+            auto entityIdentifierObj         = sceneObj->getSystem <SYEntityIdentifier>();
             auto meshLoadingObj              = sceneObj->getSystem <SYMeshLoading>();
             auto meshBatchingObj             = sceneObj->getSystem <SYMeshBatching>();
             auto stdMeshInstanceBatchingObj  = sceneObj->getSystem <SYStdMeshInstanceBatching>();
             auto wireMeshInstanceBatchingObj = sceneObj->getSystem <SYWireMeshInstanceBatching>();
             auto lightInstanceBatchingObj    = sceneObj->getSystem <SYLightInstanceBatching>();
+            auto dataModifierObj             = sceneObj->getSystem <SYDataModifier>();
 
+            {   /* Entity identifier system */
+                entityIdentifierObj->update();
+                entityIdentifierObj->generateReport();
+            }
             {   /* Mesh loading system */
                 meshLoadingObj->update();
             }
@@ -494,6 +571,10 @@ namespace SandBox {
                 lightInstanceBatchingObj->update (meta.shadowImageExtent.width /
                                                   static_cast <float> (meta.shadowImageExtent.height));
                 lightInstanceBatchingObj->generateReport();
+            }
+            {   /* Data modifier system */
+                dataModifierObj->update (entityIdentifierObj->getIdToEntityMap());
+                dataModifierObj->generateReport();
             }
         }
     }

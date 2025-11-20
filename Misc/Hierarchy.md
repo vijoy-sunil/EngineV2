@@ -419,12 +419,14 @@
     |<----------------------:json
     |<----------------------:Common
     |<----------------------:SNImpl
+    |<----------------------:SYEntityIdentifier
     |<----------------------:SYMeshLoading
     |<----------------------:SYMeshBatching
     |<----------------------:SYStdMeshInstanceBatching
     |<----------------------:SYWireMeshInstanceBatching
     |<----------------------:SYLightInstanceBatching
     |<----------------------:SYCameraController
+    |<----------------------:SYDataModifier
     |<----------------------:SYSceneView
     |<----------------------:SYEntityCollectionView
     |<----------------------:SYComponentEditorView
