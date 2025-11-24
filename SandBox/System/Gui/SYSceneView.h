@@ -117,7 +117,7 @@ namespace SandBox {
                                            ImPlotAxisFlags_LockMin            |
                                            ImPlotAxisFlags_LockMax;
 
-                if (collectionObj == nullptr) {
+                if (collectionObj == nullptr || timeMgrObj == nullptr) {
                     LOG_ERROR (resource.logObj) << NULL_DEPOBJ_MSG
                                                 << std::endl;
                     throw std::runtime_error (NULL_DEPOBJ_MSG);

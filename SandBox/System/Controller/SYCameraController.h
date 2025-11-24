@@ -243,7 +243,7 @@ namespace SandBox {
                 state.fineToggle               = KEY_STATE_LOCKED;
                 state.firstCursorPositionEvent = false;
 
-                if (sceneObj == nullptr || collectionObj == nullptr) {
+                if (sceneObj == nullptr || collectionObj == nullptr || timeMgrObj == nullptr) {
                     LOG_ERROR (resource.logObj) << NULL_DEPOBJ_MSG
                                                 << std::endl;
                     throw std::runtime_error (NULL_DEPOBJ_MSG);
