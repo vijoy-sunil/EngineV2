@@ -247,7 +247,7 @@ namespace SandBox {
                 /* Tree intendation */
                 for (uint32_t i = 0; i < treeDepth; i++)    LOG_LITE_INFO (logObj) << "\t";
                 if (treeDepth == 0)                         LOG_LITE_INFO (logObj) << "\t";
-                else                                        LOG_LITE_INFO (logObj) << "| - - - - > ";
+                else                                        LOG_LITE_INFO (logObj) << "L - - - - > ";
 
                 LOG_LITE_INFO (logObj) << root->entity
                                        << std::endl;
@@ -513,26 +513,20 @@ namespace SandBox {
 
                 LOG_LITE_INFO (logObj) << "POSITION"    << std::endl;
                 LOG_LITE_INFO (logObj) << "["           << std::endl;
-                for (auto const& [entity, root]: meta.positionModifierTreeInfo.entityToRootMap) {
+                for (auto const& [entity, root]: meta.positionModifierTreeInfo.entityToRootMap)
                     displayModifierTree (root);
-                    LOG_LITE_INFO (logObj)              << std::endl;
-                }
                 LOG_LITE_INFO (logObj) << "]"           << std::endl;
 
                 LOG_LITE_INFO (logObj) << "ORIENTATION" << std::endl;
                 LOG_LITE_INFO (logObj) << "["           << std::endl;
-                for (auto const& [entity, root]: meta.orientationModifierTreeInfo.entityToRootMap) {
+                for (auto const& [entity, root]: meta.orientationModifierTreeInfo.entityToRootMap)
                     displayModifierTree (root);
-                    LOG_LITE_INFO (logObj)              << std::endl;
-                }
                 LOG_LITE_INFO (logObj) << "]"           << std::endl;
 
                 LOG_LITE_INFO (logObj) << "SCALE"       << std::endl;
                 LOG_LITE_INFO (logObj) << "["           << std::endl;
-                for (auto const& [entity, root]: meta.scaleModifierTreeInfo.entityToRootMap) {
+                for (auto const& [entity, root]: meta.scaleModifierTreeInfo.entityToRootMap)
                     displayModifierTree (root);
-                    LOG_LITE_INFO (logObj)              << std::endl;
-                }
                 LOG_LITE_INFO (logObj) << "]"           << std::endl;
             }
 
