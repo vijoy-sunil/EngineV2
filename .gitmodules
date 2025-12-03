@@ -17,3 +17,6 @@
 [submodule "Dependency/json"]
 	path = Dependency/json
 	url = https://github.com/nlohmann/json.git
+[submodule "Dependency/ImGuizmo"]
+	path = Dependency/ImGuizmo
+	url = https://github.com/CedricGuillemet/ImGuizmo.git
