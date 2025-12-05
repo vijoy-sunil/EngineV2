@@ -320,13 +320,14 @@ namespace SandBox {
                                                       ImGuiSliderFlags_AlwaysClamp);
 
                                 ImGui::SeparatorText ("Radius");
-                                createHelpMarker     ("Use only for spot lights");
+                                ImGui::BeginDisabled (lightType !=   "LIGHT_TYPE_SPOT");
                                 ImGui::DragFloat     ("Inner",       &innerRadiusDeg, meta.dragSpeed,
                                                       0.0f,          180.0f,          meta.formatSpecifier,
                                                       ImGuiSliderFlags_AlwaysClamp);
                                 ImGui::DragFloat     ("Outer",       &outerRadiusDeg, meta.dragSpeed,
                                                       0.0f,          180.0f,          meta.formatSpecifier,
                                                       ImGuiSliderFlags_AlwaysClamp);
+                                ImGui::EndDisabled();
 
                                 ImGui::SeparatorText ("Frustum");
                                 ImGui::DragFloat     ("Near plane",  &nearPlane,      meta.dragSpeed,
@@ -367,7 +368,7 @@ namespace SandBox {
 
                                 ImGui::SeparatorText ("Frustum");
                                 ImGui::DragFloat     ("Fov",             &fovDeg,     meta.dragSpeed,
-                                                      0.0f,              180.0f,      meta.formatSpecifier,
+                                                      0.0f,              FLT_MAX,     meta.formatSpecifier,
                                                       ImGuiSliderFlags_AlwaysClamp);
                                 ImGui::DragFloat     ("Near plane",      &nearPlane,  meta.dragSpeed,
                                                       0.0f,              FLT_MAX,     meta.formatSpecifier,

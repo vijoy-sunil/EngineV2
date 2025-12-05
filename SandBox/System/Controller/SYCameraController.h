@@ -273,8 +273,17 @@ namespace SandBox {
                  * accordingly so each user will have the same experience
                 */
                 float deltaTime         = resource.timeMgrObj->getDeltaTime ("FRAME_RENDER");
-
-                {   /* Rotation update */
+                /* Clear all deltas to prevent control of orthographic camera */
+                if (cameraComponent->m_projectionType == PROJECTION_TYPE_ORTHOGRAPHIC) {
+                    meta.deltaPitch     = 0.0f;
+                    meta.deltaYaw       = 0.0f;
+                    meta.deltaRoll      = 0.0f;
+                    meta.deltaLateral   = 0.0f;
+                    meta.deltaAxial     = 0.0f;
+                    meta.deltaFov       = 0.0f;
+                    return;
+                }
+                {   /* Update rotation */
                     transformComponent->addYaw   (meta.deltaYaw   * deltaTime);
                     transformComponent->addPitch (meta.deltaPitch * deltaTime);
                     transformComponent->addRoll  (meta.deltaRoll  * deltaTime);
@@ -283,7 +292,7 @@ namespace SandBox {
                     meta.deltaYaw   *= meta.deltaDamp;
                     meta.deltaRoll  *= meta.deltaDamp;
                 }
-                {   /* Translation update */
+                {   /* Update position */
                     glm::vec3 rightVector           = transformComponent->getRightVector();
                     glm::vec3 forwardVector         = transformComponent->getForwardVector();
 
@@ -293,10 +302,7 @@ namespace SandBox {
                     meta.deltaLateral              *= meta.deltaDamp;
                     meta.deltaAxial                *= meta.deltaDamp;
                 }
-                {   /* Fov update */
-                    /* When the field of view becomes smaller, the scene's projected space gets smaller. This smaller space
-                     * is projected over the same NDC, giving the illusion of zooming in
-                    */
+                {   /* Update fov */
                     auto& fov      = cameraComponent->m_fov;
                     fov           += meta.deltaFov * deltaTime;
                     fov            = std::clamp (fov, meta.minFov, meta.maxFov);

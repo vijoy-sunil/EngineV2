@@ -319,8 +319,7 @@ namespace SandBox {
                             auto srcTransformComponent      = sceneObj->getComponent <TransformComponent> (srcEntity);
                             auto dstTransformComponent      = sceneObj->getComponent <TransformComponent> (dstEntity);
 
-                            dstTransformComponent->lookAt (srcTransformComponent->m_position -
-                                                           dstTransformComponent->m_position);
+                            dstTransformComponent->lookAt (srcTransformComponent->m_position);
                             break;
                         }
                         default:

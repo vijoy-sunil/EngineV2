@@ -3374,7 +3374,7 @@
                 },
                 "orientationModifierInfo":
                 {
-                    "srcId":                                    "DEBUG_CAMERA",
+                    "srcId":                                    "DEBUG_CAMERA_3D",
                     "modifierType":                             "MODIFIER_TYPE_BILL_BOARD",
                     "amplitude":                                [0.0, 0.0, 0.0],
                     "frequency":                                [0.0, 0.0, 0.0],
@@ -3441,7 +3441,7 @@
                 },
                 "orientationModifierInfo":
                 {
-                    "srcId":                                    "DEBUG_CAMERA",
+                    "srcId":                                    "DEBUG_CAMERA_3D",
                     "modifierType":                             "MODIFIER_TYPE_BILL_BOARD",
                     "amplitude":                                [0.0, 0.0, 0.0],
                     "frequency":                                [0.0, 0.0, 0.0],
@@ -3501,7 +3501,7 @@
                 },
                 "orientationModifierInfo":
                 {
-                    "srcId":                                    "DEBUG_CAMERA",
+                    "srcId":                                    "DEBUG_CAMERA_3D",
                     "modifierType":                             "MODIFIER_TYPE_BILL_BOARD",
                     "amplitude":                                [0.0, 0.0, 0.0],
                     "frequency":                                [0.0, 0.0, 0.0],
@@ -3558,7 +3558,7 @@
                 },
                 "orientationModifierInfo":
                 {
-                    "srcId":                                    "DEBUG_CAMERA",
+                    "srcId":                                    "DEBUG_CAMERA_3D",
                     "modifierType":                             "MODIFIER_TYPE_BILL_BOARD",
                     "amplitude":                                [0.0, 0.0, 0.0],
                     "frequency":                                [0.0, 0.0, 0.0],
@@ -3615,7 +3615,7 @@
                 },
                 "orientationModifierInfo":
                 {
-                    "srcId":                                    "DEBUG_CAMERA",
+                    "srcId":                                    "DEBUG_CAMERA_3D",
                     "modifierType":                             "MODIFIER_TYPE_BILL_BOARD",
                     "amplitude":                                [0.0, 0.0, 0.0],
                     "frequency":                                [0.0, 0.0, 0.0],
@@ -3679,7 +3679,7 @@
                 },
                 "orientationModifierInfo":
                 {
-                    "srcId":                                    "DEBUG_CAMERA",
+                    "srcId":                                    "DEBUG_CAMERA_3D",
                     "modifierType":                             "MODIFIER_TYPE_BILL_BOARD",
                     "amplitude":                                [0.0, 0.0, 0.0],
                     "frequency":                                [0.0, 0.0, 0.0],
@@ -4059,10 +4059,10 @@
             }
         },
 
-        {   /* DEBUG_CAMERA */
+        {   /* DEBUG_CAMERA_3D */
             "Meta":
             {
-                "id":                                           "DEBUG_CAMERA",
+                "id":                                           "DEBUG_CAMERA_3D",
                 "tagType":                                      "TAG_TYPE_NONE"
             },
             "Mesh":                                             null,
@@ -4093,6 +4093,43 @@
             {
                 "skyBoxEntity":                                 false,
                 "activeCameraEntity":                           true,
+                "parentEntity":                                 true
+            }
+        },
+        {   /* DEBUG_CAMERA_2D */
+            "Meta":
+            {
+                "id":                                           "DEBUG_CAMERA_2D",
+                "tagType":                                      "TAG_TYPE_NONE"
+            },
+            "Mesh":                                             null,
+            "Light":                                            null,
+            "Camera":
+            {
+                "projectionType":                               "PROJECTION_TYPE_ORTHOGRAPHIC",
+                "fov":                                          1.309,
+                "nearPlane":                                    0.01,
+                "farPlane":                                     200.0
+            },
+            "Transform":
+            {
+                "position":                                     [    0.0, 40.0, 0.0],
+                "rotation":                                     [-1.5708,  0.0, 0.0],
+                "scale":                                        [    1.0,  1.0, 1.0]
+            },
+            "TextureIdxOffsets":                                null,
+            "Color":                                            null,
+            "Modifiers":                                        null,
+            "Render":                                           null,
+            "StdNoAlphaTag":                                    null,
+            "WireTag":                                          null,
+            "SkyBoxTag":                                        null,
+            "StdAlphaTag":                                      null,
+
+            "parseHelper":
+            {
+                "skyBoxEntity":                                 false,
+                "activeCameraEntity":                           false,
                 "parentEntity":                                 true
             }
         }

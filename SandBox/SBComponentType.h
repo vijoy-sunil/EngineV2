@@ -413,9 +413,10 @@ namespace SandBox {
              * Forward -Z
              * Up      +Y
             */
-            glm::vec3 m_position    = {0.0f, 0.0f, 0.0f};
-            glm::quat m_orientation = {1.0f, 0.0f, 0.0f, 0.0f};     /* Identity quaternion */
-            glm::vec3 m_scale       = {1.0f, 1.0f, 1.0f};
+            glm::vec3 m_position    = glm::vec3 (0.0f);
+            /* Identity quaternion */
+            glm::quat m_orientation = {1.0f, 0.0f, 0.0f, 0.0f};
+            glm::vec3 m_scale       = glm::vec3 (1.0f);
 
             TransformComponent (void) = default;
             TransformComponent (const glm::vec3 position,
@@ -438,27 +439,29 @@ namespace SandBox {
                 return m_forwardVector;
             }
 
+            void setOrientation (const glm::quat orientation) {
+                m_orientation = glm::normalize (orientation);
+                updateLocalAxes();
+            }
+
             void addPitch (const float val) {
                 glm::quat pitch = glm::angleAxis (val, m_rightVector);
-                m_orientation   = glm::normalize (pitch * m_orientation);
-                updateLocalAxes();
+                setOrientation (pitch * m_orientation);
             }
 
             void addYaw (const float val) {
-                glm::quat yaw   = glm::angleAxis (val, m_upVector);
-                m_orientation   = glm::normalize (yaw * m_orientation);
-                updateLocalAxes();
+                glm::quat yaw = glm::angleAxis (val, m_upVector);
+                setOrientation (yaw * m_orientation);
             }
 
             void addRoll (const float val) {
-                glm::quat roll  = glm::angleAxis (val, m_forwardVector);
-                m_orientation   = glm::normalize (roll * m_orientation);
-                updateLocalAxes();
+                glm::quat roll = glm::angleAxis (val, m_forwardVector);
+                setOrientation (roll * m_orientation);
             }
 
             void lookAt (const glm::vec3 position) {
                 /* Note that, normalization will fail if distance to target position is zero */
-                glm::vec3 forwardVector = glm::normalize (position);
+                glm::vec3 forwardVector = glm::normalize (position - m_position);
                 glm::vec3 upVector      = m_yAxis;
                 /* Pick another up vector if forward and up vector are nearly parallel */
                 if (std::abs (glm::dot (forwardVector, upVector)) > 0.999f)
@@ -469,8 +472,7 @@ namespace SandBox {
                 upVector                = glm::normalize (glm::cross (forwardVector, rightVector));
 
                 glm::quat orientation   = glm::quat_cast (glm::mat3  (rightVector, upVector, forwardVector));
-                m_orientation           = glm::normalize (orientation);
-                updateLocalAxes();
+                setOrientation (orientation);
             }
 
             glm::mat4 createModelMatrix (const bool unitScaleDisabled = true) {
