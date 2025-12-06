@@ -480,6 +480,19 @@ namespace SandBox {
                        glm::mat4_cast   (m_orientation)                *
                        glm::scale       (glm::mat4 (1.0f), unitScaleDisabled ? m_scale: glm::vec3 (1.0f));
             }
+
+            /* https://stackoverflow.com/questions/17918033/decompose-glmmat4-into-translation-and-rotation */
+            void decomposeModelMatrix (const glm::mat4 modelMatrix) {
+                m_position = modelMatrix[3];
+                m_scale[0] = glm::length (glm::vec3 (modelMatrix[0]));
+                m_scale[1] = glm::length (glm::vec3 (modelMatrix[1]));
+                m_scale[2] = glm::length (glm::vec3 (modelMatrix[2]));
+
+                glm::mat3 rotationMatrix (glm::vec3 (modelMatrix[0]) / m_scale[0],
+                                          glm::vec3 (modelMatrix[1]) / m_scale[1],
+                                          glm::vec3 (modelMatrix[2]) / m_scale[2]);
+                setOrientation (glm::quat_cast (rotationMatrix));
+            }
     };
 
     struct TextureIdxOffsetsComponent {
