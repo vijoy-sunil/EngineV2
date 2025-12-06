@@ -432,12 +432,14 @@ namespace Renderer {
                 auto& configFlags = ImGui::GetIO().ConfigFlags;
                 if (val)            configFlags &= ~ImGuiConfigFlags_NoMouse;
                 else                configFlags |=  ImGuiConfigFlags_NoMouse;
+                ImGuizmo::Enable (val);
             }
 
             void beginFrame (void) {
                 ImGui_ImplVulkan_NewFrame();
                 ImGui_ImplGlfw_NewFrame();
                 ImGui::NewFrame();
+                ImGuizmo::BeginFrame();
                 /* Create an explicit dock node covering the main view port */
                 ImGui::DockSpaceOverViewport (0,
                                               ImGui::GetMainViewport(),

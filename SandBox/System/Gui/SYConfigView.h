@@ -20,7 +20,7 @@ namespace SandBox {
                     /* Note that, we are using `int` for texture idx for ImGui::InputInt compatibility */
                     int selectedTextureIdx;
                     uint32_t selectedConfigIdx;
-                    std::unordered_map <uint32_t, LabelInfo> configIdxToLabelInfoMap;
+                    std::map <uint32_t, LabelInfo> configIdxToLabelInfoMap;
                     std::vector <ImTextureID> textureIds;
                 } meta;
 
@@ -65,7 +65,8 @@ namespace SandBox {
                 meta.configIdxToLabelInfoMap = {
                     {0, {"Texture pool", ICON_FA_IMAGES   }},
                     {1, {"Shadow",       ICON_FA_CLOUD_SUN}},
-                    {2, {"Camera",       ICON_FA_CAMERA   }}
+                    {2, {"Camera",       ICON_FA_CAMERA   }},
+                    {3, {"Gizmo",        ICON_FA_ROBOT    }}
                 };
 
                 style.tabButtonRounding      = 0.0f;
@@ -255,6 +256,23 @@ namespace SandBox {
                                                       0.0f,         FLT_MAX,                      meta.formatSpecifier,
                                                       ImGuiSliderFlags_AlwaysClamp);
                                 ImGui::PopID();
+                                break;
+                            }
+                            case 3:
+                            {   /* Gizmo */
+                                auto& gizmo = g_systemConfig.gizmo;
+                                ImGui::Checkbox      ("World",    &gizmo.localModeDisabled);
+
+                                ImGui::SeparatorText ("Snap");
+                                ImGui::DragFloat     ("Position", &gizmo.snap.position, meta.dragSpeed,
+                                                      0.0f,       FLT_MAX,              meta.formatSpecifier,
+                                                      ImGuiSliderFlags_AlwaysClamp);
+                                ImGui::DragFloat     ("Rotation", &gizmo.snap.rotation, meta.dragSpeed,
+                                                      0.0f,       FLT_MAX,              meta.formatSpecifier,
+                                                      ImGuiSliderFlags_AlwaysClamp);
+                                ImGui::DragFloat     ("Scale",    &gizmo.snap.scale,    meta.dragSpeed,
+                                                      0.0f,       FLT_MAX,              meta.formatSpecifier,
+                                                      ImGuiSliderFlags_AlwaysClamp);
                                 break;
                             }
                         }

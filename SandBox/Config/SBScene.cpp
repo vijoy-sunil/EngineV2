@@ -126,7 +126,7 @@ namespace SandBox {
              *  | modifier (*)          |   |   |   |   |   |   |   |   |   |   |   |   |   |
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
              *  | Scene                 |                                                   |
-             *  | view                  |                                                   |
+             *  | view (*)              |                                                   |
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
              *  | Entity collection     |[o]|   |   |   |   |   |   |   |   |   |   |   |   |
              *  | view                  |   |   |   |   |   |   |   |   |   |   |   |   |   |
@@ -343,8 +343,8 @@ namespace SandBox {
                         for (auto const& vertexData: entityData["Mesh"]["vertices"]) {
                             Vertex vertex;
 
-                            vertex.meta.uv                     = {0.0f, 0.0f};
-                            vertex.meta.normal                 = {0.0f, 0.0f, 0.0f};
+                            vertex.meta.uv                     = glm::vec2 (0.0f);
+                            vertex.meta.normal                 = glm::vec3 (0.0f);
                             vertex.meta.position               = {vertexData[0], vertexData[1], vertexData[2]};
 
                             vertex.material.diffuseTextureIdx  = 0;

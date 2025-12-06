@@ -12,6 +12,7 @@ IMGUI_DIR			:= $(DEPENDENCY_DIR)/imgui
 IMGUI_MISC_DIR		:= $(IMGUI_DIR)/misc
 IMGUI_BACKEND_DIR	:= $(IMGUI_DIR)/backends
 IMPLOT_DIR			:= $(DEPENDENCY_DIR)/implot
+IMGUIZMO_DIR		:= $(DEPENDENCY_DIR)/ImGuizmo
 GLM_DIR				:= /opt/homebrew/Cellar/glm/1.0.1
 SHADER_DIR			:= ./SandBox/Shader
 BUILD_DIR			:= ./Build
@@ -32,6 +33,7 @@ APP_SRCS			:= $(IMGUI_DIR)/imgui.cpp 								\
 					   $(IMPLOT_DIR)/implot.cpp								\
 					   $(IMPLOT_DIR)/implot_items.cpp						\
 					   $(IMPLOT_DIR)/implot_demo.cpp						\
+					   $(IMGUIZMO_DIR)/ImGuizmo.cpp							\
 					   ./main.cpp
 VERT_SHADER_SRCS	:= $(wildcard $(SHADER_DIR)/*.vert)
 FRAG_SHADER_SRCS	:= $(wildcard $(SHADER_DIR)/*.frag)
@@ -67,6 +69,7 @@ INCLUDES			:= -I$(GLFW_DIR)/include								\
 					   -I$(IMGUI_MISC_DIR)									\
 					   -I$(IMGUI_BACKEND_DIR)								\
 					   -I$(IMPLOT_DIR)										\
+					   -I$(IMGUIZMO_DIR)									\
 					   -I$(GLM_DIR)/include
 # |-------------------------------------------------------------------------|
 # | Rules                                                                   |
@@ -84,6 +87,10 @@ $(OBJ_DIR)/%.o: $(IMGUI_BACKEND_DIR)/%.cpp
 	@echo "[OK] compile" $<
 
 $(OBJ_DIR)/%.o: $(IMPLOT_DIR)/%.cpp
+	@$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -MMD -o $@
+	@echo "[OK] compile" $<
+
+$(OBJ_DIR)/%.o: $(IMGUIZMO_DIR)/%.cpp
 	@$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -MMD -o $@
 	@echo "[OK] compile" $<
 

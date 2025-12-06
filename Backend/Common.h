@@ -14,6 +14,8 @@
 /* Implot */
 #include <implot.h>
 #include <implot_internal.h>
+/* Imguizmo */
+#include <ImGuizmo.h>
 /* GLM */
 #define GLM_FORCE_RADIANS
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE
