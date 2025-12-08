@@ -1,19 +1,26 @@
 #pragma once
 #include "../../../Backend/Common.h"
 #include "../../../Backend/Scene/SNSystemBase.h"
+#include "../../../Backend/Scene/SNImpl.h"
 #include "../../../Backend/Collection/CNImpl.h"
 #include "../../../Backend/Log/LGImpl.h"
-#include "../../Backend/Renderer/VKImage.h"
-#include "../../Backend/Renderer/VKSampler.h"
-#include "../../Backend/Renderer/VKGui.h"
+#include "../../../Backend/Renderer/VKWindow.h"
+#include "../../../Backend/Renderer/VKImage.h"
+#include "../../../Backend/Renderer/VKSampler.h"
+#include "../../../Backend/Renderer/VKGui.h"
 #include "../../SBTimeMgr.h"
+#include "../../../Backend/Scene/SNType.h"
+#include "../Controller/SYControllerHelper.h"
+#include "../SYConfig.h"
+#include "../../SBComponentType.h"
+#include "../../SBRendererType.h"
 
 namespace SandBox {
     class SYSceneView: public Scene::SNSystemBase {
         private:
             struct ScrollingBuffer {
                 std::vector <ImVec2> m_buffer = {};
-                /* Fps and plot history time will determine the max buffer size, 60fps * 10s = 600-700 frames */
+                /* Fps and plot history time will determine the max buffer size, 60fps * 10s = 600 frames */
                 size_t m_maxSize              = 1000;
                 size_t m_offset               = 0;
                 float m_average               = 0.0f;
@@ -37,10 +44,18 @@ namespace SandBox {
                     float plotHistoryTime;
                     float minFpsPlotAxis;
                     float maxFpsPlotAxis;
-
                     ScrollingBuffer fpsBuffer;
+
+                    ImGuizmo::OPERATION gizmoOperation;
+                    glm::vec3 gizmoSnap;
                     ImTextureID textureId;
                 } meta;
+
+                struct State {
+                    e_keyState gizmoOperationCycle;
+                    e_keyState gizmoSnapToggle;
+                    bool gizmoSnapDisabled;
+                } state;
 
                 struct Style {
                     float plotWindowAlpha;
@@ -57,10 +72,64 @@ namespace SandBox {
                 } flag;
 
                 struct Resource {
+                    Scene::SNImpl* sceneObj;
                     Log::LGImpl* logObj;
+                    Renderer::VKWindow* windowObj;
                     SBTimeMgr* timeMgrObj;
                 } resource;
             } m_sceneViewInfo;
+
+            void updateGizmoOperation (void) {
+                auto& meta = m_sceneViewInfo.meta;
+                auto& snap = g_systemConfig.gizmo.snap;
+
+                if (meta.gizmoOperation      == ImGuizmo::OPERATION::TRANSLATE) {
+                    meta.gizmoOperation       = ImGuizmo::OPERATION::ROTATE;
+                    meta.gizmoSnap            = {snap.rotation, 0.0f, 0.0f};
+                }
+                else if (meta.gizmoOperation == ImGuizmo::OPERATION::ROTATE) {
+                    meta.gizmoOperation       = ImGuizmo::OPERATION::SCALE;
+                    meta.gizmoSnap            = {snap.scale, 0.0f, 0.0f};
+                }
+                else if (meta.gizmoOperation == ImGuizmo::OPERATION::SCALE) {
+                    meta.gizmoOperation       = ImGuizmo::OPERATION::TRANSLATE;
+                    meta.gizmoSnap            = glm::vec3 (snap.position);
+                }
+            }
+
+            void setGizmoBindings (void) {
+                auto& windowObj = m_sceneViewInfo.resource.windowObj;
+                windowObj->setKeyEventBinding (GLFW_KEY_G,
+                    [this](void) {
+                        auto& gizmoOperationCycle = m_sceneViewInfo.state.gizmoOperationCycle;
+                        if (gizmoOperationCycle  == KEY_STATE_LOCKED)
+                            gizmoOperationCycle   = KEY_STATE_UNLOCKED;
+                    },
+                    [this](void) {
+                        auto& gizmoOperationCycle = m_sceneViewInfo.state.gizmoOperationCycle;
+                        if (gizmoOperationCycle  == KEY_STATE_UNLOCKED) {
+                            gizmoOperationCycle   = KEY_STATE_LOCKED;
+                            updateGizmoOperation();
+                        }
+                    }
+                );
+                windowObj->setKeyEventBinding (GLFW_KEY_LEFT_SHIFT,
+                    [this](void) {
+                        auto& state                 = m_sceneViewInfo.state;
+                        if (state.gizmoSnapToggle  == KEY_STATE_LOCKED) {
+                            state.gizmoSnapToggle   = KEY_STATE_UNLOCKED;
+                            state.gizmoSnapDisabled = false;
+                        }
+                    },
+                    [this](void) {
+                        auto& state                 = m_sceneViewInfo.state;
+                        if (state.gizmoSnapToggle  == KEY_STATE_UNLOCKED) {
+                            state.gizmoSnapToggle   = KEY_STATE_LOCKED;
+                            state.gizmoSnapDisabled = true;
+                        }
+                    }
+                );
+            }
 
         public:
             SYSceneView (void) {
@@ -74,81 +143,111 @@ namespace SandBox {
                 logObj->updateLogConfig (Log::LEVEL_TYPE_ERROR,   Log::SINK_TYPE_CONSOLE | Log::SINK_TYPE_FILE);
             }
 
-            void initSceneViewInfo (Collection::CNImpl* collectionObj, SBTimeMgr* timeMgrObj) {
-                auto& meta               = m_sceneViewInfo.meta;
-                auto& style              = m_sceneViewInfo.style;
-                auto& flag               = m_sceneViewInfo.flag;
-                auto& resource           = m_sceneViewInfo.resource;
+            void initSceneViewInfo (Scene::SNImpl* sceneObj,
+                                    Collection::CNImpl* collectionObj,
+                                    SBTimeMgr* timeMgrObj) {
 
-                meta.plotHistoryTime     = 10.0f;
-                meta.minFpsPlotAxis      = 30.0f;
-                meta.maxFpsPlotAxis      = 90.0f;
-                meta.fpsBuffer           = {};
+                auto& meta                = m_sceneViewInfo.meta;
+                auto& state               = m_sceneViewInfo.state;
+                auto& style               = m_sceneViewInfo.style;
+                auto& flag                = m_sceneViewInfo.flag;
+                auto& resource            = m_sceneViewInfo.resource;
 
-                style.plotWindowAlpha    = 0.5f;
-                style.sceneWindowPadding = ImVec2 (  0.0f,  0.0f);
-                style.plotWindowPadding  = ImVec2 (  0.0f,  0.0f);
-                style.plotSize           = ImVec2 (200.0f, 60.0f);
+                meta.plotHistoryTime      = 10.0f;
+                meta.minFpsPlotAxis       = 30.0f;
+                meta.maxFpsPlotAxis       = 90.0f;
+                meta.fpsBuffer            = {};
+                meta.gizmoOperation       = ImGuizmo::OPERATION::TRANSLATE;
+                meta.gizmoSnap            = glm::vec3 (g_systemConfig.gizmo.snap.position);
 
-                flag.sceneWindowFlags    = ImGuiWindowFlags_NoScrollbar       |
-                                           ImGuiWindowFlags_NoScrollWithMouse;
-                flag.plotWindowFlags     = ImGuiWindowFlags_NoTitleBar        |
-                                           ImGuiWindowFlags_NoResize          |
-                                           ImGuiWindowFlags_NoMove            |
-                                           ImGuiWindowFlags_NoScrollbar       |
-                                           ImGuiWindowFlags_NoScrollWithMouse |
-                                           ImGuiWindowFlags_NoCollapse        |
-                                           ImGuiWindowFlags_NoMouseInputs     |
-                                           ImGuiWindowFlags_NoNavInputs       |
-                                           ImGuiWindowFlags_NoNavFocus        |
-                                           ImGuiWindowFlags_NoDocking;
-                flag.plotFlags           = ImPlotFlags_NoTitle                |
-                                           ImPlotFlags_NoMouseText            |
-                                           ImPlotFlags_NoInputs               |
-                                           ImPlotFlags_NoMenus                |
-                                           ImPlotFlags_NoBoxSelect            |
-                                           ImPlotFlags_NoFrame;
-                flag.plotAxisFlags       = ImPlotAxisFlags_NoLabel            |
-                                           ImPlotAxisFlags_NoTickMarks        |
-                                           ImPlotAxisFlags_NoTickLabels       |
-                                           ImPlotAxisFlags_NoMenus            |
-                                           ImPlotAxisFlags_NoSideSwitch       |
-                                           ImPlotAxisFlags_NoHighlight        |
-                                           ImPlotAxisFlags_LockMin            |
-                                           ImPlotAxisFlags_LockMax;
+                state.gizmoOperationCycle = KEY_STATE_LOCKED;
+                state.gizmoSnapToggle     = KEY_STATE_LOCKED;
+                state.gizmoSnapDisabled   = true;
 
-                if (collectionObj == nullptr || timeMgrObj == nullptr) {
+                style.plotWindowAlpha     = 0.5f;
+                style.sceneWindowPadding  = ImVec2 (  0.0f,  0.0f);
+                style.plotWindowPadding   = ImVec2 (  0.0f,  0.0f);
+                style.plotSize            = ImVec2 (200.0f, 60.0f);
+
+                flag.sceneWindowFlags     = ImGuiWindowFlags_NoScrollbar       |
+                                            ImGuiWindowFlags_NoScrollWithMouse;
+                flag.plotWindowFlags      = ImGuiWindowFlags_NoTitleBar        |
+                                            ImGuiWindowFlags_NoResize          |
+                                            ImGuiWindowFlags_NoMove            |
+                                            ImGuiWindowFlags_NoScrollbar       |
+                                            ImGuiWindowFlags_NoScrollWithMouse |
+                                            ImGuiWindowFlags_NoCollapse        |
+                                            ImGuiWindowFlags_NoMouseInputs     |
+                                            ImGuiWindowFlags_NoNavInputs       |
+                                            ImGuiWindowFlags_NoNavFocus        |
+                                            ImGuiWindowFlags_NoDocking;
+                flag.plotFlags            = ImPlotFlags_NoTitle                |
+                                            ImPlotFlags_NoMouseText            |
+                                            ImPlotFlags_NoInputs               |
+                                            ImPlotFlags_NoMenus                |
+                                            ImPlotFlags_NoBoxSelect            |
+                                            ImPlotFlags_NoFrame;
+                flag.plotAxisFlags        = ImPlotAxisFlags_NoLabel            |
+                                            ImPlotAxisFlags_NoTickMarks        |
+                                            ImPlotAxisFlags_NoTickLabels       |
+                                            ImPlotAxisFlags_NoMenus            |
+                                            ImPlotAxisFlags_NoSideSwitch       |
+                                            ImPlotAxisFlags_NoHighlight        |
+                                            ImPlotAxisFlags_LockMin            |
+                                            ImPlotAxisFlags_LockMax;
+
+                if (sceneObj == nullptr || collectionObj == nullptr || timeMgrObj == nullptr) {
                     LOG_ERROR (resource.logObj) << NULL_DEPOBJ_MSG
                                                 << std::endl;
                     throw std::runtime_error (NULL_DEPOBJ_MSG);
                 }
-                auto imageObj            = collectionObj->getCollectionTypeInstance <Renderer::VKImage>   (
+                resource.sceneObj         = sceneObj;
+                resource.windowObj        = collectionObj->getCollectionTypeInstance <Renderer::VKWindow>  (
+                    "CORE"
+                );
+                auto imageObj             = collectionObj->getCollectionTypeInstance <Renderer::VKImage>   (
                     "F_LIGHT_COLOR"
                 );
-                auto samplerObj          = collectionObj->getCollectionTypeInstance <Renderer::VKSampler> (
+                auto samplerObj           = collectionObj->getCollectionTypeInstance <Renderer::VKSampler> (
                     "F_LIGHT_GBUFFER"
                 );
-                auto guiObj              = collectionObj->getCollectionTypeInstance <Renderer::VKGui>     (
+                auto guiObj               = collectionObj->getCollectionTypeInstance <Renderer::VKGui>     (
                     "DRAW_OPS"
                 );
-                meta.textureId           = guiObj->addTexture (
+                meta.textureId            = guiObj->addTexture (
                     *imageObj->getImageView(),
                     *samplerObj->getSampler(),
                     VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
                 );
-                resource.timeMgrObj      = timeMgrObj;
+                resource.timeMgrObj       = timeMgrObj;
+                setGizmoBindings();
             }
 
-            void update (const VkExtent2D extent, const float devicePixelRatio) {
-                auto& meta        = m_sceneViewInfo.meta;
-                auto& style       = m_sceneViewInfo.style;
-                auto& flag        = m_sceneViewInfo.flag;
-                auto& timeMgrObj  = m_sceneViewInfo.resource.timeMgrObj;
+            void update (const Scene::Entity selectedEntity,
+                         const Scene::Entity activeCameraEntity,
+                         const VkExtent2D extent,
+                         const float devicePixelRatio,
+                         const ActiveCameraPC activeCamera) {
+
+                auto& meta                 = m_sceneViewInfo.meta;
+                auto& style                = m_sceneViewInfo.style;
+                auto& flag                 = m_sceneViewInfo.flag;
+                auto& resource             = m_sceneViewInfo.resource;
+
+                auto cameraComponent       = resource.sceneObj->getComponent <CameraComponent>    (activeCameraEntity);
+                auto transformComponent    = resource.sceneObj->getComponent <TransformComponent> (selectedEntity);
+                glm::mat4 projectionMatrix = activeCamera.projectionMatrix;
+                glm::mat4 modelMatrix      = transformComponent->createModelMatrix();
+                /* Note that, when integrating imguizmo with a vulkan renderer, the key step is to ensure the projection
+                 * matrix provided to imguizmo aligns with its expected opengl-like NDC y-axis convention, even if the
+                 * underlying rendering uses vulkan's inverted y-axis
+                */
+                projectionMatrix[1][1]    *= -1.0f;
 
                 /* Add (x,y) point to buffer */
-                float deltaTime   = timeMgrObj->getDeltaTime   ("FRAME_RENDER");
-                float elapsedTime = timeMgrObj->getElapsedTime ("FRAME_RENDER");
-                float fps         = deltaTime == 0.0f ? 0.0f:  (1.0f / deltaTime);
+                float deltaTime            = resource.timeMgrObj->getDeltaTime   ("FRAME_RENDER");
+                float elapsedTime          = resource.timeMgrObj->getElapsedTime ("FRAME_RENDER");
+                float fps                  = deltaTime == 0.0f ? 0.0f: (1.0f / deltaTime);
                 meta.fpsBuffer.addPoint (elapsedTime, fps);
 
                 /* Construct legend label */
@@ -156,14 +255,19 @@ namespace SandBox {
                 std::snprintf (label, sizeof (label), "FPS: %0.2f", meta.fpsBuffer.m_average);
 
                 /* Set plot window position */
-                float titleBarHeight      = ImGui::GetTextLineHeight() + (2.0f * ImGui::GetStyle().FramePadding.y);
-                ImVec2 plotWindowPosition = ImVec2 (ImGui::GetStyle().WindowPadding.x,
-                                                    ImGui::GetStyle().WindowPadding.y + titleBarHeight);
+                float titleBarHeight       = ImGui::GetTextLineHeight() + (2.0f * ImGui::GetStyle().FramePadding.y);
+                ImVec2 plotWindowPosition  = ImVec2 (ImGui::GetStyle().WindowPadding.x,
+                                                     ImGui::GetStyle().WindowPadding.y + titleBarHeight);
+
+                auto gizmoMode             = g_systemConfig.gizmo.localModeDisabled  ?
+                                             ImGuizmo::MODE::WORLD: ImGuizmo::MODE::LOCAL;
+                float* gizmoSnap           = m_sceneViewInfo.state.gizmoSnapDisabled ?
+                                             nullptr:               glm::value_ptr (meta.gizmoSnap);
 
                 ImGui::PushStyleVar (ImGuiStyleVar_WindowPadding, style.sceneWindowPadding);
                 if (ImGui::Begin    (ICON_FA_EYE " Scene", nullptr, flag.sceneWindowFlags)) {
                     /* Compute image size */
-                    ImVec2 imageSize      = ImVec2  (extent.width / devicePixelRatio, extent.height / devicePixelRatio);
+                    ImVec2 imageSize       = ImVec2 (extent.width / devicePixelRatio, extent.height / devicePixelRatio);
                     ImGui::Image                    (meta.textureId, imageSize);
 
                     ImGui::SetNextWindowPos         (plotWindowPosition);
@@ -196,6 +300,23 @@ namespace SandBox {
                     }
                     ImGui::PopStyleVar();
                     ImGui::End();
+
+                    ImGuizmo::Enable                (selectedEntity != activeCameraEntity);
+                    ImGuizmo::SetOrthographic       (cameraComponent->m_projectionType == PROJECTION_TYPE_ORTHOGRAPHIC);
+                    ImGuizmo::SetDrawlist();
+                    ImGuizmo::SetRect               (ImGui::GetWindowPos().x,
+                                                     ImGui::GetWindowPos().y,
+                                                     ImGui::GetWindowWidth(),
+                                                     ImGui::GetWindowHeight());
+                    ImGuizmo::Manipulate            (glm::value_ptr (activeCamera.viewMatrix),
+                                                     glm::value_ptr (projectionMatrix),
+                                                     meta.gizmoOperation,
+                                                     gizmoMode,
+                                                     glm::value_ptr (modelMatrix),
+                                                     nullptr,
+                                                     gizmoSnap);
+                    if (ImGuizmo::IsUsing())
+                        transformComponent->decomposeModelMatrix (modelMatrix);
                 }
                 ImGui::PopStyleVar();
                 ImGui::End();

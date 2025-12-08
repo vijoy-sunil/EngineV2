@@ -179,6 +179,7 @@ namespace SandBox {
                     resource.timeMgrObj
                 );
                 sceneViewObj->initSceneViewInfo                       (
+                    resource.sceneObj,
                     resource.collectionObj,
                     resource.timeMgrObj
                 );
@@ -336,8 +337,11 @@ namespace SandBox {
                             guiObj->beginFrame();
                             {
                                 sceneViewObj->update (
+                                    entityCollectionViewObj->getSelectedEntity(),
+                                    meta.activeCameraEntity,
                                     meta.geometryImageExtent,
-                                    2.0f
+                                    2.0f,
+                                    activeCamera
                                 );
                                 entityCollectionViewObj->update();
                                 componentEditorViewObj->update (
