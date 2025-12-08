@@ -256,6 +256,7 @@
 - [x] `vec4`                                    host shouldn't be handling `vec4`
 - [x] `[ ]`                                     to do list
 - [x] `ImGui`, `imGui`, `ImPlot`, `imPlot`      do not use as names for objects
+- [x] `ImGuizmo`, `imGuizmo`                    do not use as names for objects, use `gizmo` instead
 - [x] `binding`, `bindingIdx`, `bindingNumber`  do not mix them up
 - [x] `{`, `[`, `(`                             verify use of these in log files
 - [x] `= {};`                                   prefer using this over `{};` for structs
