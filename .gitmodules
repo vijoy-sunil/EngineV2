@@ -17,3 +17,6 @@
 [submodule "Dependency/ImGuizmo"]
 	path = Dependency/ImGuizmo
 	url = https://github.com/CedricGuillemet/ImGuizmo.git
+[submodule "Dependency/IconFontCppHeaders"]
+	path = Dependency/IconFontCppHeaders
+	url = https://github.com/juliettef/IconFontCppHeaders.git
