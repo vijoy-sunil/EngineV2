@@ -224,7 +224,6 @@ namespace SandBox {
             }
 
             void update (const Scene::Entity selectedEntity,
-                         const Scene::Entity activeCameraEntity,
                          const VkExtent2D extent,
                          const float devicePixelRatio,
                          const ActiveCameraPC activeCamera) {
@@ -234,10 +233,9 @@ namespace SandBox {
                 auto& flag                 = m_sceneViewInfo.flag;
                 auto& resource             = m_sceneViewInfo.resource;
 
-                auto cameraComponent       = resource.sceneObj->getComponent <CameraComponent>    (activeCameraEntity);
                 auto transformComponent    = resource.sceneObj->getComponent <TransformComponent> (selectedEntity);
-                glm::mat4 projectionMatrix = activeCamera.projectionMatrix;
                 glm::mat4 modelMatrix      = transformComponent->createModelMatrix();
+                glm::mat4 projectionMatrix = activeCamera.projectionMatrix;
                 /* Note that, when integrating imguizmo with a vulkan renderer, the key step is to ensure the projection
                  * matrix provided to imguizmo aligns with its expected opengl-like NDC y-axis convention, even if the
                  * underlying rendering uses vulkan's inverted y-axis
@@ -254,7 +252,7 @@ namespace SandBox {
                 char label[11];
                 std::snprintf (label, sizeof (label), "FPS: %0.2f", meta.fpsBuffer.m_average);
 
-                /* Set plot window position */
+                /* Note that, ImGui::GetTextLineHeight() needs to be called after ImGui::NewFrame() */
                 float titleBarHeight       = ImGui::GetTextLineHeight() + (2.0f * ImGui::GetStyle().FramePadding.y);
                 ImVec2 plotWindowPosition  = ImVec2 (ImGui::GetStyle().WindowPadding.x,
                                                      ImGui::GetStyle().WindowPadding.y + titleBarHeight);
@@ -298,16 +296,15 @@ namespace SandBox {
                             ImPlot::EndPlot();
                         }
                     }
-                    ImGui::PopStyleVar();
                     ImGui::End();
+                    ImGui::PopStyleVar();
 
-                    ImGuizmo::Enable                (selectedEntity != activeCameraEntity);
-                    ImGuizmo::SetOrthographic       (cameraComponent->m_projectionType == PROJECTION_TYPE_ORTHOGRAPHIC);
+                    ImGuizmo::SetOrthographic       (projectionMatrix[3][3] == 1.0f);
                     ImGuizmo::SetDrawlist();
                     ImGuizmo::SetRect               (ImGui::GetWindowPos().x,
-                                                     ImGui::GetWindowPos().y,
-                                                     ImGui::GetWindowWidth(),
-                                                     ImGui::GetWindowHeight());
+                                                     ImGui::GetWindowPos().y + titleBarHeight,
+                                                     imageSize.x,
+                                                     imageSize.y);
                     ImGuizmo::Manipulate            (glm::value_ptr (activeCamera.viewMatrix),
                                                      glm::value_ptr (projectionMatrix),
                                                      meta.gizmoOperation,
@@ -318,8 +315,8 @@ namespace SandBox {
                     if (ImGuizmo::IsUsing())
                         transformComponent->decomposeModelMatrix (modelMatrix);
                 }
-                ImGui::PopStyleVar();
                 ImGui::End();
+                ImGui::PopStyleVar();
             }
 
             ~SYSceneView (void) {
