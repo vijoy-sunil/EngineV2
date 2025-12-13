@@ -78,19 +78,22 @@ namespace Renderer {
                     imguiStyle.FramePadding             = ImVec2 (4.0f, 4.0f);
                     imguiStyle.CellPadding              = ImVec2 (0.0f, 0.0f);
                     imguiStyle.TouchExtraPadding        = ImVec2 (0.0f, 0.0f);
+                    imguiStyle.ScrollbarPadding         = 0.0f;
+                    imguiStyle.DragDropTargetPadding    = 4.0f;
                     imguiStyle.SeparatorTextPadding     = ImVec2 (0.0f, 4.0f);
                     imguiStyle.DisplayWindowPadding     = ImVec2 (0.0f, 0.0f);
                     imguiStyle.DisplaySafeAreaPadding   = ImVec2 (0.0f, 0.0f);
                 }
                 {   /* Rounding */
-                    imguiStyle.WindowRounding    = 2.0f;
-                    imguiStyle.ChildRounding     = 0.0f;
-                    imguiStyle.PopupRounding     = 2.0f;
-                    imguiStyle.FrameRounding     = 2.0f;
-                    imguiStyle.ScrollbarRounding = 2.0f;
-                    imguiStyle.GrabRounding      = 0.0f;
-                    imguiStyle.TabRounding       = 2.0f;
-                    imguiStyle.TreeLinesRounding = 4.0f;
+                    imguiStyle.WindowRounding         = 0.0f;
+                    imguiStyle.ChildRounding          = 0.0f;
+                    imguiStyle.PopupRounding          = 0.0f;
+                    imguiStyle.FrameRounding          = 0.0f;
+                    imguiStyle.ScrollbarRounding      = 2.0f;
+                    imguiStyle.GrabRounding           = 0.0f;
+                    imguiStyle.TabRounding            = 0.0f;
+                    imguiStyle.TreeLinesRounding      = 4.0f;
+                    imguiStyle.DragDropTargetRounding = 2.0f;
                 }
                 {   /* Size */
                     imguiStyle.WindowBorderSize                 = 0.0f;
@@ -98,16 +101,20 @@ namespace Renderer {
                     imguiStyle.ChildBorderSize                  = 0.0f;
                     imguiStyle.PopupBorderSize                  = 0.0f;
                     imguiStyle.FrameBorderSize                  = 0.0f;
-                    imguiStyle.ScrollbarSize                    = 12.0f;
+                    imguiStyle.ScrollbarSize                    = 4.0f;
                     imguiStyle.GrabMinSize                      = 0.0f;
                     imguiStyle.LogSliderDeadzone                = 0.0f;
                     imguiStyle.ImageBorderSize                  = 0.0f;
                     imguiStyle.TabBorderSize                    = 0.0f;
+                    imguiStyle.TabMinWidthBase                  = 0.0f;
+                    imguiStyle.TabMinWidthShrink                = 0.0f;
                     imguiStyle.TabCloseButtonMinWidthSelected   = 0.0f;
                     imguiStyle.TabCloseButtonMinWidthUnselected = 0.0f;
                     imguiStyle.TabBarBorderSize                 = 0.0f;
                     imguiStyle.TabBarOverlineSize               = 0.0f;
                     imguiStyle.TreeLinesSize                    = 1.0f;
+                    imguiStyle.DragDropTargetBorderSize         = 1.0f;
+                    imguiStyle.ColorMarkerSize                  = 2.0f;
                     imguiStyle.SeparatorTextBorderSize          = 1.0f;
                     imguiStyle.DockingSeparatorSize             = 1.0f;
                     imguiStyle.MouseCursorScale                 = 1.0f;
@@ -130,6 +137,7 @@ namespace Renderer {
                 }
                 {   /* Misc */
                     imguiStyle.TreeLinesFlags             = ImGuiTreeNodeFlags_DrawLinesToNodes;
+                    imguiStyle.DockingNodeHasCloseButton  = false;
                     imguiStyle.AntiAliasedLines           = true;
                     imguiStyle.AntiAliasedLinesUseTex     = true;
                     imguiStyle.AntiAliasedFill            = true;
@@ -198,6 +206,7 @@ namespace Renderer {
                     colors[ImGuiCol_DockingPreview]            = colors[ImGuiCol_ScrollbarGrab];
                     /* Drag-drop */
                     colors[ImGuiCol_DragDropTarget]            = colors[ImGuiCol_ScrollbarGrab];
+                    colors[ImGuiCol_DragDropTargetBg]          = ImVec4 (0.0f, 0.0f, 0.0f, 0.0f);
                     /* Pop up */
                     colors[ImGuiCol_PopupBg]                   = colors[ImGuiCol_ScrollbarBg];
                     /* Text */
@@ -225,6 +234,7 @@ namespace Renderer {
                     colors[ImGuiCol_PlotHistogramHovered]      = unusedColor;
                     /* Other */
                     colors[ImGuiCol_MenuBarBg]                 = unusedColor;
+                    colors[ImGuiCol_UnsavedMarker]             = unusedColor;
                     colors[ImGuiCol_NavCursor]                 = unusedColor;
                 }
                 {   /* Font & icon */
@@ -234,7 +244,6 @@ namespace Renderer {
                     imguiIO.ConfigFlags                      |= ImGuiConfigFlags_DockingEnable;
                     imguiIO.IniFilename                       = meta.iniSaveFilePath;
                     imguiIO.ConfigWindowsMoveFromTitleBarOnly = true;
-                    imguiIO.ConfigDragClickToInputText        = true;
                     /* Note that, if no fonts are loaded, imgui will use the default font */
                     imguiIO.Fonts->AddFontFromFileTTF (meta.fontFilePath,
                                                        fontSize,
@@ -258,19 +267,20 @@ namespace Renderer {
                 {   /* Backend */
                     ImGui_ImplGlfw_InitForVulkan (resource.windowObj->getWindow(), true);
 
-                    ImGui_ImplVulkan_InitInfo initInfo = {};
-                    initInfo.ApiVersion                = VK_MAKE_API_VERSION (0, 1, 3, 0);
-                    initInfo.Instance                  = *resource.instanceObj->getInstance();
-                    initInfo.PhysicalDevice            = *resource.phyDeviceObj->getPhyDevice();
-                    initInfo.QueueFamily               = resource.phyDeviceObj->getGraphicsQueueFamilyIdx();
-                    initInfo.Device                    = *resource.logDeviceObj->getLogDevice();
-                    initInfo.Queue                     = *resource.logDeviceObj->getGraphicsQueue();
-                    initInfo.MinImageCount             = resource.swapChainObj->getSwapChainMinImages();
-                    initInfo.ImageCount                = resource.swapChainObj->getSwapChainImagesCount();
-                    initInfo.MSAASamples               = VK_SAMPLE_COUNT_1_BIT;
-                    initInfo.RenderPass                = *resource.renderPassObj->getRenderPass();
-                    initInfo.DescriptorPool            = *resource.descPoolObj->getDescriptorPool();
-                    initInfo.CheckVkResultFn           = debugCallback;
+                    ImGui_ImplVulkan_InitInfo initInfo    = {};
+                    initInfo.ApiVersion                   = VK_MAKE_API_VERSION (0, 1, 3, 0);
+                    initInfo.Instance                     = *resource.instanceObj->getInstance();
+                    initInfo.PhysicalDevice               = *resource.phyDeviceObj->getPhyDevice();
+                    initInfo.QueueFamily                  = resource.phyDeviceObj->getGraphicsQueueFamilyIdx();
+                    initInfo.Device                       = *resource.logDeviceObj->getLogDevice();
+                    initInfo.Queue                        = *resource.logDeviceObj->getGraphicsQueue();
+                    initInfo.MinImageCount                = resource.swapChainObj->getSwapChainMinImages();
+                    initInfo.ImageCount                   = resource.swapChainObj->getSwapChainImagesCount();
+                    initInfo.PipelineInfoMain.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
+                    initInfo.PipelineInfoMain.RenderPass  = *resource.renderPassObj->getRenderPass();
+                    initInfo.PipelineInfoMain.Subpass     = 0;
+                    initInfo.DescriptorPool               = *resource.descPoolObj->getDescriptorPool();
+                    initInfo.CheckVkResultFn              = debugCallback;
                     ImGui_ImplVulkan_Init (&initInfo);
                 }
 
