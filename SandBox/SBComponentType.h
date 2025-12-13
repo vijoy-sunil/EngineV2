@@ -455,7 +455,7 @@ namespace SandBox {
             }
 
             void addRoll (const float val) {
-                glm::quat roll = glm::angleAxis (val, m_forwardVector);
+                glm::quat roll = glm::angleAxis (-val, m_forwardVector);
                 setOrientation (roll * m_orientation);
             }
 

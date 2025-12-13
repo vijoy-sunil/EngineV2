@@ -106,7 +106,7 @@ namespace SandBox {
                     [this](const double xOffset, const double yOffset) {
                         static_cast <void> (yOffset);
                         auto& meta     = m_cameraControllerInfo.meta;
-                        meta.deltaRoll = meta.scrollSensitivity * static_cast <float> (xOffset);
+                        meta.deltaRoll = -meta.scrollSensitivity * static_cast <float> (xOffset);
                     }
                 );
                 windowObj->setKeyEventBinding (GLFW_KEY_GRAVE_ACCENT,
