@@ -185,7 +185,6 @@ namespace SandBox {
                 );
                 entityCollectionViewObj->initEntityCollectionViewInfo (
                     meta.activeCameraEntity,                                /* Default selected entity */
-                    meta.parentEntityToChildrenMap,
                     resource.sceneObj
                 );
                 componentEditorViewObj->initComponentEditorViewInfo   (
@@ -336,14 +335,16 @@ namespace SandBox {
                         {   /* Gui pass */
                             guiObj->beginFrame();
                             {
-                                sceneViewObj->update (
+                                sceneViewObj->update            (
                                     entityCollectionViewObj->getSelectedEntity(),
                                     meta.geometryImageExtent,
                                     2.0f,
                                     activeCamera
                                 );
-                                entityCollectionViewObj->update();
-                                componentEditorViewObj->update (
+                                entityCollectionViewObj->update (
+                                    meta.parentEntityToChildrenMap
+                                );
+                                componentEditorViewObj->update  (
                                     entityCollectionViewObj->getSelectedEntity(),
                                     meta.activeCameraEntity,
                                     entityCollectionViewObj->getSelectedComponentType()

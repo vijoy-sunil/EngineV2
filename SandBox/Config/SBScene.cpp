@@ -127,10 +127,10 @@ namespace SandBox {
              *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
              *  | Scene                 |                                                   |
              *  | view (*)              |                                                   |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
-             *  | Entity collection     |[o]|   |   |   |   |   |   |   |   |   |   |   |   |
-             *  | view                  |   |   |   |   |   |   |   |   |   |   |   |   |   |
-             *  +-----------------------+---+---+---+---+---+---+---+---+---+---+---+---+---+
+             *  +-----------------------+---------------------------------------------------+
+             *  | Entity collection     |                                                   |
+             *  | view (*)              |                                                   |
+             *  +-----------------------+---------------------------------------------------+
              *  | Component editor      |                                                   |
              *  | view (*)              |                                                   |
              *  +-----------------------+---------------------------------------------------+
@@ -236,11 +236,6 @@ namespace SandBox {
             }
             {   /* Entity collection view system */
                 static_cast <void> (entityCollectionViewObj);
-
-                Scene::Signature systemSignature;
-                systemSignature.set (sceneObj->getComponentType <MetaComponent>());
-
-                sceneObj->setSystemSignature <SYEntityCollectionView> (systemSignature);
             }
             {   /* Component editor view system */
                 static_cast <void> (componentEditorViewObj);

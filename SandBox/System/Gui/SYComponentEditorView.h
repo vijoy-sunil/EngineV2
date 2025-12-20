@@ -16,21 +16,10 @@ namespace SandBox {
         private:
             struct ComponentEditorViewInfo {
                 struct Meta {
-                    const char* formatSpecifier;
-                    float dragSpeed;
                     uint32_t selectedModifierInfoIdx;
+                    uint32_t selectedActionIdx;
                     ImTextureID textureId;
                 } meta;
-
-                struct Style {
-                    float tabButtonRounding;
-                    ImVec2 imageSize;
-                    ImVec2 tabButtonSize;
-                    ImVec2 childWindowSpacing;
-                    ImVec2 comboSpacing;
-                    ImVec4 tabButtonInactiveColor;
-                    ImVec4 tabButtonActiveColor;
-                } style;
 
                 struct Flag {
                     ImGuiColorEditFlags colorEditFlags;
@@ -42,28 +31,7 @@ namespace SandBox {
                 } resource;
             } m_componentEditorViewInfo;
 
-            void createCombo (const char* primaryLabel,
-                              const std::vector <const char*> labels,
-                              uint32_t& selectedLabelIdx) {
-
-                if (ImGui::BeginCombo   (primaryLabel, labels[selectedLabelIdx], ImGuiComboFlags_None)) {
-                    ImGui::PushStyleVar (ImGuiStyleVar_ItemSpacing, m_componentEditorViewInfo.style.comboSpacing);
-
-                    for (size_t i = 0; i < labels.size(); i++) {
-                        bool labelSelected   = selectedLabelIdx == i;
-
-                        if (ImGui::Selectable (labels[i], labelSelected, ImGuiSelectableFlags_None))
-                            selectedLabelIdx = static_cast <uint32_t> (i);
-                        if (labelSelected)
-                            ImGui::SetItemDefaultFocus();
-                    }
-                    ImGui::PopStyleVar();
-                    ImGui::EndCombo();
-                }
-            }
-
             void createModifierInfoFields (ModifiersComponent::ModifierInfo* modifierInfo) {
-                auto& meta               = m_componentEditorViewInfo.meta;
                 auto& srcId              = modifierInfo->m_srcId;
                 std::string modifierType = std::string (getModifierTypeString (modifierInfo->m_modifierType));
                 auto& amplitude          = modifierInfo->m_amplitude;
@@ -72,62 +40,15 @@ namespace SandBox {
                 auto& verticalShift      = modifierInfo->m_verticalShift;
 
                 ImGui::SeparatorText ("General");
-                ImGui::InputText     ("Src id",        &srcId,           ImGuiInputTextFlags_None);
+                createTextField      (srcId,             "Src id");
                 ImGui::BeginDisabled (true);
-                ImGui::InputText     ("Modifier type", &modifierType,    ImGuiInputTextFlags_ReadOnly);
+                createTextField      (modifierType,      "Modifier type");
                 ImGui::EndDisabled();
 
-                ImGui::SeparatorText ("Amplitude");
-                ImGui::PushID        (0);
-                ImGui::DragFloat     ("X",             &amplitude.x,     meta.dragSpeed,
-                                      0.0f,            FLT_MAX,          meta.formatSpecifier,
-                                      ImGuiSliderFlags_AlwaysClamp);
-                ImGui::DragFloat     ("Y",             &amplitude.y,     meta.dragSpeed,
-                                      0.0f,            FLT_MAX,          meta.formatSpecifier,
-                                      ImGuiSliderFlags_AlwaysClamp);
-                ImGui::DragFloat     ("Z",             &amplitude.z,     meta.dragSpeed,
-                                      0.0f,            FLT_MAX,          meta.formatSpecifier,
-                                      ImGuiSliderFlags_AlwaysClamp);
-                ImGui::PopID();
-
-                ImGui::SeparatorText ("Frequency");
-                ImGui::PushID        (1);
-                ImGui::DragFloat     ("X" ,            &frequency.x,     meta.dragSpeed,
-                                      0.0f,            FLT_MAX,          meta.formatSpecifier,
-                                      ImGuiSliderFlags_AlwaysClamp);
-                ImGui::DragFloat     ("Y",             &frequency.y,     meta.dragSpeed,
-                                      0.0f,            FLT_MAX,          meta.formatSpecifier,
-                                      ImGuiSliderFlags_AlwaysClamp);
-                ImGui::DragFloat     ("Z",             &frequency.z,     meta.dragSpeed,
-                                      0.0f,            FLT_MAX,          meta.formatSpecifier,
-                                      ImGuiSliderFlags_AlwaysClamp);
-                ImGui::PopID();
-
-                ImGui::SeparatorText ("Phase shift");
-                ImGui::PushID        (2);
-                ImGui::DragFloat     ("X" ,            &phaseShift.x,    meta.dragSpeed,
-                                      -FLT_MAX,        FLT_MAX,          meta.formatSpecifier,
-                                      ImGuiSliderFlags_AlwaysClamp);
-                ImGui::DragFloat     ("Y",             &phaseShift.y,    meta.dragSpeed,
-                                      -FLT_MAX,        FLT_MAX,          meta.formatSpecifier,
-                                      ImGuiSliderFlags_AlwaysClamp);
-                ImGui::DragFloat     ("Z",             &phaseShift.z,    meta.dragSpeed,
-                                      -FLT_MAX,        FLT_MAX,          meta.formatSpecifier,
-                                      ImGuiSliderFlags_AlwaysClamp);
-                ImGui::PopID();
-
-                ImGui::SeparatorText ("Vertical shift");
-                ImGui::PushID        (3);
-                ImGui::DragFloat     ("X" ,            &verticalShift.x, meta.dragSpeed,
-                                      -FLT_MAX,        FLT_MAX,          meta.formatSpecifier,
-                                      ImGuiSliderFlags_AlwaysClamp);
-                ImGui::DragFloat     ("Y",             &verticalShift.y, meta.dragSpeed,
-                                      -FLT_MAX,        FLT_MAX,          meta.formatSpecifier,
-                                      ImGuiSliderFlags_AlwaysClamp);
-                ImGui::DragFloat     ("Z",             &verticalShift.z, meta.dragSpeed,
-                                      -FLT_MAX,        FLT_MAX,          meta.formatSpecifier,
-                                      ImGuiSliderFlags_AlwaysClamp);
-                ImGui::PopID();
+                ImGui::SeparatorText ("Amplitude");      createFloat3Fields (0, amplitude);
+                ImGui::SeparatorText ("Frequency");      createFloat3Fields (1, frequency);
+                ImGui::SeparatorText ("Phase shift");    createFloat3Fields (2, phaseShift);
+                ImGui::SeparatorText ("Vertical shift"); createFloat3Fields (3, verticalShift);
             }
 
         public:
@@ -142,25 +63,12 @@ namespace SandBox {
                 logObj->updateLogConfig (Log::LEVEL_TYPE_ERROR,   Log::SINK_TYPE_CONSOLE | Log::SINK_TYPE_FILE);
             }
 
-            void initComponentEditorViewInfo (Scene::SNImpl* sceneObj,
-                                              Collection::CNImpl* collectionObj) {
-
+            void initComponentEditorViewInfo (Scene::SNImpl* sceneObj, Collection::CNImpl* collectionObj) {
                 auto& meta                                    = m_componentEditorViewInfo.meta;
-                auto& style                                   = m_componentEditorViewInfo.style;
                 auto& resource                                = m_componentEditorViewInfo.resource;
 
-                meta.formatSpecifier                          = "%0.4f";
-                meta.dragSpeed                                = 0.1f;
                 meta.selectedModifierInfoIdx                  = 0;
-
-                style.tabButtonRounding                       = 0.0f;
-                style.imageSize                               = ImVec2 (200.0f, 200.0f);
-                style.tabButtonSize                           = ImVec2 ( 48.0f,  40.0f);
-                style.childWindowSpacing                      = ImVec2 (  0.0f, ImGui::GetStyle().ItemSpacing.y);
-                style.comboSpacing                            = ImGui::GetStyle().FramePadding * 2.0f;
-                style.tabButtonInactiveColor                  = ImGui::GetStyle().Colors[ImGuiCol_WindowBg];
-                style.tabButtonActiveColor                    = ImGui::GetStyle().Colors[ImGuiCol_ChildBg];
-
+                meta.selectedActionIdx                        = UINT32_MAX;
                 m_componentEditorViewInfo.flag.colorEditFlags = ImGuiColorEditFlags_NoBorder   |
                                                                 ImGuiColorEditFlags_AlphaBar   |
                                                                 ImGuiColorEditFlags_DisplayRGB |
@@ -190,58 +98,34 @@ namespace SandBox {
                          Scene::Entity& activeCameraEntity,
                          Scene::ComponentType& selectedComponentType) {
 
-                auto& meta           = m_componentEditorViewInfo.meta;
-                auto& style          = m_componentEditorViewInfo.style;
-                auto& colorEditFlags = m_componentEditorViewInfo.flag.colorEditFlags;
-                auto& sceneObj       = m_componentEditorViewInfo.resource.sceneObj;
-                auto entitySignature = sceneObj->getEntitySignature (selectedEntity);
+                createTabView (ICON_FA_PEN " Component editor",
+                    [this, selectedEntity, &selectedComponentType](void) {
+                        for (auto const& [type, info]: g_componentTypeToLabelInfoMap) {
+                            bool buttonSelected  = selectedComponentType == type;
+                            auto entitySignature = m_componentEditorViewInfo.resource.sceneObj->getEntitySignature (
+                                selectedEntity
+                            );
+                            if (!entitySignature[type])
+                                continue;
 
-                /* Remove horizontal item spacing between left child and right child */
-                ImGui::PushStyleVar       (ImGuiStyleVar_ItemSpacing, style.childWindowSpacing);
-                if (ImGui::Begin          (ICON_FA_PEN " Component editor", nullptr, ImGuiWindowFlags_None)) {
-                    if (ImGui::BeginChild ("##LeftChild",
-                                           ImVec2 (style.tabButtonSize.x, 0.0f),
-                                           ImGuiChildFlags_None,
-                                           ImGuiWindowFlags_NoBackground)) {
+                            ImGui::TableNextRow (ImGuiTableRowFlags_None);
+                            ImGui::TableNextColumn();
 
-                        if (ImGui::BeginTable ("##Table", 1, ImGuiTableFlags_None)) {
-                            for (auto const& [type, info]: g_componentTypeToLabelInfoMap) {
-                                bool buttonClicked  = false;
-                                bool buttonSelected = selectedComponentType == type;
-                                if (!entitySignature[type])
-                                    continue;
-
-                                ImGui::TableNextRow           (ImGuiTableRowFlags_None);
-                                ImGui::TableNextColumn();
-
-                                ImGui::PushID                 (type);
-                                ImGui::PushStyleVar           (ImGuiStyleVar_FrameRounding, style.tabButtonRounding);
-                                if (buttonSelected)
-                                    ImGui::PushStyleColor     (ImGuiCol_Button,             style.tabButtonActiveColor);
-                                else
-                                    ImGui::PushStyleColor     (ImGuiCol_Button,             style.tabButtonInactiveColor);
-                                ImGui::PushStyleColor         (ImGuiCol_ButtonHovered,      style.tabButtonActiveColor);
-                                ImGui::PushStyleColor         (ImGuiCol_ButtonActive,       style.tabButtonActiveColor);
-
-                                buttonClicked = ImGui::Button (info.icon,                   style.tabButtonSize);
-                                ImGui::PopStyleColor          (3);
-                                ImGui::PopStyleVar();
-                                ImGui::PopID();
-                                ImGui::SetItemTooltip         ("%s", info.label);
-
-                                if (buttonClicked)
-                                    selectedComponentType = type;
-                            }
-                            ImGui::EndTable();
+                            if (createTabButton (type, info, buttonSelected))
+                                selectedComponentType = type;
                         }
-                    }
-                    ImGui::EndChild();
-                    ImGui::SameLine();
+                        for (auto const& [idx, info]: g_actionIdxToLabelInfoMap) {
+                            ImGui::TableNextRow (ImGuiTableRowFlags_None);
+                            ImGui::TableNextColumn();
 
-                    if (ImGui::BeginChild ("##RightChild",
-                                           ImVec2 (0.0f, 0.0f),
-                                           ImGuiChildFlags_AlwaysUseWindowPadding,
-                                           ImGuiWindowFlags_None)) {
+                            if (createTabButton (idx, info, false))
+                                m_componentEditorViewInfo.meta.selectedActionIdx = idx;
+                        }
+                    },
+                    [this, selectedEntity, &activeCameraEntity, selectedComponentType](void) {
+                        auto& meta           = m_componentEditorViewInfo.meta;
+                        auto& colorEditFlags = m_componentEditorViewInfo.flag.colorEditFlags;
+                        auto& sceneObj       = m_componentEditorViewInfo.resource.sceneObj;
 
                         switch (selectedComponentType) {
                             case 0:
@@ -251,9 +135,9 @@ namespace SandBox {
                                 std::string tagType = std::string (getTagTypeString (metaComponent->m_tagType));
 
                                 ImGui::SeparatorText ("General");
-                                ImGui::InputText     ("Id",       &id,      ImGuiInputTextFlags_None);
+                                createTextField      (id,      "Id");
                                 ImGui::BeginDisabled (true);
-                                ImGui::InputText     ("Tag type", &tagType, ImGuiInputTextFlags_ReadOnly);
+                                createTextField      (tagType, "Tag type");
                                 ImGui::EndDisabled();
                                 break;
                             }
@@ -267,14 +151,14 @@ namespace SandBox {
 
                                 ImGui::SeparatorText ("General");
                                 ImGui::BeginDisabled (true);
-                                ImGui::InputText     ("Load type",    &loadType,       ImGuiInputTextFlags_ReadOnly);
+                                createTextField      (loadType,       "Load type");
                                 ImGui::EndDisabled();
 
                                 ImGui::SeparatorText ("Path");
                                 ImGui::BeginDisabled (true);
-                                ImGui::InputText     ("Model file",   &modelFilePath,  ImGuiInputTextFlags_ReadOnly);
-                                ImGui::InputText     ("Mtl file dir", &mtlFileDirPath, ImGuiInputTextFlags_ReadOnly);
-                                ImGui::InputText     ("Image file",   &imageFilePath,  ImGuiInputTextFlags_ReadOnly);
+                                createTextField      (modelFilePath,  "Model file");
+                                createTextField      (mtlFileDirPath, "Mtl file dir");
+                                createTextField      (imageFilePath,  "Image file");
                                 ImGui::EndDisabled();
                                 break;
                             }
@@ -299,46 +183,29 @@ namespace SandBox {
 
                                 ImGui::SeparatorText ("General");
                                 ImGui::BeginDisabled (true);
-                                ImGui::InputText     ("Light type",  &lightType,      ImGuiInputTextFlags_ReadOnly);
+                                createTextField      (lightType,      "Light type");
                                 ImGui::EndDisabled();
 
                                 ImGui::SeparatorText ("Color");
-                                ImGui::ColorEdit3    ("Ambient",     glm::value_ptr   (ambient),  colorEditFlags);
-                                ImGui::ColorEdit3    ("Diffuse",     glm::value_ptr   (diffuse),  colorEditFlags);
-                                ImGui::ColorEdit3    ("Specular",    glm::value_ptr   (specular), colorEditFlags);
+                                ImGui::ColorEdit3    ("Ambient",      glm::value_ptr (ambient),  colorEditFlags);
+                                ImGui::ColorEdit3    ("Diffuse",      glm::value_ptr (diffuse),  colorEditFlags);
+                                ImGui::ColorEdit3    ("Specular",     glm::value_ptr (specular), colorEditFlags);
 
                                 ImGui::SeparatorText ("Attenuation");
-                                ImGui::DragFloat     ("Constant",    &constant,       meta.dragSpeed,
-                                                      1.0f,          FLT_MAX,         meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
-                                /* Finer drag speed */
-                                ImGui::DragFloat     ("Linear",      &linear,         meta.dragSpeed / 1000.0f,
-                                                      0.0f,          FLT_MAX,         meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::DragFloat     ("Quadratic",   &quadratic,      meta.dragSpeed / 1000.0f,
-                                                      0.0f,          FLT_MAX,         meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
+                                createFloatField     (constant,       "Constant");
+                                createFloatField     (linear,         "Linear");
+                                createFloatField     (quadratic,      "Quadratic");
 
                                 ImGui::SeparatorText ("Radius");
-                                ImGui::BeginDisabled (lightType !=   "LIGHT_TYPE_SPOT");
-                                ImGui::DragFloat     ("Inner",       &innerRadiusDeg, meta.dragSpeed,
-                                                      0.0f,          180.0f,          meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::DragFloat     ("Outer",       &outerRadiusDeg, meta.dragSpeed,
-                                                      0.0f,          180.0f,          meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
+                                ImGui::BeginDisabled (lightType !=    "LIGHT_TYPE_SPOT");
+                                createFloatField     (innerRadiusDeg, "Inner");
+                                createFloatField     (outerRadiusDeg, "Outer");
                                 ImGui::EndDisabled();
 
                                 ImGui::SeparatorText ("Frustum");
-                                ImGui::DragFloat     ("Near plane",  &nearPlane,      meta.dragSpeed,
-                                                      0.0f,          FLT_MAX,         meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::DragFloat     ("Far plane",   &farPlane,       meta.dragSpeed,
-                                                      0.0f,          FLT_MAX,         meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::DragFloat     ("Ortho scale", &orthoScale,     meta.dragSpeed,
-                                                      0.0f,          FLT_MAX,         meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
+                                createFloatField     (nearPlane,      "Near plane");
+                                createFloatField     (farPlane,       "Far plane");
+                                createFloatField     (orthoScale,     "Ortho scale");
 
                                 innerRadius = glm::cos (glm::radians (innerRadiusDeg));
                                 outerRadius = glm::cos (glm::radians (outerRadiusDeg));
@@ -358,27 +225,18 @@ namespace SandBox {
                                 float fovDeg               = glm::degrees (fov);
                                 bool checkBoxSelected      = selectedEntity == activeCameraEntity;
 
-                                ImGui::Checkbox      ("Active",          &checkBoxSelected);
+                                ImGui::Checkbox      ("Active",       &checkBoxSelected);
 
                                 ImGui::SeparatorText ("General");
                                 ImGui::BeginDisabled (true);
-                                ImGui::InputText     ("Projection type", &projectionType,
-                                                      ImGuiInputTextFlags_ReadOnly);
+                                createTextField      (projectionType, "Projection type");
                                 ImGui::EndDisabled();
 
                                 ImGui::SeparatorText ("Frustum");
-                                ImGui::DragFloat     ("Fov",             &fovDeg,     meta.dragSpeed,
-                                                      0.0f,              FLT_MAX,     meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::DragFloat     ("Near plane",      &nearPlane,  meta.dragSpeed,
-                                                      0.0f,              FLT_MAX,     meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::DragFloat     ("Far plane",       &farPlane,   meta.dragSpeed,
-                                                      0.0f,              FLT_MAX,     meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::DragFloat     ("Ortho scale",     &orthoScale, meta.dragSpeed,
-                                                      0.0f,              FLT_MAX,     meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
+                                createFloatField     (fovDeg,         "Fov");
+                                createFloatField     (nearPlane,      "Near plane");
+                                createFloatField     (farPlane,       "Far plane");
+                                createFloatField     (orthoScale,     "Ortho scale");
 
                                 fov = glm::radians (fovDeg);
                                 if (checkBoxSelected)
@@ -396,49 +254,15 @@ namespace SandBox {
                                 glm::vec3 finalRotation   = initialRotation;
                                 glm::vec3 deltaRotation   = glm::vec3 (0.0f);
 
-                                ImGui::SeparatorText ("Position");
-                                ImGui::PushID        (0);
-                                ImGui::DragFloat     ("X" ,     &position.x,      meta.dragSpeed,
-                                                      -FLT_MAX, FLT_MAX,          meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::DragFloat     ("Y",      &position.y,      meta.dragSpeed,
-                                                      -FLT_MAX, FLT_MAX,          meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::DragFloat     ("Z",      &position.z,      meta.dragSpeed,
-                                                      -FLT_MAX, FLT_MAX,          meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::PopID();
-
-                                ImGui::SeparatorText ("Rotation");
-                                ImGui::DragFloat     ("Pitch",  &finalRotation.x, meta.dragSpeed,
-                                                      -180.0f,  180.0f,           meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::DragFloat     ("Yaw",    &finalRotation.y, meta.dragSpeed,
-                                                      -180.0f,  180.0f,           meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::DragFloat     ("Roll",   &finalRotation.z, meta.dragSpeed,
-                                                      -180.0f,  180.0f,           meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
-
-                                ImGui::SeparatorText ("Scale");
-                                ImGui::PushID        (1);
-                                ImGui::DragFloat     ("X",      &scale.x,         meta.dragSpeed,
-                                                      0.0f,     FLT_MAX,          meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::DragFloat     ("Y",      &scale.y,         meta.dragSpeed,
-                                                      0.0f,     FLT_MAX,          meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::DragFloat     ("Z",      &scale.z,         meta.dragSpeed,
-                                                      0.0f,     FLT_MAX,          meta.formatSpecifier,
-                                                      ImGuiSliderFlags_AlwaysClamp);
-                                ImGui::PopID();
+                                ImGui::SeparatorText ("Position"); createFloat3Fields (0, position);
+                                ImGui::SeparatorText ("Rotation"); createFloat3Fields (1, finalRotation);
+                                ImGui::SeparatorText ("Scale");    createFloat3Fields (2, scale);
 
                                 /* Compute delta */
-                                deltaRotation = glm::radians (finalRotation - initialRotation);
-
-                                if (deltaRotation.y != 0.0f)    transformComponent->addYaw   (deltaRotation.y);
-                                if (deltaRotation.x != 0.0f)    transformComponent->addPitch (deltaRotation.x);
-                                if (deltaRotation.z != 0.0f)    transformComponent->addRoll  (deltaRotation.z);
+                                deltaRotation = glm::radians       (finalRotation - initialRotation);
+                                if (deltaRotation.y != 0.0f)       transformComponent->addYaw   (deltaRotation.y);
+                                if (deltaRotation.x != 0.0f)       transformComponent->addPitch (deltaRotation.x);
+                                if (deltaRotation.z != 0.0f)       transformComponent->addRoll  (deltaRotation.z);
                                 break;
                             }
                             case 5:
@@ -448,9 +272,9 @@ namespace SandBox {
                                 auto& offsets                   = textureIdxOffsetsComponent->m_offsets;
 
                                 ImGui::SeparatorText ("Offsets");
-                                ImGui::InputInt      ("Diffuse",  &offsets[0], 1, 2, ImGuiInputTextFlags_None);
-                                ImGui::InputInt      ("Specular", &offsets[1], 1, 2, ImGuiInputTextFlags_None);
-                                ImGui::InputInt      ("Emission", &offsets[2], 1, 2, ImGuiInputTextFlags_None);
+                                createIntField       (offsets[0], "Diffuse");
+                                createIntField       (offsets[1], "Specular");
+                                createIntField       (offsets[2], "Emission");
                                 break;
                             }
                             case 6:
@@ -470,9 +294,9 @@ namespace SandBox {
                                 auto& orientationModifierInfo = modifiersComponent->m_orientationModifierInfo;
                                 auto& scaleModifierInfo       = modifiersComponent->m_scaleModifierInfo;
 
-                                createCombo ("Modifier info",
+                                createCombo (meta.selectedModifierInfoIdx,
                                              {"POSITION", "ORIENTATION", "SCALE"},
-                                             meta.selectedModifierInfoIdx);
+                                             "Modifier info");
 
                                 switch (meta.selectedModifierInfoIdx) {
                                     case 0: /* Position */
@@ -498,21 +322,11 @@ namespace SandBox {
 
                                 ImGui::SeparatorText ("General");
                                 ImGui::BeginDisabled (true);
-                                ImGui::InputInt      ("First index idx",    reinterpret_cast <int*> (&firstIndexIdx),
-                                                      0, 0,
-                                                      ImGuiInputTextFlags_ReadOnly);
-                                ImGui::InputInt      ("Indices count",      reinterpret_cast <int*> (&indicesCount),
-                                                      0, 0,
-                                                      ImGuiInputTextFlags_ReadOnly);
-                                ImGui::InputInt      ("Vertex offset",      &vertexOffset,
-                                                      0, 0,
-                                                      ImGuiInputTextFlags_ReadOnly);
-                                ImGui::InputInt      ("First instance idx", reinterpret_cast <int*> (&firstInstanceIdx),
-                                                      0, 0,
-                                                      ImGuiInputTextFlags_ReadOnly);
-                                ImGui::InputInt      ("Instances count",    reinterpret_cast <int*> (&instancesCount),
-                                                      0, 0,
-                                                      ImGuiInputTextFlags_ReadOnly);
+                                createIntField       (reinterpret_cast <int&> (firstIndexIdx),    "First index idx");
+                                createIntField       (reinterpret_cast <int&> (indicesCount),     "Indices count");
+                                createIntField       (vertexOffset,                               "Vertex offset");
+                                createIntField       (reinterpret_cast <int&> (firstInstanceIdx), "First instance idx");
+                                createIntField       (reinterpret_cast <int&> (instancesCount),   "Instances count");
                                 ImGui::EndDisabled();
                                 break;
                             }
@@ -524,25 +338,12 @@ namespace SandBox {
                                 /* Sky box tag component type */
                             case 12:
                             {   /* Std alpha tag component type */
-                                float windowContentWidth = ImGui::GetWindowContentRegionMax().x -
-                                                           ImGui::GetWindowContentRegionMin().x;
-                                const char* text         = "No info";
-                                float textWidth          = ImGui::CalcTextSize (text).x;
-
-                                /* Center align image and text */
-                                ImGui::SetCursorPosX ((windowContentWidth - style.imageSize.x) * 0.5f);
-                                ImGui::Image         (meta.textureId, style.imageSize);
-
-                                ImGui::SetCursorPosX ((windowContentWidth - textWidth) * 0.5f);
-                                ImGui::Text          ("%s", text);
+                                createThumbnail (meta.textureId, "No info");
                                 break;
                             }
                         }
                     }
-                    ImGui::EndChild();
-                }
-                ImGui::PopStyleVar();
-                ImGui::End();
+                );
             }
 
             ~SYComponentEditorView (void) {

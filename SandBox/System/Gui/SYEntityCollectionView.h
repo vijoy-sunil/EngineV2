@@ -14,16 +14,14 @@ namespace SandBox {
                 struct Meta {
                     Scene::Entity selectedEntity;
                     Scene::ComponentType selectedComponentType;
-                    std::map <Scene::Entity, std::vector <Scene::Entity>> parentEntityToChildrenMap;
+                    uint32_t selectedActionIdx;
                 } meta;
 
                 struct Style {
-                    float buttonOutlineRounding;
-                    float buttonOutlineThickness;
                     ImVec2 buttonSize;
                     ImVec2 treeNodeSpacing;
                     ImVec4 selectedTreeNodeTextColor;
-                    ImVec4 buttonOutlineColor;
+                    ImVec4 selectedButtonColor;
                 } style;
 
                 struct Flag {
@@ -64,7 +62,6 @@ namespace SandBox {
                     if (!entitySignature[meta.selectedComponentType])
                         meta.selectedComponentType = 0;
                 }
-
                 return treeNodeOpened;
             }
 
@@ -75,7 +72,6 @@ namespace SandBox {
                 uint32_t loopIdx     = 0;
 
                 for (auto const& [type, info]: g_componentTypeToLabelInfoMap) {
-                    bool buttonClicked  = false;
                     bool buttonSelected = meta.selectedComponentType == type;
                     if (!entitySignature[type])
                         continue;
@@ -84,31 +80,23 @@ namespace SandBox {
                      * tree nodes are populated without any item spacing
                     */
                     if (loopIdx == 0)
-                        ImGui::SetCursorPos       (ImVec2 (ImGui::GetCursorPos().x,
-                                                           ImGui::GetCursorPos().y + ImGui::GetStyle().FramePadding.y));
+                        ImGui::SetCursorPos (ImVec2 (ImGui::GetCursorPos().x,
+                                                     ImGui::GetCursorPos().y + ImGui::GetStyle().FramePadding.y));
                     else
                         ImGui::SameLine();
 
-                    ImGui::PushID                 (loopIdx);
-                    buttonClicked = ImGui::Button (info.icon, style.buttonSize);
-                    /* Outline on selected button */
-                    if (buttonSelected) {
-                        ImVec2 upperLeftCoord  = ImGui::GetItemRectMin();
-                        ImVec2 lowerRightCoord = ImGui::GetItemRectMax();
-                        ImGui::GetWindowDrawList()->AddRect (upperLeftCoord,
-                                                             lowerRightCoord,
-                                                             ImGui::ColorConvertFloat4ToU32 (style.buttonOutlineColor),
-                                                             style.buttonOutlineRounding,
-                                                             ImDrawFlags_RoundCornersAll,
-                                                             style.buttonOutlineThickness);
-                    }
-                    ImGui::PopID();
-                    ImGui::SetItemTooltip ("%s", info.label);
+                    ImGui::PushID (loopIdx);
+                    if (buttonSelected)
+                        ImGui::PushStyleColor (ImGuiCol_Text, style.selectedButtonColor);
 
-                    if (buttonClicked) {
+                    if (ImGui::Button         (info.icon, style.buttonSize)) {
                         meta.selectedEntity        = entity;
                         meta.selectedComponentType = type;
                     }
+                    if (buttonSelected)
+                        ImGui::PopStyleColor();
+                    ImGui::PopID();
+                    ImGui::SetItemTooltip ("%s", info.label);
                     ++loopIdx;
                 }
             }
@@ -125,25 +113,19 @@ namespace SandBox {
                 logObj->updateLogConfig (Log::LEVEL_TYPE_ERROR,   Log::SINK_TYPE_CONSOLE | Log::SINK_TYPE_FILE);
             }
 
-            void initEntityCollectionViewInfo (const Scene::Entity selectedEntity,
-                                               const std::map <Scene::Entity, std::vector <Scene::Entity>>
-                                               parentEntityToChildrenMap,
-                                               Scene::SNImpl* sceneObj) {
-
+            void initEntityCollectionViewInfo (const Scene::Entity selectedEntity, Scene::SNImpl* sceneObj) {
                 auto& meta                                    = m_entityCollectionViewInfo.meta;
                 auto& style                                   = m_entityCollectionViewInfo.style;
                 auto& resource                                = m_entityCollectionViewInfo.resource;
 
                 meta.selectedEntity                           = selectedEntity;
                 meta.selectedComponentType                    = 0;
-                meta.parentEntityToChildrenMap                = parentEntityToChildrenMap;
+                meta.selectedActionIdx                        = UINT32_MAX;
 
-                style.buttonOutlineRounding                   = ImGui::GetStyle().FrameRounding;
-                style.buttonOutlineThickness                  = ImGui::GetStyle().TreeLinesSize;
                 style.buttonSize                              = ImVec2 (24.0f, 24.0f);
                 style.treeNodeSpacing                         = ImVec2 ( 0.0f,  0.0f);
                 style.selectedTreeNodeTextColor               = ImGui::GetStyle().Colors[ImGuiCol_ScrollbarGrabActive];
-                style.buttonOutlineColor                      = ImGui::GetStyle().Colors[ImGuiCol_ScrollbarGrabActive];
+                style.selectedButtonColor                     = ImGui::GetStyle().Colors[ImGuiCol_ScrollbarGrabActive];
 
                 m_entityCollectionViewInfo.flag.treeNodeFlags = ImGuiTreeNodeFlags_OpenOnDoubleClick |
                                                                 ImGuiTreeNodeFlags_OpenOnArrow       |
@@ -167,23 +149,33 @@ namespace SandBox {
                 return m_entityCollectionViewInfo.meta.selectedComponentType;
             }
 
-            void update (void) {
-                if (ImGui::Begin (ICON_FA_SHAPES " Entity collection", nullptr, ImGuiWindowFlags_None)) {
-                    for (auto const& [parent, children]: m_entityCollectionViewInfo.meta.parentEntityToChildrenMap) {
-                        if (createEntityTreeNode       (parent)) {
-                            createComponentTypeButtons (parent);
+            void update (const std::map <Scene::Entity, std::vector <Scene::Entity>> parentEntityToChildrenMap) {
+                createTabView (ICON_FA_SHAPES " Entity collection",
+                    [this](void) {
+                        for (auto const& [idx, info]: g_actionIdxToLabelInfoMap) {
+                            ImGui::TableNextRow (ImGuiTableRowFlags_None);
+                            ImGui::TableNextColumn();
 
-                            for (auto const& child: children) {
-                                if (createEntityTreeNode       (child)) {
-                                    createComponentTypeButtons (child);
-                                    ImGui::TreePop();
+                            if (createTabButton (idx, info, false))
+                                m_entityCollectionViewInfo.meta.selectedActionIdx = idx;
+                        }
+                    },
+                    [this, parentEntityToChildrenMap](void) {
+                        for (auto const& [parent, children]: parentEntityToChildrenMap) {
+                            if (createEntityTreeNode       (parent)) {
+                                createComponentTypeButtons (parent);
+
+                                for (auto const& child: children) {
+                                    if (createEntityTreeNode       (child)) {
+                                        createComponentTypeButtons (child);
+                                        ImGui::TreePop();
+                                    }
                                 }
+                                ImGui::TreePop();
                             }
-                            ImGui::TreePop();
                         }
                     }
-                }
-                ImGui::End();
+                );
             }
 
             ~SYEntityCollectionView (void) {
