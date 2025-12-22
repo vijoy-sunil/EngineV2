@@ -18,6 +18,7 @@ namespace SandBox {
                 struct Meta {
                     uint32_t selectedModifierInfoIdx;
                     uint32_t selectedActionIdx;
+                    std::vector <uint32_t> actionIndices;
                     ImTextureID textureId;
                 } meta;
 
@@ -69,6 +70,10 @@ namespace SandBox {
 
                 meta.selectedModifierInfoIdx                  = 0;
                 meta.selectedActionIdx                        = UINT32_MAX;
+                meta.actionIndices                            = {
+                    0,  /* Add    */
+                    1   /* Remove */
+                };
                 m_componentEditorViewInfo.flag.colorEditFlags = ImGuiColorEditFlags_NoBorder   |
                                                                 ImGuiColorEditFlags_AlphaBar   |
                                                                 ImGuiColorEditFlags_DisplayRGB |
@@ -100,6 +105,7 @@ namespace SandBox {
 
                 createTabView (ICON_FA_PEN " Component editor",
                     [this, selectedEntity, &selectedComponentType](void) {
+                        auto& meta = m_componentEditorViewInfo.meta;
                         for (auto const& [type, info]: g_componentTypeToLabelInfoMap) {
                             bool buttonSelected  = selectedComponentType == type;
                             auto entitySignature = m_componentEditorViewInfo.resource.sceneObj->getEntitySignature (
@@ -114,12 +120,12 @@ namespace SandBox {
                             if (createTabButton (type, info, buttonSelected))
                                 selectedComponentType = type;
                         }
-                        for (auto const& [idx, info]: g_actionIdxToLabelInfoMap) {
+                        for (auto const& idx: meta.actionIndices) {
                             ImGui::TableNextRow (ImGuiTableRowFlags_None);
                             ImGui::TableNextColumn();
 
-                            if (createTabButton (idx, info, false))
-                                m_componentEditorViewInfo.meta.selectedActionIdx = idx;
+                            if (createTabButton (idx, g_actionIdxToLabelInfoMap[idx], false))
+                                meta.selectedActionIdx = idx;
                         }
                     },
                     [this, selectedEntity, &activeCameraEntity, selectedComponentType](void) {

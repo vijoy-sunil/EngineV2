@@ -15,6 +15,7 @@ namespace SandBox {
                     Scene::Entity selectedEntity;
                     Scene::ComponentType selectedComponentType;
                     uint32_t selectedActionIdx;
+                    std::vector <uint32_t> actionIndices;
                 } meta;
 
                 struct Style {
@@ -121,6 +122,11 @@ namespace SandBox {
                 meta.selectedEntity                           = selectedEntity;
                 meta.selectedComponentType                    = 0;
                 meta.selectedActionIdx                        = UINT32_MAX;
+                meta.actionIndices                            = {
+                    0,  /* Add       */
+                    1,  /* Remove    */
+                    2   /* Duplicate */
+                };
 
                 style.buttonSize                              = ImVec2 (24.0f, 24.0f);
                 style.treeNodeSpacing                         = ImVec2 ( 0.0f,  0.0f);
@@ -152,12 +158,13 @@ namespace SandBox {
             void update (const std::map <Scene::Entity, std::vector <Scene::Entity>> parentEntityToChildrenMap) {
                 createTabView (ICON_FA_SHAPES " Entity collection",
                     [this](void) {
-                        for (auto const& [idx, info]: g_actionIdxToLabelInfoMap) {
+                        auto& meta = m_entityCollectionViewInfo.meta;
+                        for (auto const& idx: meta.actionIndices) {
                             ImGui::TableNextRow (ImGuiTableRowFlags_None);
                             ImGui::TableNextColumn();
 
-                            if (createTabButton (idx, info, false))
-                                m_entityCollectionViewInfo.meta.selectedActionIdx = idx;
+                            if (createTabButton (idx, g_actionIdxToLabelInfoMap[idx], false))
+                                meta.selectedActionIdx = idx;
                         }
                     },
                     [this, parentEntityToChildrenMap](void) {

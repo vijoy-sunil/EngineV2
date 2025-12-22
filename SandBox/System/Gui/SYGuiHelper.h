@@ -26,7 +26,8 @@ namespace SandBox {
     };
     auto g_actionIdxToLabelInfoMap = std::map <uint32_t, LabelInfo> {
         { 0, {"Add",               ICON_FA_SQUARE_PLUS,       ImVec4 (0.0f, 1.0f, 0.0f, 1.0f)}},
-        { 1, {"Remove",            ICON_FA_SQUARE_MINUS,      ImVec4 (1.0f, 0.0f, 0.0f, 1.0f)}}
+        { 1, {"Remove",            ICON_FA_SQUARE_MINUS,      ImVec4 (1.0f, 0.0f, 0.0f, 1.0f)}},
+        { 2, {"Duplicate",         ICON_FA_CLONE,             ImVec4 (1.0f, 0.6f, 0.0f, 1.0f)}}
     };
 
     void createHelpMarker (const char* text) {
