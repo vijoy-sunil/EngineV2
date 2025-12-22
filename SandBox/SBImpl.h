@@ -337,7 +337,7 @@ namespace SandBox {
                             {
                                 sceneViewObj->update            (
                                     entityCollectionViewObj->getSelectedEntity(),
-                                    meta.geometryImageExtent,
+                                    &meta.geometryImageExtent,
                                     2.0f,
                                     activeCamera
                                 );

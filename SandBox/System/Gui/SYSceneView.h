@@ -55,6 +55,7 @@ namespace SandBox {
                     e_keyState gizmoOperationCycle;
                     e_keyState gizmoSnapToggle;
                     bool gizmoSnapDisabled;
+                    bool firstFrameEvent;
                 } state;
 
                 struct Style {
@@ -76,6 +77,8 @@ namespace SandBox {
                     Log::LGImpl* logObj;
                     Renderer::VKWindow* windowObj;
                     SBTimeMgr* timeMgrObj;
+                    /* Binding */
+                    std::function <void (const VkExtent2D)> resizeBinding;
                 } resource;
             } m_sceneViewInfo;
 
@@ -163,6 +166,7 @@ namespace SandBox {
                 state.gizmoOperationCycle = KEY_STATE_LOCKED;
                 state.gizmoSnapToggle     = KEY_STATE_LOCKED;
                 state.gizmoSnapDisabled   = true;
+                state.firstFrameEvent     = true;
 
                 style.plotWindowAlpha     = 0.5f;
                 style.sceneWindowPadding  = ImVec2 (  0.0f,  0.0f);
@@ -220,15 +224,17 @@ namespace SandBox {
                     VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
                 );
                 resource.timeMgrObj       = timeMgrObj;
+                resource.resizeBinding    = nullptr;
                 setGizmoBindings();
             }
 
             void update (const Scene::Entity selectedEntity,
-                         const VkExtent2D extent,
+                         VkExtent2D* extent,
                          const float devicePixelRatio,
                          const ActiveCameraPC activeCamera) {
 
                 auto& meta                 = m_sceneViewInfo.meta;
+                auto& state                = m_sceneViewInfo.state;
                 auto& style                = m_sceneViewInfo.style;
                 auto& flag                 = m_sceneViewInfo.flag;
                 auto& resource             = m_sceneViewInfo.resource;
@@ -252,68 +258,101 @@ namespace SandBox {
                 char label[11];
                 std::snprintf (label, sizeof (label), "FPS: %0.2f", meta.fpsBuffer.m_average);
 
-                /* Note that, ImGui::GetTextLineHeight() needs to be called after ImGui::NewFrame() */
-                float titleBarHeight       = ImGui::GetTextLineHeight() + (2.0f * ImGui::GetStyle().FramePadding.y);
-                ImVec2 plotWindowPosition  = ImVec2 (ImGui::GetStyle().WindowPadding.x,
-                                                     ImGui::GetStyle().WindowPadding.y + titleBarHeight);
-
-                auto gizmoMode             = g_systemConfig.gizmo.localModeDisabled  ?
-                                             ImGuizmo::MODE::WORLD: ImGuizmo::MODE::LOCAL;
-                float* gizmoSnap           = m_sceneViewInfo.state.gizmoSnapDisabled ?
-                                             nullptr:               glm::value_ptr (meta.gizmoSnap);
+                auto gizmoMode             = g_systemConfig.gizmo.localModeDisabled ? ImGuizmo::MODE::WORLD:
+                                                                                      ImGuizmo::MODE::LOCAL;
+                float* gizmoSnap           = state.gizmoSnapDisabled                ? nullptr:
+                                                                                      glm::value_ptr (meta.gizmoSnap);
+                /* Save default window padding */
+                ImVec2 windowPadding       = ImGui::GetStyle().WindowPadding;
 
                 ImGui::PushStyleVar (ImGuiStyleVar_WindowPadding, style.sceneWindowPadding);
                 if (ImGui::Begin    (ICON_FA_EYE " Scene", nullptr, flag.sceneWindowFlags)) {
-                    /* Compute image size */
-                    ImVec2 imageSize       = ImVec2 (extent.width / devicePixelRatio, extent.height / devicePixelRatio);
-                    ImGui::Image                    (meta.textureId, imageSize);
 
-                    ImGui::SetNextWindowPos         (plotWindowPosition);
-                    ImGui::SetNextWindowBgAlpha     (style.plotWindowAlpha);
+                    ImVec2 cursorScreenPosition = ImGui::GetCursorScreenPos();
+                    ImVec2 availableContentSize = ImGui::GetContentRegionAvail();
+                    ImVec2 imageSize            = ImVec2 (extent->width  / devicePixelRatio,
+                                                          extent->height / devicePixelRatio);
+                    ImVec2 plotWindowPosition   = ImVec2 (cursorScreenPosition.x + windowPadding.x,
+                                                          cursorScreenPosition.y + windowPadding.y);
 
-                    ImGui::PushStyleVar             (ImGuiStyleVar_WindowPadding, style.plotWindowPadding);
-                    if (ImGui::Begin                ("Plot", nullptr, flag.plotWindowFlags)) {
-                        if (ImPlot::BeginPlot       ("FPS", style.plotSize, flag.plotFlags)) {
+                    {   /* Resizing */
+                        if (!state.firstFrameEvent && (availableContentSize != imageSize)) {
+                            LOG_WARNING (resource.logObj) << "Scene window resized"
+                                                          << " "
+                                                          << "[" << availableContentSize.x << "]"
+                                                          << "[" << availableContentSize.y << "]"
+                                                          << std::endl;
+                            /* Update extent */
+                            extent->width  = static_cast <uint32_t> (availableContentSize.x * devicePixelRatio);
+                            extent->height = static_cast <uint32_t> (availableContentSize.y * devicePixelRatio);
+                            if (resource.resizeBinding != nullptr)
+                                resource.resizeBinding (*extent);
 
-                            ImPlot::SetupAxes       (nullptr, nullptr, flag.plotAxisFlags, flag.plotAxisFlags);
-                            ImPlot::SetupAxisLimits (ImAxis_X1,
-                                                     static_cast <double> (elapsedTime - meta.plotHistoryTime),
-                                                     static_cast <double> (elapsedTime),
-                                                     ImGuiCond_Always);
-                            ImPlot::SetupAxisLimits (ImAxis_Y1,
-                                                     static_cast <double> (meta.minFpsPlotAxis),
-                                                     static_cast <double> (meta.maxFpsPlotAxis),
-                                                     ImGuiCond_Always);
-
-                            ImPlot::PlotShaded      (label,
-                                                     &meta.fpsBuffer.m_buffer[0].x,
-                                                     &meta.fpsBuffer.m_buffer[0].y,
-                                                     static_cast <int> (meta.fpsBuffer.m_buffer.size()),
-                                                     -INFINITY,
-                                                     ImPlotShadedFlags_None,
-                                                     static_cast <int> (meta.fpsBuffer.m_offset),
-                                                     static_cast <int> (2 * sizeof (float)));
-                            ImPlot::EndPlot();
+                            ImGui::End();
+                            ImGui::PopStyleVar();
+                            return;
                         }
+                        /* The size of a window, particularly when docking is involved, isn't fully determined on its very
+                         * first frame because it needs an initial pass to calculate its natural size based on its content
+                         * and layout. The correct size is typically available starting from the second frame
+                        */
+                        state.firstFrameEvent = false;
                     }
-                    ImGui::End();
-                    ImGui::PopStyleVar();
+                    {   /* Image */
+                        ImGui::Image (meta.textureId, imageSize);
+                    }
+                    {   /* Plot */
+                        ImGui::SetNextWindowPos         (plotWindowPosition);
+                        ImGui::SetNextWindowBgAlpha     (style.plotWindowAlpha);
 
-                    ImGuizmo::SetOrthographic       (projectionMatrix[3][3] == 1.0f);
-                    ImGuizmo::SetDrawlist();
-                    ImGuizmo::SetRect               (ImGui::GetWindowPos().x,
-                                                     ImGui::GetWindowPos().y + titleBarHeight,
-                                                     imageSize.x,
-                                                     imageSize.y);
-                    ImGuizmo::Manipulate            (glm::value_ptr (activeCamera.viewMatrix),
-                                                     glm::value_ptr (projectionMatrix),
-                                                     meta.gizmoOperation,
-                                                     gizmoMode,
-                                                     glm::value_ptr (modelMatrix),
-                                                     nullptr,
-                                                     gizmoSnap);
-                    if (ImGuizmo::IsUsing())
-                        transformComponent->decomposeModelMatrix (modelMatrix);
+                        ImGui::PushStyleVar             (ImGuiStyleVar_WindowPadding, style.plotWindowPadding);
+                        if (ImGui::BeginChild           ("##PlotChild",
+                                                         style.plotSize,
+                                                         ImGuiChildFlags_None,
+                                                         flag.plotWindowFlags)) {
+                            if (ImPlot::BeginPlot       ("FPS", style.plotSize, flag.plotFlags)) {
+
+                                ImPlot::SetupAxes       (nullptr, nullptr, flag.plotAxisFlags, flag.plotAxisFlags);
+                                ImPlot::SetupAxisLimits (ImAxis_X1,
+                                                         static_cast <double> (elapsedTime - meta.plotHistoryTime),
+                                                         static_cast <double> (elapsedTime),
+                                                         ImGuiCond_Always);
+                                ImPlot::SetupAxisLimits (ImAxis_Y1,
+                                                         static_cast <double> (meta.minFpsPlotAxis),
+                                                         static_cast <double> (meta.maxFpsPlotAxis),
+                                                         ImGuiCond_Always);
+
+                                ImPlot::PlotShaded      (label,
+                                                         &meta.fpsBuffer.m_buffer[0].x,
+                                                         &meta.fpsBuffer.m_buffer[0].y,
+                                                         static_cast <int> (meta.fpsBuffer.m_buffer.size()),
+                                                         -INFINITY,
+                                                         ImPlotShadedFlags_None,
+                                                         static_cast <int> (meta.fpsBuffer.m_offset),
+                                                         static_cast <int> (2 * sizeof (float)));
+                                ImPlot::EndPlot();
+                            }
+                        }
+                        ImGui::EndChild();
+                        ImGui::PopStyleVar();
+                    }
+                    {   /* Gizmo */
+                        ImGuizmo::SetOrthographic (projectionMatrix[3][3] == 1.0f);
+                        ImGuizmo::SetDrawlist();
+                        ImGuizmo::SetRect         (cursorScreenPosition.x,
+                                                   cursorScreenPosition.y,
+                                                   imageSize.x,
+                                                   imageSize.y);
+                        ImGuizmo::Manipulate      (glm::value_ptr (activeCamera.viewMatrix),
+                                                   glm::value_ptr (projectionMatrix),
+                                                   meta.gizmoOperation,
+                                                   gizmoMode,
+                                                   glm::value_ptr (modelMatrix),
+                                                   nullptr,
+                                                   gizmoSnap);
+                        if (ImGuizmo::IsUsing())
+                            transformComponent->decomposeModelMatrix (modelMatrix);
+                    }
                 }
                 ImGui::End();
                 ImGui::PopStyleVar();
