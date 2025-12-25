@@ -25,7 +25,7 @@ namespace Renderer {
                 } meta;
 
                 struct State {
-                    bool resizingDisabled;
+                    bool resizeDisabled;
                     bool resized;
                     bool iconified;
                     bool logObjCreated;
@@ -129,7 +129,7 @@ namespace Renderer {
 
                 glfwInit();
                 glfwWindowHint (GLFW_CLIENT_API, GLFW_NO_API);
-                if (m_windowInfo.state.resizingDisabled)
+                if (m_windowInfo.state.resizeDisabled)
                     glfwWindowHint (GLFW_RESIZABLE, GLFW_FALSE);
 
                 resource.window = glfwCreateWindow (meta.width,
@@ -180,7 +180,7 @@ namespace Renderer {
             void initWindowInfo (const int width,
                                  const int height,
                                  const char* title,
-                                 const bool resizingDisabled = false) {
+                                 const bool resizeDisabled = false) {
 
                 auto& meta                     = m_windowInfo.meta;
                 auto& state                    = m_windowInfo.state;
@@ -190,7 +190,7 @@ namespace Renderer {
                 meta.height                    = height;
                 meta.title                     = title;
 
-                state.resizingDisabled         = resizingDisabled;
+                state.resizeDisabled           = resizeDisabled;
                 state.resized                  = false;
                 state.iconified                = false;
 

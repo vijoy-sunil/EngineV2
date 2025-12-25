@@ -238,6 +238,8 @@ namespace SandBox {
                     /* Data update */
                     {   /* Window events */
                         resource.collectionObj->updateCollectionType <Renderer::VKWindow>();
+                        /* Update geometry image extent and call the resize binding before cmd buffer recording starts */
+                        sceneViewObj->handleWindowResize (&meta.geometryImageExtent);
                     }
                     {   /* Controller updates */
                         cameraControllerObj->update (meta.activeCameraEntity);
@@ -337,7 +339,7 @@ namespace SandBox {
                             {
                                 sceneViewObj->update            (
                                     entityCollectionViewObj->getSelectedEntity(),
-                                    &meta.geometryImageExtent,
+                                    meta.geometryImageExtent,
                                     2.0f,
                                     activeCamera
                                 );

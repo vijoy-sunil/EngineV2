@@ -438,6 +438,22 @@ namespace Renderer {
                 return reinterpret_cast <ImTextureID>            (descriptorSet);
             }
 
+            void removeTexture (const ImTextureID textureId) {
+                auto& resource     = m_guiInfo.resource;
+                auto descriptorSet = reinterpret_cast <VkDescriptorSet> (textureId);
+                auto it            = std::find (resource.descriptorSets.begin(),
+                                                resource.descriptorSets.end(),
+                                                descriptorSet);
+
+                if (it == resource.descriptorSets.end()) {
+                    LOG_ERROR (resource.logObj) << "Texture id does not exist"
+                                                << std::endl;
+                    throw std::runtime_error ("Texture id does not exist");
+                }
+                ImGui_ImplVulkan_RemoveTexture (*it);
+                resource.descriptorSets.erase  (it);
+            }
+
             void toggleCursorInput (const bool val) {
                 auto& configFlags = ImGui::GetIO().ConfigFlags;
                 if (val)            configFlags &= ~ImGuiConfigFlags_NoMouse;

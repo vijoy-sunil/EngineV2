@@ -321,6 +321,11 @@ namespace Renderer {
                 /* Do nothing */
             }
 
+            void reAttach (const VkExtent2D extent) {
+                m_imageInfo.meta.extent = extent;
+                onAttach();
+            }
+
             void reAttach (const VkImage image) {
                 m_imageInfo.resource.image = image;
                 onAttach();

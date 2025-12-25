@@ -5,8 +5,10 @@
 #include "../../../Backend/Collection/CNImpl.h"
 #include "../../../Backend/Log/LGImpl.h"
 #include "../../../Backend/Renderer/VKWindow.h"
+#include "../../../Backend/Renderer/VKLogDevice.h"
 #include "../../../Backend/Renderer/VKImage.h"
 #include "../../../Backend/Renderer/VKSampler.h"
+#include "../../../Backend/Renderer/VKFrameBuffer.h"
 #include "../../../Backend/Renderer/VKGui.h"
 #include "../../SBTimeMgr.h"
 #include "../../../Backend/Scene/SNType.h"
@@ -41,6 +43,7 @@ namespace SandBox {
 
             struct SceneViewInfo {
                 struct Meta {
+                    VkExtent2D sceneImageExtent;
                     float plotHistoryTime;
                     float minFpsPlotAxis;
                     float maxFpsPlotAxis;
@@ -54,8 +57,9 @@ namespace SandBox {
                 struct State {
                     e_keyState gizmoOperationCycle;
                     e_keyState gizmoSnapToggle;
-                    bool gizmoSnapDisabled;
                     bool firstFrameEvent;
+                    bool sceneWindowResized;
+                    bool gizmoSnapDisabled;
                 } state;
 
                 struct Style {
@@ -156,6 +160,7 @@ namespace SandBox {
                 auto& flag                = m_sceneViewInfo.flag;
                 auto& resource            = m_sceneViewInfo.resource;
 
+                meta.sceneImageExtent     = {};
                 meta.plotHistoryTime      = 10.0f;
                 meta.minFpsPlotAxis       = 30.0f;
                 meta.maxFpsPlotAxis       = 90.0f;
@@ -165,8 +170,9 @@ namespace SandBox {
 
                 state.gizmoOperationCycle = KEY_STATE_LOCKED;
                 state.gizmoSnapToggle     = KEY_STATE_LOCKED;
-                state.gizmoSnapDisabled   = true;
                 state.firstFrameEvent     = true;
+                state.sceneWindowResized  = false;
+                state.gizmoSnapDisabled   = true;
 
                 style.plotWindowAlpha     = 0.5f;
                 style.sceneWindowPadding  = ImVec2 (  0.0f,  0.0f);
@@ -181,6 +187,7 @@ namespace SandBox {
                                             ImGuiWindowFlags_NoScrollbar       |
                                             ImGuiWindowFlags_NoScrollWithMouse |
                                             ImGuiWindowFlags_NoCollapse        |
+                                            ImGuiWindowFlags_NoSavedSettings   |
                                             ImGuiWindowFlags_NoMouseInputs     |
                                             ImGuiWindowFlags_NoNavInputs       |
                                             ImGuiWindowFlags_NoNavFocus        |
@@ -224,12 +231,205 @@ namespace SandBox {
                     VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
                 );
                 resource.timeMgrObj       = timeMgrObj;
-                resource.resizeBinding    = nullptr;
+                /* Set resize binding */
+                resource.resizeBinding    = [this, collectionObj](const VkExtent2D extent) {
+                    auto& textureId       = m_sceneViewInfo.meta.textureId;
+                    auto logDeviceObj     = collectionObj->getCollectionTypeInstance <Renderer::VKLogDevice>   (
+                        "CORE"
+                    );
+
+                    vkDeviceWaitIdle (*logDeviceObj->getLogDevice());
+                    /* Detach */
+                    {   /* Texture id       [F_LIGHT_COLOR] */
+                        auto guiObj       = collectionObj->getCollectionTypeInstance <Renderer::VKGui>         (
+                            "DRAW_OPS"
+                        );
+                        guiObj->removeTexture (textureId);
+                    }
+                    {   /* Frame buffer     [F] */
+                        auto bufferObj    = collectionObj->getCollectionTypeInstance <Renderer::VKFrameBuffer> (
+                            "F"
+                        );
+                        bufferObj->onDetach();
+                    }
+                    {   /* Image            [F_LIGHT_COLOR] */
+                        auto imageObj     = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "F_LIGHT_COLOR"
+                        );
+                        imageObj->onDetach();
+                    }
+                    {   /* Frame buffer     [G] */
+                        auto bufferObj    = collectionObj->getCollectionTypeInstance <Renderer::VKFrameBuffer> (
+                            "G"
+                        );
+                        bufferObj->onDetach();
+                    }
+                    {   /* Image            [G_DEFAULT_DEPTH] */
+                        auto imageObj     = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "G_DEFAULT_DEPTH"
+                        );
+                        imageObj->onDetach();
+                    }
+                    {   /* Image            [G_DEFAULT_COLOR_2] */
+                        auto imageObj     = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "G_DEFAULT_COLOR_2"
+                        );
+                        imageObj->onDetach();
+                    }
+                    {   /* Image            [G_DEFAULT_COLOR_1] */
+                        auto imageObj     = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "G_DEFAULT_COLOR_1"
+                        );
+                        imageObj->onDetach();
+                    }
+                    {   /* Image            [G_DEFAULT_COLOR_0] */
+                        auto imageObj     = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "G_DEFAULT_COLOR_0"
+                        );
+                        imageObj->onDetach();
+                    }
+                    {   /* Image            [G_DEFAULT_POSITION] */
+                        auto imageObj     = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "G_DEFAULT_POSITION"
+                        );
+                        imageObj->onDetach();
+                    }
+                    {   /* Image            [G_DEFAULT_NORMAL] */
+                        auto imageObj     = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "G_DEFAULT_NORMAL"
+                        );
+                        imageObj->onDetach();
+                    }
+                    /* Re-attach */
+                    {   /* Image            [G_DEFAULT_NORMAL] */
+                        auto imageObj     = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "G_DEFAULT_NORMAL"
+                        );
+                        imageObj->reAttach (extent);
+                    }
+                    {   /* Image            [G_DEFAULT_POSITION] */
+                        auto imageObj     = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "G_DEFAULT_POSITION"
+                        );
+                        imageObj->reAttach (extent);
+                    }
+                    {   /* Image            [G_DEFAULT_COLOR_0] */
+                        auto imageObj     = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "G_DEFAULT_COLOR_0"
+                        );
+                        imageObj->reAttach (extent);
+                    }
+                    {   /* Image            [G_DEFAULT_COLOR_1] */
+                        auto imageObj     = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "G_DEFAULT_COLOR_1"
+                        );
+                        imageObj->reAttach (extent);
+                    }
+                    {   /* Image            [G_DEFAULT_COLOR_2] */
+                        auto imageObj     = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "G_DEFAULT_COLOR_2"
+                        );
+                        imageObj->reAttach (extent);
+                    }
+                    {   /* Image            [G_DEFAULT_DEPTH] */
+                        auto imageObj     = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "G_DEFAULT_DEPTH"
+                        );
+                        imageObj->reAttach (extent);
+                    }
+                    {   /* Frame buffer     [G] */
+                        auto nmlImageObj  = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "G_DEFAULT_NORMAL"
+                        );
+                        auto posImageObj  = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "G_DEFAULT_POSITION"
+                        );
+                        auto col0ImageObj = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "G_DEFAULT_COLOR_0"
+                        );
+                        auto col1ImageObj = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "G_DEFAULT_COLOR_1"
+                        );
+                        auto col2ImageObj = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "G_DEFAULT_COLOR_2"
+                        );
+                        auto depImageObj  = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "G_DEFAULT_DEPTH"
+                        );
+                        auto bufferObj    = collectionObj->getCollectionTypeInstance <Renderer::VKFrameBuffer> (
+                            "G"
+                        );
+                        bufferObj->reAttach (
+                            *nmlImageObj->getImageExtent(),
+                            {
+                                *nmlImageObj->getImageView(),   /* Attachment idx 0 */
+                                *posImageObj->getImageView(),   /* Attachment idx 1 */
+                                *col0ImageObj->getImageView(),  /* Attachment idx 2 */
+                                *col1ImageObj->getImageView(),  /* Attachment idx 3 */
+                                *col2ImageObj->getImageView(),  /* Attachment idx 4 */
+                                *depImageObj->getImageView()    /* Attachment idx 5 */
+                            }
+                        );
+                    }
+                    {   /* Image            [F_LIGHT_COLOR] */
+                        auto imageObj     = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "F_LIGHT_COLOR"
+                        );
+                        imageObj->reAttach (extent);
+                    }
+                    {   /* Frame buffer     [F] */
+                        auto colImageObj  = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "F_LIGHT_COLOR"
+                        );
+                        auto depImageObj  = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "G_DEFAULT_DEPTH"
+                        );
+                        auto bufferObj    = collectionObj->getCollectionTypeInstance <Renderer::VKFrameBuffer> (
+                            "F"
+                        );
+                        bufferObj->reAttach (
+                            *colImageObj->getImageExtent(),
+                            {
+                                *colImageObj->getImageView(),   /* Attachment idx 0 */
+                                *depImageObj->getImageView()    /* Attachment idx 1 */
+                            }
+                        );
+                    }
+                    {   /* Texture id       [F_LIGHT_COLOR] */
+                        auto imageObj     = collectionObj->getCollectionTypeInstance <Renderer::VKImage>       (
+                            "F_LIGHT_COLOR"
+                        );
+                        auto samplerObj   = collectionObj->getCollectionTypeInstance <Renderer::VKSampler>     (
+                            "F_LIGHT_GBUFFER"
+                        );
+                        auto guiObj       = collectionObj->getCollectionTypeInstance <Renderer::VKGui>         (
+                            "DRAW_OPS"
+                        );
+                        textureId         = guiObj->addTexture (
+                            *imageObj->getImageView(),
+                            *samplerObj->getSampler(),
+                            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
+                        );
+                    }
+                };
                 setGizmoBindings();
             }
 
+            void handleWindowResize (VkExtent2D* extent) {
+                auto& sceneWindowResized = m_sceneViewInfo.state.sceneWindowResized;
+                auto& resizeBinding      = m_sceneViewInfo.resource.resizeBinding;
+
+                if (sceneWindowResized) {
+                    /* Update extent */
+                    *extent              = m_sceneViewInfo.meta.sceneImageExtent;
+                    if (resizeBinding != nullptr)
+                        resizeBinding (*extent);
+                    sceneWindowResized   = false;
+                }
+            }
+
             void update (const Scene::Entity selectedEntity,
-                         VkExtent2D* extent,
+                         const VkExtent2D extent,
                          const float devicePixelRatio,
                          const ActiveCameraPC activeCamera) {
 
@@ -270,27 +470,24 @@ namespace SandBox {
 
                     ImVec2 cursorScreenPosition = ImGui::GetCursorScreenPos();
                     ImVec2 availableContentSize = ImGui::GetContentRegionAvail();
-                    ImVec2 imageSize            = ImVec2 (extent->width  / devicePixelRatio,
-                                                          extent->height / devicePixelRatio);
+                    ImVec2 imageSize            = ImVec2 (extent.width  / devicePixelRatio,
+                                                          extent.height / devicePixelRatio);
                     ImVec2 plotWindowPosition   = ImVec2 (cursorScreenPosition.x + windowPadding.x,
                                                           cursorScreenPosition.y + windowPadding.y);
 
-                    {   /* Resizing */
-                        if (!state.firstFrameEvent && (availableContentSize != imageSize)) {
+                    {   /* Resize */
+                        if (!ImGui::IsAnyItemActive() && !state.firstFrameEvent && (availableContentSize != imageSize)) {
                             LOG_WARNING (resource.logObj) << "Scene window resized"
                                                           << " "
                                                           << "[" << availableContentSize.x << "]"
                                                           << "[" << availableContentSize.y << "]"
                                                           << std::endl;
-                            /* Update extent */
-                            extent->width  = static_cast <uint32_t> (availableContentSize.x * devicePixelRatio);
-                            extent->height = static_cast <uint32_t> (availableContentSize.y * devicePixelRatio);
-                            if (resource.resizeBinding != nullptr)
-                                resource.resizeBinding (*extent);
-
-                            ImGui::End();
-                            ImGui::PopStyleVar();
-                            return;
+                            /* Save extent */
+                            meta.sceneImageExtent    = {
+                                static_cast <uint32_t> (availableContentSize.x * devicePixelRatio),
+                                static_cast <uint32_t> (availableContentSize.y * devicePixelRatio)
+                            };
+                            state.sceneWindowResized = true;
                         }
                         /* The size of a window, particularly when docking is involved, isn't fully determined on its very
                          * first frame because it needs an initial pass to calculate its natural size based on its content
